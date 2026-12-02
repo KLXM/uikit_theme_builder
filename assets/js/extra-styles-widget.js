@@ -202,6 +202,7 @@ function generateStyleItemHTML(index) {
                                 <option value="card">Card</option>
                                 <option value="section">Section</option>
                                 <option value="button">Button</option>
+                                <option value="text">Text (nur Textfarbe)</option>
                             </select>
                         </div>
                         
@@ -433,7 +434,8 @@ function getTypeLabel(type) {
         background: "Background",
         card: "Card", 
         section: "Section",
-        button: "Button"
+        button: "Button",
+        text: "Text"
     };
     return labels[type] || type;
 }

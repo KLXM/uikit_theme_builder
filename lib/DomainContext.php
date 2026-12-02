@@ -302,6 +302,13 @@ class DomainContext
             }
         }
         
+        // Textfarben aus Style-Sets (Typ text → uk-text-{slug})
+        foreach (self::getExtraStyles() as $styleSet) {
+            foreach (\UikitThemeBuilder\StyleLess::swatches($styleSet, ['text']) as $class => $style) {
+                $options[$class] ??= ['color' => $style['color'], 'label' => $style['label']];
+            }
+        }
+
         // Utility-Optionen nur wenn aktiviert
         if ($context['enable_light_dark']) {
             $options['uk-light'] = [

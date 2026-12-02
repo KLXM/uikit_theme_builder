@@ -29,6 +29,12 @@
   (wie Theme / hell / dunkel) – hell bzw. dunkel per `:extend(.uk-light all)` wie bei `uk-section-primary`.
   Links in Stilen färben keine Buttons mehr. Die Style-Sets laufen jetzt durch den LESS-Kompilierlauf (vorher
   zusätzlich als fertiges CSS angehängt – doppelt). Bestehende Stile ergeben dieselben Klassen und Eigenschaften.
+- **Stil-Typ „Text“** in Extra Styles: `.uk-text-{slug}` mit `!important` wie UIkits `.uk-text-primary` (auch für Links/Hover);
+  erscheint in der Textfarb-Auswahl des Builders (`DomainContext::getTextColorOptions`).
+- **Themes neu kompilieren beim Speichern eines Style-Sets** (`StyleSetManager::recompileThemesUsing()`): geänderte
+  Farben wirken sofort, ohne Umweg über den Theme Editor.
+- **Assets des Extra-Styles-Widgets mit Version** (`?v=Dateizeit`) – nach einem Update lud der Browser sonst das alte
+  JavaScript (alte Vorgabefarben im Formular).
 - **`StyleLess::swatches()`** – Farben eines Style-Sets für Auswahlfelder (MForm `addRadioColorField`, Builder).
 - **`DomainContext::themeVariable()`** – Wert einer UIkit-Variable im aktuellen Theme (Farben-Widget, sonst eigene
   Variablen, sonst Vorgabe).

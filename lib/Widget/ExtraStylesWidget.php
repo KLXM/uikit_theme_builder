@@ -51,7 +51,7 @@ class ExtraStylesWidget extends AbstractWidget
         
         // Widget-CSS einbinden - Pickit Color selbst kommt bereits global aus boot.php
         // (Backend), ein zweites Include würde dessen Auto-Init doppelt laufen lassen.
-        $output .= '<link rel="stylesheet" href="' . \rex_url::addonAssets('uikit_theme_builder', 'css/extra-styles-widget.css') . '">';
+        $output .= '<link rel="stylesheet" href="' . self::assetUrl('css/extra-styles-widget.css') . '">';
         
         // Container mit UIkit
         $output .= '<div class="extra-styles-widget uk-margin-medium">';
@@ -156,6 +156,7 @@ class ExtraStylesWidget extends AbstractWidget
         $output .= '<option value="card"' . ($type === 'card' ? ' selected' : '') . '>Card</option>';
         $output .= '<option value="section"' . ($type === 'section' ? ' selected' : '') . '>Section</option>';
         $output .= '<option value="button"' . ($type === 'button' ? ' selected' : '') . '>Button</option>';
+        $output .= '<option value="text"' . ($type === 'text' ? ' selected' : '') . '>Text (nur Textfarbe)</option>';
         $output .= '</select>';
         $output .= '</div>';
         
@@ -245,6 +246,14 @@ class ExtraStylesWidget extends AbstractWidget
             . '</div>';
     }
 
+    /** Asset-URL mit Dateizeit als Version – sonst lädt der Browser nach einem Update die alte Datei aus dem Cache */
+    private static function assetUrl(string $file): string
+    {
+        $path = \rex_path::addonAssets('uikit_theme_builder', $file);
+
+        return \rex_url::addonAssets('uikit_theme_builder', $file) . (is_file($path) ? '?v=' . filemtime($path) : '');
+    }
+
     private function renderJavaScript(): string
     {
         // Höchsten Index der existierenden Items finden
@@ -257,7 +266,7 @@ class ExtraStylesWidget extends AbstractWidget
         }
         
         // JavaScript aus separater Datei laden
-        $jsFile = \rex_url::addonAssets('uikit_theme_builder', 'js/extra-styles-widget.js');
+        $jsFile = self::assetUrl('js/extra-styles-widget.js');
         
         return '<script src="' . $jsFile . '"></script>' .
                '<script>extraStyleIndex = ' . $maxIndex . ';</script>';
@@ -270,6 +279,7 @@ class ExtraStylesWidget extends AbstractWidget
             'card' => 'Card',
             'section' => 'Section',
             'button' => 'Button',
+            'text' => 'Text',
             default => ucfirst($type)
         };
     }

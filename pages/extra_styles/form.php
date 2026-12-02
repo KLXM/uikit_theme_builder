@@ -63,6 +63,14 @@ if (rex_post('save', 'boolean')) {
                 ]);
                 if ($result) {
                     echo rex_view::success('Style-Set wurde erfolgreich aktualisiert.');
+                    // Themes mit diesem Style-Set gleich neu kompilieren, damit die Farben sofort wirken
+                    $recompiled = $styleSetManager->recompileThemesUsing($styleSetId);
+                    if ([] !== $recompiled['compiled']) {
+                        echo rex_view::info('Neu kompiliert: ' . rex_escape(implode(', ', $recompiled['compiled'])));
+                    }
+                    if ([] !== $recompiled['failed']) {
+                        echo rex_view::error('Kompilieren fehlgeschlagen: ' . rex_escape(implode(', ', $recompiled['failed'])) . ' – bitte im Theme Editor prüfen.');
+                    }
                     // Daten neu laden
                     $styleSet = $styleSetManager->getStyleSetById($styleSetId);
                 } else {

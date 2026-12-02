@@ -10,6 +10,7 @@ namespace UikitThemeBuilder;
  *  - card:    Hintergrund, Text, Titel in Textfarbe, `.uk-card-hover` mit leicht abgedunkeltem Hintergrund
  *  - section: Hintergrund
  *  - button:  Hintergrund, Text, `:hover` 5 % / `:active`, `.uk-active` 10 % dunkler, Rand transparent
+ *  - text:    nur Textfarbe, `!important` wie UIkits `.uk-text-primary` (gilt auch für Links und Hover)
  *  - color_mode „light“/„dark“: Inhalte hell bzw. dunkel wie `uk-section-primary` – per `:extend(.uk-light all)`
  * Alle Farben sind optional; leer = keine Angabe im CSS (es gilt das Theme).
  *
@@ -18,7 +19,7 @@ namespace UikitThemeBuilder;
  */
 final class StyleLess
 {
-    public const TYPES = ['background', 'card', 'section', 'button'];
+    public const TYPES = ['background', 'card', 'section', 'button', 'text'];
 
     public const COLOR_MODES = ['' => 'wie Theme', 'light' => 'hell (für dunkle Flächen)', 'dark' => 'dunkel (für helle Flächen)'];
 
@@ -48,6 +49,12 @@ final class StyleLess
         }
         $type = in_array($style['type'] ?? '', self::TYPES, true) ? $style['type'] : 'background';
         $class = '.uk-' . $type . '-' . $slug;
+
+        if ('text' === $type) {
+            $text = self::color($style['text_color'] ?? '');
+
+            return '' === $text ? '' : "\n// " . self::comment((string) ($style['name'] ?? $slug)) . "\n" . $class . ', ' . $class . ':hover { color: ' . $text . " !important; }\n";
+        }
 
         $bg = self::color($style['background_color'] ?? '');
         // alte Formulare speicherten #ffffff als Vorgabe, auch wenn nichts gewählt war
@@ -129,7 +136,7 @@ final class StyleLess
             $class = 'uk-' . $type . '-' . $style['slug'];
             $out[$class] = [
                 'label' => (string) (($style['name'] ?? '') ?: $style['slug']),
-                'color' => self::color($style['background_color'] ?? '') ?: 'transparent',
+                'color' => self::color('text' === $type ? ($style['text_color'] ?? '') : ($style['background_color'] ?? '')) ?: 'transparent',
                 'slug' => (string) $style['slug'],
                 'type' => $type,
                 'class' => $class,
