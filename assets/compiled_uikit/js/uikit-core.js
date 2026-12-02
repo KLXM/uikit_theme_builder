@@ -1,4 +1,4 @@
-/*! UIkit 3.25.15 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
+/*! UIkit 3.25.31 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
 
 (function (global, factory) {
     typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory() :
@@ -131,10 +131,14 @@
     }
     function uniqueBy(array, prop) {
       const seen = /* @__PURE__ */ new Set();
-      return array.filter(({ [prop]: check }) => seen.has(check) ? false : seen.add(check));
+      return array.filter(({ [prop]: check }) => !seen.has(check) && seen.add(check));
     }
     function pick(obj, props) {
-      return props.reduce((res, prop) => ({ ...res, [prop]: obj[prop] }), {});
+      const result = {};
+      for (const prop of props) {
+        result[prop] = obj[prop];
+      }
+      return result;
     }
     function clamp(number, min = 0, max = 1) {
       return Math.min(Math.max(toNumber(number) || 0, min), max);
@@ -152,28 +156,17 @@
     function pointInRect(point, rect) {
       return point.x <= rect.right && point.x >= rect.left && point.y <= rect.bottom && point.y >= rect.top;
     }
-    function ratio(dimensions, prop, value) {
-      const aProp = prop === "width" ? "height" : "width";
+    function cover$1(dimensions, maxDimensions) {
+      const scale = Math.max(
+        dimensions.width ? maxDimensions.width / dimensions.width : 0,
+        dimensions.height ? maxDimensions.height / dimensions.height : 0
+      );
       return {
-        [aProp]: dimensions[prop] ? Math.round(value * dimensions[aProp] / dimensions[prop]) : dimensions[aProp],
-        [prop]: value
+        width: Math.round(dimensions.width * scale),
+        height: Math.round(dimensions.height * scale)
       };
     }
-    function contain(dimensions, maxDimensions) {
-      dimensions = { ...dimensions };
-      for (const prop in dimensions) {
-        dimensions = dimensions[prop] > maxDimensions[prop] ? ratio(dimensions, prop, maxDimensions[prop]) : dimensions;
-      }
-      return dimensions;
-    }
-    function cover$1(dimensions, maxDimensions) {
-      dimensions = contain(dimensions, maxDimensions);
-      for (const prop in dimensions) {
-        dimensions = dimensions[prop] < maxDimensions[prop] ? ratio(dimensions, prop, maxDimensions[prop]) : dimensions;
-      }
-      return dimensions;
-    }
-    const Dimensions = { ratio, contain, cover: cover$1 };
+    const Dimensions = { cover: cover$1 };
     function getIndex(i, elements, current = 0, finite = false) {
       elements = toNodes(elements);
       const { length } = elements;
@@ -230,7 +223,7 @@
       }
     }
     function toClasses(str) {
-      return str ? isArray(str) ? str.map(toClasses).flat() : String(str).split(" ").filter(Boolean) : [];
+      return str ? isArray(str) ? str.flatMap(toClasses) : String(str).split(" ").filter(Boolean) : [];
     }
 
     function attr(element, name, value) {
@@ -346,7 +339,11 @@
     function getTargetedElement(el) {
       if (isSameSiteAnchor(el)) {
         const { hash, ownerDocument } = toNode(el);
-        const id = decodeURIComponent(hash).slice(1);
+        let id = hash.slice(1);
+        try {
+          id = decodeURIComponent(id);
+        } catch {
+        }
         return id ? ownerDocument.getElementById(id) || ownerDocument.getElementsByName(id)[0] : ownerDocument.documentElement;
       }
     }
@@ -509,15 +506,10 @@
       return off2;
     }
     function trigger(targets, event, detail2) {
-      return toEventTargets(targets).every(
-        (target) => target.dispatchEvent(createEvent(event, true, true, detail2))
-      );
+      return toEventTargets(targets).map((target) => target.dispatchEvent(createEvent(event, true, true, detail2))).every((result) => result);
     }
     function createEvent(e, bubbles = true, cancelable = false, detail2) {
-      if (isString(e)) {
-        e = new CustomEvent(e, { bubbles, cancelable, detail: detail2 });
-      }
-      return e;
+      return isString(e) ? new CustomEvent(e, { bubbles, cancelable, detail: detail2 }) : e;
     }
     function getArgs(args) {
       args[0] = toEventTargets(args[0]);
@@ -569,6 +561,7 @@
 
     const cssNumber = {
       "animation-iteration-count": true,
+      "aspect-ratio": true,
       "column-count": true,
       "fill-opacity": true,
       "flex-grow": true,
@@ -686,39 +679,52 @@
       }
     };
     const clsAnimation = "uk-animation";
-    const animationEnd = "animationend";
-    const animationCanceled = "animationcanceled";
+    const activeAnimations = /* @__PURE__ */ new WeakMap();
     function animate$2(element, animation, duration = 200, origin, out) {
-      return Promise.all(
-        toNodes(element).map(
-          (element2) => new Promise((resolve, reject) => {
-            if (hasClass(element2, clsAnimation)) {
-              trigger(element2, animationCanceled);
-            }
-            const classes = [
-              animation,
-              clsAnimation,
-              `${clsAnimation}-${out ? "leave" : "enter"}`,
-              origin && `uk-transform-origin-${origin}`,
-              out && `${clsAnimation}-reverse`
-            ];
-            const timer = setTimeout(() => trigger(element2, animationEnd), duration);
-            once(
-              element2,
-              [animationEnd, animationCanceled],
-              ({ type }) => {
-                clearTimeout(timer);
-                type === animationCanceled ? reject() : resolve(element2);
-                css(element2, "animationDuration", "");
-                removeClass(element2, classes);
-              },
-              { self: true }
-            );
-            css(element2, "animationDuration", `${duration}ms`);
-            addClass(element2, classes);
-          })
-        )
-      );
+      const animateFn = async (element2) => {
+        if (!Element.prototype.getAnimations) {
+          return element2;
+        }
+        cancel(element2);
+        const existingAnimations = element2.getAnimations();
+        const classes = [
+          animation,
+          clsAnimation,
+          `${clsAnimation}-${out ? "leave" : "enter"}`,
+          origin && `uk-transform-origin-${origin}`,
+          out && `${clsAnimation}-reverse`
+        ];
+        css(element2, "animationDuration", `${duration}ms`);
+        addClass(element2, classes);
+        const animations = element2.getAnimations().filter((animation2) => !existingAnimations.includes(animation2));
+        const data = { animations, classes };
+        activeAnimations.set(element2, data);
+        try {
+          await Promise.all(animations.map(({ finished }) => finished));
+          return element2;
+        } finally {
+          cleanup(element2, data);
+        }
+      };
+      return Promise.all(toNodes(element).map(animateFn));
+    }
+    function cleanup(element, data) {
+      if (activeAnimations.get(element) === data) {
+        activeAnimations.delete(element);
+        css(element, "animationDuration", "");
+        removeClass(element, data.classes);
+      }
+    }
+    function cancel(elements) {
+      for (const element of toNodes(elements)) {
+        const data = activeAnimations.get(element);
+        if (data) {
+          for (const animation of data.animations) {
+            animation.cancel();
+          }
+          cleanup(element, data);
+        }
+      }
     }
     const Animation = {
       in: animate$2,
@@ -726,11 +732,9 @@
         return animate$2(element, animation, duration, origin, true);
       },
       inProgress(element) {
-        return hasClass(element, clsAnimation);
+        return activeAnimations.has(element);
       },
-      cancel(element) {
-        trigger(element, animationCanceled);
-      }
+      cancel
     };
 
     function ready(fn) {
@@ -828,7 +832,7 @@
       height: ["top", "bottom"]
     };
     function dimensions(element) {
-      const rect = isElement(element) ? toNode(element).getBoundingClientRect() : { height: height(element), width: width(element), top: 0, left: 0 };
+      const rect = isElement(element) ? toNode(element).getBoundingClientRect() : { height: height$1(element), width: width(element), top: 0, left: 0 };
       return {
         height: rect.height,
         width: rect.width,
@@ -894,7 +898,7 @@
       }
       return offset2;
     }
-    const height = dimension("height");
+    const height$1 = dimension("height");
     const width = dimension("width");
     function dimension(prop) {
       const propName = ucfirst(prop);
@@ -1102,7 +1106,7 @@
         return observe$1(ResizeObserver, targets, cb, options);
       }
       const off = [on(window, "load resize", cb), on(document, "loadedmetadata load", cb, true)];
-      return { disconnect: () => off.map((cb2) => cb2()) };
+      return { disconnect: () => off.forEach((cb2) => cb2()) };
     }
     function observeViewportResize(cb) {
       return { disconnect: on([window, window.visualViewport], "resize", cb) };
@@ -1149,12 +1153,10 @@
       return isTag(el, "iframe") && (isYoutube(el) || isVimeo(el));
     }
     function isYoutube(el) {
-      return !!el.src.match(
-        /\/\/.*?youtube(-nocookie)?\.[a-z]+\/(watch\?v=[^&\s]+|embed)|youtu\.be\/.*/
-      );
+      return /\/\/.*?youtube(-nocookie)?\.[a-z]+\/(watch\?v=[^&\s]+|embed)|youtu\.be\//.test(el.src);
     }
     function isVimeo(el) {
-      return !!el.src.match(/vimeo\.com\/video\/.*/);
+      return /vimeo\.com\/video\/.*/.test(el.src);
     }
     async function call(el, cmd) {
       await enableApi(el);
@@ -1284,7 +1286,7 @@
       const scrollEl = scrollingElement(element);
       let ancestors = parents(element).reverse();
       ancestors = ancestors.slice(ancestors.indexOf(scrollEl) + 1);
-      const fixedIndex = findIndex(ancestors, (el) => css(el, "position") === "fixed");
+      const fixedIndex = findIndex(ancestors, (el) => hasPosition(el, "fixed"));
       if (~fixedIndex) {
         ancestors = ancestors.slice(fixedIndex);
       }
@@ -1330,7 +1332,7 @@
     }
     function getCoveringElement(target) {
       const { document } = toWindow(target);
-      target = target || document.body;
+      target || (target = document.body);
       const { left, width, top } = dimensions(target);
       for (const position of top ? [0, top] : [0]) {
         let coverEl;
@@ -1512,8 +1514,8 @@
           element: options.attach.element.map(flipAttachAxis).reverse(),
           target: options.attach.target.map(flipAttachAxis).reverse()
         },
-        offset: options.offset.reverse(),
-        placement: options.placement.reverse(),
+        offset: [...options.offset].reverse(),
+        placement: [...options.placement].reverse(),
         recursion: true
       });
     }
@@ -1581,7 +1583,7 @@
         hasClass: hasClass,
         hasOwn: hasOwn,
         hasTouch: hasTouch,
-        height: height,
+        height: height$1,
         html: html,
         hyphenate: hyphenate,
         inBrowser: inBrowser,
@@ -1681,7 +1683,7 @@
         wrapInner: wrapInner
     });
 
-    var VERSION = '3.25.15';
+    var VERSION = '3.25.31';
 
     function initUpdates(instance) {
       instance._data = {};
@@ -1698,22 +1700,23 @@
       if (!instance._updates.length) {
         return;
       }
-      if (!instance._updateCount) {
-        instance._updateCount = 0;
-        requestAnimationFrame(() => instance._updateCount = 0);
-      }
       if (!instance._queued) {
         instance._queued = /* @__PURE__ */ new Set();
         fastdom.read(() => {
           if (instance._connected) {
-            runUpdates(instance, instance._queued);
+            if (!instance._updateCount) {
+              instance._updateCount = 0;
+              requestAnimationFrame(() => instance._updateCount = 0);
+            }
+            if (instance._updateCount < 10) {
+              instance._updateCount++;
+              runUpdates(instance, instance._queued);
+            }
           }
           instance._queued = null;
         });
       }
-      if (instance._updateCount++ < 20) {
-        instance._queued.add(e.type || e);
-      }
+      instance._queued.add(e.type || e);
     }
     function runUpdates(instance, types) {
       for (const { read, write, events = [] } of instance._updates) {
@@ -1818,7 +1821,7 @@
       });
     }
     function resetComputed(instance) {
-      const values = { ...instance._computed };
+      const values = instance._computed;
       instance._computed = {};
       return values;
     }
@@ -1854,16 +1857,15 @@
     }
 
     function initObservers(instance) {
-      for (const observer of instance.$options.observe || []) {
-        registerObservable(instance, observer);
+      for (const [index, observer] of (instance.$options.observe || []).entries()) {
+        registerObservable(instance, observer, `_observe${index}`);
       }
     }
-    function registerObservable(instance, observable) {
+    function registerObservable(instance, observable, key) {
       let { observe, target = instance.$el, handler, options, filter, args } = observable;
       if (filter && !filter.call(instance, instance)) {
         return;
       }
-      const key = `_observe${instance._disconnect.length}`;
       if (isFunction(target) && !hasOwn(instance, key)) {
         registerComputed(instance, key, () => {
           const targets2 = target.call(instance, instance);
@@ -2048,7 +2050,7 @@
     }
     const getAttributes = memoize((id, props) => {
       const attributes = Object.keys(props);
-      const filter = attributes.concat(id).map((key) => [hyphenate(key), `data-${hyphenate(key)}`]).flat();
+      const filter = attributes.concat(id).flatMap((key) => [hyphenate(key), `data-${hyphenate(key)}`]);
       return { attributes, filter };
     });
     function initPropsObserver(instance) {
@@ -2157,18 +2159,18 @@
       return data;
     }
 
-    const App = function(options) {
+    function App(options) {
       init$1(this, options);
-    };
+    }
     App.util = util;
     App.options = {};
     App.version = VERSION;
 
     const PREFIX = "uk-";
-    const DATA = "__uikit__";
+    const elementComponents = /* @__PURE__ */ new WeakMap();
     const components$1 = {};
     function component(name, options) {
-      var _a, _b;
+      var _a;
       const id = PREFIX + hyphenate(name);
       if (!options) {
         if (!components$1[id].options) {
@@ -2178,10 +2180,10 @@
       }
       name = camelize(name);
       App[name] = (element, data) => createComponent(name, element, data);
-      const opt = (_a = options.options) != null ? _a : { ...options };
+      const opt = options.options || { ...options };
       opt.id = id;
       opt.name = name;
-      (_b = opt.install) == null ? void 0 : _b.call(opt, App, opt, name);
+      (_a = opt.install) == null ? void 0 : _a.call(opt, App, opt, name);
       if (App._initialized && !opt.functional) {
         requestAnimationFrame(() => createComponent(name, `[${id}],[data-${id}]`));
       }
@@ -2203,22 +2205,24 @@
       }
     }
     function getComponents(element) {
-      return (element == null ? void 0 : element[DATA]) || {};
+      return elementComponents.get(element) || {};
     }
     function getComponent(element, name) {
       return getComponents(element)[name];
     }
     function attachToElement(element, instance) {
-      if (!element[DATA]) {
-        element[DATA] = {};
+      let components2 = elementComponents.get(element);
+      if (!components2) {
+        components2 = {};
+        elementComponents.set(element, components2);
       }
-      element[DATA][instance.$options.name] = instance;
+      components2[instance.$options.name] = instance;
     }
     function detachFromElement(element, instance) {
-      var _a;
-      (_a = element[DATA]) == null ? true : delete _a[instance.$options.name];
-      if (isEmpty(element[DATA])) {
-        delete element[DATA];
+      const components2 = elementComponents.get(element);
+      components2 == null ? true : delete components2[instance.$options.name];
+      if (isEmpty(components2)) {
+        elementComponents.delete(element);
       }
     }
 
@@ -2361,9 +2365,11 @@
           callDisconnected(instance);
         }
         callHook(instance, "destroy");
-        detachFromElement(el, instance);
-        if (removeEl) {
-          remove$1(instance.$el);
+        if (el) {
+          detachFromElement(el, instance);
+          if (removeEl) {
+            remove$1(el);
+          }
         }
       };
       App.prototype.$create = createComponent;
@@ -2411,8 +2417,8 @@
           for (const el of toNodes(isFunction(targets) ? targets(this) : targets)) {
             $$('[loading="lazy"]', el).slice(0, preload - 1).forEach((el2) => removeAttr(el2, "loading"));
           }
-          for (const el of entries.filter(({ isIntersecting }) => isIntersecting).map(({ target }) => target)) {
-            observer.unobserve(el);
+          for (const { isIntersecting, target } of entries) {
+            isIntersecting && observer.unobserve(target);
           }
         },
         ...options
@@ -2446,8 +2452,11 @@
           const pos = getEventPos(e);
           const target = "tagName" in e.target ? e.target : parent(e.target);
           once(document, `${pointerUp} ${pointerCancel} scroll`, (e2) => {
+            if (e2.type !== pointerUp || !target) {
+              return;
+            }
             const { x, y } = getEventPos(e2);
-            if (e2.type !== "scroll" && target && x && Math.abs(pos.x - x) > 100 || y && Math.abs(pos.y - y) > 100) {
+            if (x && Math.abs(pos.x - x) > 100 || y && Math.abs(pos.y - y) > 100) {
               setTimeout(() => {
                 trigger(target, "swipe");
                 trigger(target, `swipe${swipeDirection(pos.x, pos.y, x, y)}`);
@@ -2480,14 +2489,70 @@
 
     var Class = {
       connected() {
+        this._cmpCls = hasClass(this.$el, this.$options.id);
         addClass(this.$el, this.$options.id);
+      },
+      disconnected() {
+        if (!this._cmpCls) {
+          removeClass(this.$el, this.$options.id);
+        }
       }
     };
 
+    const keyMap = {
+      TAB: 9,
+      ENTER: 13,
+      ESC: 27,
+      SPACE: 32,
+      END: 35,
+      HOME: 36,
+      LEFT: 37,
+      UP: 38,
+      RIGHT: 39,
+      DOWN: 40
+    };
+    function getNavigationIndex(keyCode, previousKey = keyMap.LEFT, nextKey = keyMap.RIGHT) {
+      switch (keyCode) {
+        case keyMap.HOME:
+          return 0;
+        case keyMap.END:
+          return "last";
+        case previousKey:
+          return "previous";
+        case nextKey:
+          return "next";
+      }
+      return -1;
+    }
+
     function maybeDefaultPreventClick(e) {
-      if (e.target.closest('a[href="#"],a[href=""]')) {
+      if (e.type === "keydown" && e.keyCode === keyMap.SPACE || e.target.closest('a[href="#"],a[href=""]')) {
         e.preventDefault();
       }
+    }
+    function onEscape(handler, isEligible = () => true) {
+      return on(document, "keydown", (e) => {
+        if (e.keyCode === keyMap.ESC && isEligible()) {
+          handler(e);
+        }
+      });
+    }
+    function onOutsidePointer(handler, isOutside, isEligible) {
+      return on(document, pointerDown, ({ target }) => {
+        if (!isOutside(target) || isEligible && !isEligible()) {
+          return;
+        }
+        once(
+          document,
+          `${pointerUp} ${pointerCancel} scroll`,
+          ({ defaultPrevented, type, target: newTarget }) => {
+            if (!defaultPrevented && type === pointerUp && target === newTarget) {
+              handler(target);
+            }
+          },
+          true
+        );
+      });
     }
 
     var Togglable = {
@@ -2515,35 +2580,31 @@
       },
       methods: {
         async toggleElement(targets, toggle, animate) {
-          try {
-            await Promise.all(
-              toNodes(targets).map((el) => {
-                const show = isBoolean(toggle) ? toggle : !this.isToggled(el);
-                if (!trigger(el, `before${show ? "show" : "hide"}`, [this])) {
-                  return Promise.reject();
+          const CANCELLED = {};
+          return (await Promise.all(
+            toNodes(targets).map((el) => {
+              const show = isBoolean(toggle) ? toggle : !this.isToggled(el);
+              if (!trigger(el, `before${show ? "show" : "hide"}`, [this])) {
+                return CANCELLED;
+              }
+              const promise = (isFunction(animate) ? animate : animate === false || !this.hasAnimation ? toggleInstant : this.hasTransition ? toggleTransition : toggleAnimation)(el, show, this);
+              const cls = show ? this.clsEnter : this.clsLeave;
+              addClass(el, cls);
+              trigger(el, show ? "show" : "hide", [this]);
+              const done = () => {
+                var _a;
+                removeClass(el, cls);
+                trigger(el, show ? "shown" : "hidden", [this]);
+                if (show) {
+                  (_a = $$("[autofocus]", el).find(isVisible)) == null ? void 0 : _a.focus({ preventScroll: true });
                 }
-                const promise = (isFunction(animate) ? animate : animate === false || !this.hasAnimation ? toggleInstant : this.hasTransition ? toggleTransition : toggleAnimation)(el, show, this);
-                const cls = show ? this.clsEnter : this.clsLeave;
-                addClass(el, cls);
-                trigger(el, show ? "show" : "hide", [this]);
-                const done = () => {
-                  var _a;
-                  removeClass(el, cls);
-                  trigger(el, show ? "shown" : "hidden", [this]);
-                  if (show) {
-                    (_a = $$("[autofocus]", el).find(isVisible)) == null ? void 0 : _a.focus({ preventScroll: true });
-                  }
-                };
-                return promise ? promise.then(done, () => {
-                  removeClass(el, cls);
-                  return Promise.reject();
-                }) : done();
-              })
-            );
-            return true;
-          } catch {
-            return false;
-          }
+              };
+              return promise ? promise.then(done, () => {
+                removeClass(el, cls);
+                return CANCELLED;
+              }) : done();
+            })
+          )).every((r) => r !== CANCELLED);
         },
         isToggled(el = this.$el) {
           el = toNode(el);
@@ -2661,30 +2722,17 @@
         }
       }
     }
-    function toggleAnimation(el, show, cmp) {
+    async function toggleAnimation(el, show, cmp) {
       const { animation, duration, _toggle } = cmp;
       if (show) {
         _toggle(el, true);
         return Animation.in(el, animation[0], duration, cmp.origin);
       }
-      return Animation.out(el, animation[1] || animation[0], duration, cmp.origin).then(
-        () => _toggle(el, false)
-      );
+      await Animation.out(el, animation[1] || animation[0], duration, cmp.origin);
+      _toggle(el, false);
     }
 
-    const keyMap = {
-      TAB: 9,
-      ENTER: 13,
-      ESC: 27,
-      SPACE: 32,
-      END: 35,
-      HOME: 36,
-      LEFT: 37,
-      UP: 38,
-      RIGHT: 39,
-      DOWN: 40
-    };
-
+    const wrappers = /* @__PURE__ */ new WeakMap();
     var Accordion = {
       mixins: [Class, Togglable],
       props: {
@@ -2714,10 +2762,12 @@
           return this.items.map((item) => $(toggle, item));
         },
         contents({ content }) {
-          return this.items.map((item) => {
-            var _a;
-            return ((_a = item._wrapper) == null ? void 0 : _a.firstElementChild) || $(content, item);
-          });
+          return this.items.map(
+            (item) => {
+              var _a;
+              return ((_a = wrappers.get(item)) == null ? void 0 : _a.firstElementChild) || $(content, item);
+            }
+          );
         }
       },
       watch: {
@@ -2824,12 +2874,12 @@
       el && (el.hidden = hide2);
     }
     async function transition(el, show, { content, duration, velocity, transition: transition2 }) {
-      var _a;
-      content = ((_a = el._wrapper) == null ? void 0 : _a.firstElementChild) || $(content, el);
-      if (!el._wrapper) {
-        el._wrapper = wrapAll(content, "<div>");
+      let wrapper = wrappers.get(el);
+      content = (wrapper == null ? void 0 : wrapper.firstElementChild) || $(content, el);
+      if (!wrapper) {
+        wrapper = wrapAll(content, "<div>");
+        wrappers.set(el, wrapper);
       }
-      const wrapper = el._wrapper;
       css(wrapper, "overflow", "hidden");
       const currentHeight = toFloat(css(wrapper, "height"));
       await Transition.cancel(wrapper);
@@ -2840,7 +2890,7 @@
       css(wrapper, "height", currentHeight);
       await Transition.start(wrapper, { height: show ? endHeight : 0 }, duration, transition2);
       unwrap(content);
-      delete el._wrapper;
+      wrappers.delete(el);
       if (!show) {
         hide(content, true);
       }
@@ -2864,11 +2914,10 @@
       mixins: [Class, Togglable],
       args: "animation",
       props: {
-        animation: Boolean,
         close: String
       },
       data: {
-        animation: true,
+        animation: [true],
         selClose: ".uk-alert-close",
         duration: 150
       },
@@ -2882,7 +2931,11 @@
       },
       methods: {
         async close() {
-          await this.toggleElement(this.$el, false, animate$1);
+          await this.toggleElement(
+            this.$el,
+            false,
+            this.animation[0] === true || this.animation[0] === 1 ? animate$1 : true
+          );
           this.$destroy(true);
         }
       }
@@ -3135,7 +3188,7 @@
       };
     }
 
-    let prevented;
+    let scrollLocks = 0;
     function preventBackgroundScroll(el) {
       const off = on(
         el,
@@ -3170,21 +3223,25 @@
         },
         { passive: true }
       );
-      if (prevented) {
-        return off;
-      }
-      prevented = true;
       const { scrollingElement } = document;
       const props = {
         overflowY: CSS.supports("overflow", "clip") ? "clip" : "hidden",
         touchAction: "none",
         scrollbarGutter: width(window) - scrollingElement.clientWidth ? "stable" : ""
       };
-      css(scrollingElement, props);
+      if (!scrollLocks++) {
+        css(scrollingElement, props);
+      }
+      let released = false;
       return () => {
-        prevented = false;
+        if (released) {
+          return;
+        }
+        released = true;
         off();
-        resetProps(scrollingElement, props);
+        if (!--scrollLocks) {
+          resetProps(scrollingElement, props);
+        }
       };
     }
 
@@ -3257,10 +3314,9 @@
         attr(this.targetEl, "aria-expanded", false);
         this._style = pick(this.$el.style, ["width", "height"]);
       },
-      disconnected() {
-        if (this.isActive()) {
-          this.hide(false);
-          active$1 = null;
+      beforeDisconnect() {
+        if (!this.$el.isConnected || this.isActive()) {
+          this.hide(false, false);
         }
         css(this.$el, this._style);
       },
@@ -3354,6 +3410,7 @@
             active$1 = this;
             this.tracker.init();
             attr(this.targetEl, "aria-expanded", true);
+            setAriaOwns(this);
             const handlers = [
               listenForResize(this),
               listenForEscClose$1(this),
@@ -3386,6 +3443,7 @@
             active$1 = this.isActive() ? null : active$1;
             this.tracker.cancel();
             attr(this.targetEl, "aria-expanded", false);
+            attr(parent(this.targetEl), "aria-owns", null);
           }
         }
       ],
@@ -3510,12 +3568,20 @@
       return offsetViewport(overflowParents(target).find((parent2) => parent2.contains(el)));
     }
     function createToggleComponent(drop) {
-      const { $el } = drop.$create("toggle", query(drop.toggle, drop.$el), {
-        target: drop.$el,
-        mode: drop.mode
-      });
-      $el.ariaHasPopup = true;
-      return $el;
+      const target = drop.$el;
+      const el = query(drop.toggle, target);
+      if (el) {
+        drop.$create("toggle", el, { target, mode: drop.mode });
+        target.id = generateId(drop, target);
+        attr(el, "aria-controls", target.id);
+      }
+      return el;
+    }
+    function setAriaOwns({ targetEl, $el }) {
+      const owner = parent(targetEl);
+      if (owner && !owner.contains($el)) {
+        attr(owner, "aria-owns", $el.id);
+      }
     }
     function listenForResize(drop) {
       const update = () => drop.$emit();
@@ -3523,7 +3589,7 @@
         observeViewportResize(update),
         observeResize(overflowParents(drop.$el).concat(drop.target), update)
       ];
-      return () => off.map((observer) => observer.disconnect());
+      return () => off.forEach((observer) => observer.disconnect());
     }
     function listenForScroll(drop, fn = () => drop.$emit()) {
       return on([document, ...overflowParents(drop.$el)], "scroll", fn, {
@@ -3531,32 +3597,21 @@
       });
     }
     function listenForEscClose$1(drop) {
-      return on(document, "keydown", (e) => {
-        if (e.keyCode === keyMap.ESC) {
-          drop.hide(false);
-        }
-      });
+      return onEscape(() => drop.hide(false));
     }
     function listenForScrollClose(drop) {
       return listenForScroll(drop, () => drop.hide(false));
     }
     function listenForBackgroundClose$1(drop) {
-      return on(document, pointerDown, ({ target }) => {
-        if (drop.$el.contains(target)) {
-          return;
-        }
-        once(
-          document,
-          `${pointerUp} ${pointerCancel} scroll`,
-          ({ defaultPrevented, type, target: newTarget }) => {
-            var _a;
-            if (!defaultPrevented && type === pointerUp && target === newTarget && !((_a = drop.targetEl) == null ? void 0 : _a.contains(target))) {
-              drop.hide(false);
-            }
-          },
-          true
-        );
-      });
+      return onOutsidePointer(
+        (target) => {
+          var _a;
+          if (!((_a = drop.targetEl) == null ? void 0 : _a.contains(target))) {
+            drop.hide(false);
+          }
+        },
+        (target) => !drop.$el.contains(target)
+      );
     }
 
     var Dropnav = {
@@ -3599,7 +3654,7 @@
             return null;
           }
           dropbar = this._dropbar || query(dropbar, this.$el) || $(`+ .${this.clsDropbar}`, this.$el);
-          return dropbar ? dropbar : this._dropbar = $("<div>");
+          return dropbar || (this._dropbar = $("<div>"));
         },
         dropContainer(_, $el) {
           return this.container || $el;
@@ -3691,33 +3746,25 @@
           el: ({ dropContainer }) => dropContainer,
           delegate: ({ clsDrop }) => `.${clsDrop}`,
           handler(e) {
-            var _a;
+            var _a, _b;
             const { current, keyCode, target } = e;
             if (isInput(target) || !includes(this.dropdowns, current)) {
               return;
             }
             const active2 = this.getActive();
-            let next = -1;
-            if (keyCode === keyMap.HOME) {
-              next = 0;
-            } else if (keyCode === keyMap.END) {
-              next = "last";
-            } else if (keyCode === keyMap.UP) {
-              next = "previous";
-            } else if (keyCode === keyMap.DOWN) {
-              next = "next";
-            } else if (keyCode === keyMap.ESC) {
-              (_a = active2.targetEl) == null ? void 0 : _a.focus();
-            }
+            const next = getNavigationIndex(keyCode, keyMap.UP, keyMap.DOWN);
             if (~next) {
               e.preventDefault();
               const elements = $$(selFocusable, current);
-              elements[getIndex(
+              (_a = elements[getIndex(
                 next,
                 elements,
                 findIndex(elements, (el) => matches(el, ":focus"))
-              )].focus();
+              )]) == null ? void 0 : _a.focus();
               return;
+            }
+            if (keyCode === keyMap.ESC) {
+              (_b = active2.targetEl) == null ? void 0 : _b.focus();
             }
             handleNavItemNavigation(e, this.items, active2);
           }
@@ -3808,7 +3855,7 @@
         },
         async transitionTo(newHeight, el) {
           const { dropbar } = this;
-          const oldHeight = height(dropbar);
+          const oldHeight = height$1(dropbar);
           el = oldHeight < newHeight && el;
           await Transition.cancel([el, dropbar]);
           if (el) {
@@ -3818,7 +3865,7 @@
             }
           }
           css(el, "clipPath", `polygon(0 0,100% 0,100% ${oldHeight}px,0 ${oldHeight}px)`);
-          height(dropbar, oldHeight);
+          height$1(dropbar, oldHeight);
           await Promise.all([
             Transition.start(dropbar, { height: newHeight }, this.duration),
             Transition.start(
@@ -3858,23 +3905,14 @@
     function handleNavItemNavigation(e, toggles, active2) {
       var _a, _b, _c;
       const { current, keyCode } = e;
-      let next = -1;
-      if (keyCode === keyMap.HOME) {
-        next = 0;
-      } else if (keyCode === keyMap.END) {
-        next = "last";
-      } else if (keyCode === keyMap.LEFT) {
-        next = "previous";
-      } else if (keyCode === keyMap.RIGHT) {
-        next = "next";
-      } else if (keyCode === keyMap.TAB) {
-        (_a = active2.targetEl) == null ? void 0 : _a.focus();
-        (_b = active2.hide) == null ? void 0 : _b.call(active2, false);
-      }
+      const next = getNavigationIndex(keyCode);
       if (~next) {
         e.preventDefault();
-        (_c = active2.hide) == null ? void 0 : _c.call(active2, false);
+        (_a = active2.hide) == null ? void 0 : _a.call(active2, false);
         toggles[getIndex(next, toggles, toggles.indexOf(active2.targetEl || current))].focus();
+      } else if (keyCode === keyMap.TAB) {
+        (_b = active2.targetEl) == null ? void 0 : _b.focus();
+        (_c = active2.hide) == null ? void 0 : _c.call(active2, false);
       }
     }
     function preventInitialPointerEnter(el) {
@@ -3905,15 +3943,14 @@
         }
       },
       update() {
-        var _a;
+        var _a, _b, _c, _d, _e, _f;
         const { target, input } = this;
         if (!target) {
           return;
         }
-        let option;
         const prop = isInput(target) ? "value" : "textContent";
         const prev = target[prop];
-        const value = ((_a = input.files) == null ? void 0 : _a[0]) ? input.files[0].name : matches(input, "select") && (option = $$("option", input).filter((el) => el.selected)[0]) ? option.textContent : input.value;
+        const value = (_f = (_e = (_b = (_a = input.files) == null ? void 0 : _a[0]) == null ? void 0 : _b.name) != null ? _e : (_d = (_c = input.selectedOptions) == null ? void 0 : _c[0]) == null ? void 0 : _d.label) != null ? _f : input.value;
         if (prev !== value) {
           target[prop] = value;
         }
@@ -4006,7 +4043,7 @@
           }
           const offsetCurrent = getOffset(current[0], withOffset);
           if (offset.top >= offsetCurrent.bottom - 1 && offset.top !== offsetCurrent.top) {
-            sorted.push([el]);
+            sorted.splice(i + 1, 0, [el]);
             break;
           }
           if (offset.bottom - 1 > offsetCurrent.top || offset.top === offsetCurrent.top) {
@@ -4029,15 +4066,14 @@
       return sorted;
     }
     function getOffset(element, offset = false) {
-      let { offsetTop, offsetLeft, offsetHeight, offsetWidth } = element;
+      let { offsetTop, offsetLeft, offsetHeight } = element;
       if (offset) {
         [offsetTop, offsetLeft] = offsetPosition(element);
       }
       return {
         top: offsetTop,
         left: offsetLeft,
-        bottom: offsetTop + offsetHeight,
-        right: offsetLeft + offsetWidth
+        bottom: offsetTop + offsetHeight
       };
     }
 
@@ -4132,7 +4168,7 @@
             };
           },
           write({ columns, scrolled, scrollColumns, translates }) {
-            if (!scrolled && !translates) {
+            if (scrolled === false && !translates) {
               return;
             }
             columns.forEach(
@@ -4189,9 +4225,7 @@
       return columns;
     }
     function push(array, index, value) {
-      if (!array[index]) {
-        array[index] = [];
-      }
+      array[index] || (array[index] = []);
       array[index].push(value);
     }
 
@@ -4209,7 +4243,7 @@
         elements: ({ target }, $el) => $$(target, $el)
       },
       observe: resize({
-        target: ({ $el, elements }) => elements.reduce((elements2, el) => elements2.concat(el, ...el.children), [$el])
+        target: ({ $el, elements }) => [$el, ...elements.flatMap((el) => [el, ...el.children])]
       }),
       events: {
         // Hidden elements may change height when fonts load
@@ -4524,7 +4558,7 @@
       if (icon && includes(svg, "<symbol")) {
         svg = parseSymbols(svg)[icon] || svg;
       }
-      return toNodes(fragment(svg)).filter(isElement)[0];
+      return toNodes(fragment(svg)).find(isElement);
     }
     const symbolRe = /<symbol([^]*?id=(['"])(.+?)\2[^]*?<\/)symbol>/g;
     const parseSymbols = memoize(function(svg) {
@@ -4609,16 +4643,9 @@
       beforeConnect() {
         const isToggle = hasClass(this.$el, "uk-search-toggle") || hasClass(this.$el, "uk-navbar-toggle");
         this.icon = isToggle ? "search-toggle-icon" : hasClass(this.$el, "uk-search-icon") && this.$el.closest(".uk-search-large") ? "search-large" : this.$el.closest(".uk-search-medium") ? "search-medium" : this.$props.icon;
-        if (hasAttr(this.$el, "aria-label")) {
-          return;
-        }
-        if (isToggle) {
-          this.$el.ariaLabel = this.t("toggle");
-        } else {
-          const button = this.$el.closest("a,button");
-          if (button) {
-            button.ariaLabel = this.t("submit");
-          }
+        const target = isToggle ? this.$el : this.$el.closest("a,button");
+        if (target && !hasAttr(target, "aria-label")) {
+          target.ariaLabel = this.t(isToggle ? "toggle" : "submit");
         }
       }
     };
@@ -4704,7 +4731,7 @@
           apply(
             document.body,
             (el) => each(UIkit.getComponents(el), (cmp) => {
-              cmp.$options.isIcon && cmp.icon in added && cmp.$reset();
+              cmp.$options.isIcon && (aliases[cmp.icon] || cmp.icon) in added && cmp.$reset();
             })
           );
         }
@@ -4716,9 +4743,7 @@
       if (!icons[icon]) {
         return null;
       }
-      if (!parsed[icon]) {
-        parsed[icon] = parseSVG(icons[applyRtl(icon)] || icons[icon]);
-      }
+      parsed[icon] || (parsed[icon] = parseSVG(icons[applyRtl(icon)] || icons[icon]));
       return parsed[icon].cloneNode(true);
     }
     function applyRtl(icon) {
@@ -4782,9 +4807,9 @@
         const elements = isTag(parentNode, "picture") ? children(parentNode) : [el];
         elements.forEach((el2) => setSourceProps(el2, el2));
       } else if (src) {
-        const change = !includes(el.style.backgroundImage, src);
-        if (change) {
-          css(el, "backgroundImage", `url(${escape(src)})`);
+        const previousBackground = el.style.backgroundImage;
+        css(el, "backgroundImage", `url(${escape(src)})`);
+        if (el.style.backgroundImage !== previousBackground) {
           trigger(el, createEvent("load", false));
         }
       }
@@ -4831,10 +4856,7 @@
       } else {
         sources = parseOptions(sources);
       }
-      if (!isArray(sources)) {
-        sources = [sources];
-      }
-      return sources.filter((source) => !isEmpty(source));
+      return (isArray(sources) ? sources : [sources]).filter((source) => !isEmpty(source));
     }
     function isImg(el) {
       return isTag(el, "img");
@@ -4886,6 +4908,7 @@
               [...toNodes(target), document.documentElement],
               handler
             );
+            const transitionObserver = observeResize([], handler);
             const listener = [
               on(document, "scroll itemshown itemhidden", handler, {
                 passive: true,
@@ -4893,11 +4916,11 @@
               }),
               on(document, "show hide transitionstart", (e) => {
                 handler();
-                return observer.observe(e.target);
+                return transitionObserver.observe(e.target);
               }),
               on(document, "shown hidden transitionend transitioncancel", (e) => {
                 handler();
-                return observer.unobserve(e.target);
+                return transitionObserver.unobserve(e.target);
               })
             ];
             return {
@@ -4905,7 +4928,8 @@
               unobserve: observer.unobserve.bind(observer),
               disconnect() {
                 observer.disconnect();
-                listener.map((off) => off());
+                transitionObserver.disconnect();
+                listener.forEach((off) => off());
               }
             };
           },
@@ -5016,6 +5040,7 @@
     }
 
     const active = [];
+    const pendingReject = /* @__PURE__ */ new WeakMap();
     var Modal = {
       mixins: [Class, Container, Togglable],
       props: {
@@ -5170,66 +5195,49 @@
       }
     };
     function animate(el, show, { transitionElement, _toggle }) {
+      let rejectAnimation;
       return new Promise(
         (resolve, reject) => once(el, "show hide", () => {
-          var _a;
-          (_a = el._reject) == null ? void 0 : _a.call(el);
-          el._reject = reject;
+          var _a, _b;
+          (_a = pendingReject.get(el)) == null ? void 0 : _a();
+          rejectAnimation = reject;
+          pendingReject.set(el, reject);
           _toggle(el, show);
-          const off = once(
-            transitionElement,
-            "transitionstart",
-            () => {
-              once(transitionElement, "transitionend transitioncancel", resolve, {
-                self: true
-              });
-              clearTimeout(timer);
-            },
-            { self: true }
-          );
-          const timer = setTimeout(
-            () => {
-              off();
-              resolve();
-            },
-            toMs(css(transitionElement, "transitionDuration"))
-          );
+          Promise.all(
+            (((_b = transitionElement == null ? void 0 : transitionElement.getAnimations) == null ? void 0 : _b.call(transitionElement)) || []).map(({ finished }) => finished)
+          ).then(resolve, reject);
         })
-      ).then(() => delete el._reject);
-    }
-    function toMs(time) {
-      return time ? endsWith(time, "ms") ? toFloat(time) : toFloat(time) * 1e3 : 0;
+      ).then(() => {
+        if (pendingReject.get(el) === rejectAnimation) {
+          pendingReject.delete(el);
+        }
+      });
     }
     function preventBackgroundFocus(modal) {
       return on(document, "focusin", (e) => {
-        if (last(active) === modal && !modal.$el.contains(e.target)) {
-          modal.$el.focus();
+        if (last(active) !== modal || modal.$el.contains(e.target)) {
+          return;
         }
+        const { left, top, width, height } = dimensions(e.target);
+        const topEl = document.elementFromPoint(left + width / 2, top + height / 2);
+        if (topEl && (e.target.contains(topEl) || topEl.contains(e.target))) {
+          return;
+        }
+        modal.$el.focus();
       });
     }
     function listenForBackgroundClose(modal) {
-      return on(document, pointerDown, ({ target }) => {
-        if (last(active) !== modal || modal.overlay && !modal.$el.contains(target) || !modal.panel || modal.panel.contains(target)) {
-          return;
-        }
-        once(
-          document,
-          `${pointerUp} ${pointerCancel} scroll`,
-          ({ defaultPrevented, type, target: newTarget }) => {
-            if (!defaultPrevented && type === pointerUp && target === newTarget) {
-              modal.hide();
-            }
-          },
-          true
-        );
-      });
+      return onOutsidePointer(
+        () => modal.hide(),
+        (target) => (!modal.overlay || modal.$el.contains(target)) && Boolean(modal.panel) && !modal.panel.contains(target),
+        () => last(active) === modal
+      );
     }
     function listenForEscClose(modal) {
-      return on(document, "keydown", (e) => {
-        if (e.keyCode === 27 && last(active) === modal) {
-          modal.hide();
-        }
-      });
+      return onEscape(
+        () => modal.hide(),
+        () => last(active) === modal
+      );
     }
     function setAriaExpanded(el, toggled) {
       if (el == null ? void 0 : el.ariaExpanded) {
@@ -5264,7 +5272,7 @@
             } else {
               css(this.$el, "display", "block");
             }
-            height(this.$el);
+            height$1(this.$el);
           }
         },
         {
@@ -5336,7 +5344,7 @@
         const dialog = modal.dialog(tmpl(options), options);
         return assign(
           new Promise((resolve) => {
-            const off = on(dialog.$el, "hide", () => resolve(hideFn()));
+            const off = on(dialog.$el, "hide", () => resolve(hideFn()), { self: true });
             on(dialog.$el, "submit", "form", (e) => {
               e.preventDefault();
               resolve(submitFn(dialog));
@@ -5501,7 +5509,7 @@
               this.clsSidebarAnimation,
               this.mode === "reveal" ? "" : this.clsMode
             );
-            height(body);
+            height$1(body);
             addClass(body, this.clsContainerAnimation);
             this.clsContainerAnimation && suppressUserScale();
           }
@@ -5587,6 +5595,9 @@
         events: ["resize"]
       }
     };
+    function height(el) {
+      return dimensions(el).height - boxModelAdjust(el, "height", css(el, "boxSizing"));
+    }
 
     var overflowFade = {
       data: {
@@ -5620,11 +5631,12 @@
       ],
       update: {
         read() {
-          const overflow = [];
-          for (const prop of ["Width", "Height"]) {
-            overflow.push(this.$el[`scroll${prop}`] - this.$el[`client${prop}`]);
-          }
-          return { overflow };
+          return {
+            overflow: [
+              this.$el.scrollWidth - this.$el.clientWidth,
+              this.$el.scrollHeight - this.$el.clientHeight
+            ]
+          };
         },
         write({ overflow }) {
           for (let i = 0; i < 2; i++) {
@@ -5635,7 +5647,8 @@
             );
             if (!overflow[i - 1]) {
               const dir = i ? "Top" : "Left";
-              const percent = overflow[i] ? this.$el[`scroll${dir}`] / overflow[i] : 0;
+              const position = this.$el[`scroll${dir}`] + (!i && isRtl ? overflow[i] : 0);
+              const percent = overflow[i] ? position / overflow[i] : 0;
               const toValue = (value) => overflow[i] ? clamp((this.fadeDuration - value) / this.fadeDuration) : 1;
               css(this.$el, {
                 "--uk-overflow-fade-start-opacity": toValue(percent),
@@ -5657,7 +5670,7 @@
       const { $el: el, threshold, $options } = this;
       let started;
       const off = on(document, pointerMove, move(e), pointerOptions);
-      on(document, [pointerUp, pointerCancel], end, { capture: true, once: true });
+      once(document, [pointerUp, pointerCancel], end, true);
       function move(e2) {
         let origin = getEventPos(e2);
         let pos = origin;
@@ -5708,6 +5721,11 @@
           el = el && $(el) || document.body;
           if (trigger(this.$el, "beforescroll", [this, el])) {
             await scrollIntoView(el, { offset: this.offset });
+            if (!isFocusable(el)) {
+              attr(el, "tabindex", "-1");
+              once(el, "blur", () => attr(el, "tabindex", null));
+            }
+            el.focus({ preventScroll: true });
             trigger(this.$el, "scrolled", [this, el]);
           }
         }
@@ -5823,7 +5841,7 @@
       ],
       methods: {
         toggle(el, inview) {
-          var _a, _b;
+          var _a, _b, _c;
           const state = (_a = this.elementData) == null ? void 0 : _a.get(el);
           if (!state) {
             return;
@@ -5832,16 +5850,13 @@
           css(el, "opacity", !inview && this.hidden ? 0 : "");
           toggleClass(el, clsInView, inview);
           toggleClass(el, state.cls);
-          let match;
-          if (match = state.cls.match(/\buk-animation-[\w-]+/g)) {
-            const removeAnimationClasses = () => removeClass(el, match);
-            if (inview) {
-              state.off = once(el, "animationcancel animationend", removeAnimationClasses, {
-                self: true
-              });
-            } else {
-              removeAnimationClasses();
-            }
+          const match = state.cls.match(/\buk-animation-[\w-]+/g);
+          if (match) {
+            const animations = inview && ((_c = el.getAnimations) == null ? void 0 : _c.call(el)) || [];
+            let active = true;
+            state.off = () => active = false;
+            const cleanup = () => active && removeClass(el, match);
+            Promise.all(animations.map(({ finished }) => finished)).then(cleanup, cleanup);
           }
           trigger(el, inview ? "inview" : "outview");
           state.inview = inview;
@@ -5915,7 +5930,6 @@
           write({ active }) {
             const { elements } = this;
             const changed = active !== false && !hasClass(elements[active], this.cls);
-            this.links.forEach((el) => el.blur());
             for (let i = 0; i < elements.length; i++) {
               toggleClass(elements[i], this.cls, +i === active);
             }
@@ -6021,12 +6035,12 @@
       ],
       update: [
         {
-          read({ height: height$1, width, margin, sticky }, types) {
+          read({ height, width, margin, sticky }, types) {
             this.inactive = !this.matchMedia || !isVisible(this.$el) || !this.$el.offsetHeight;
             if (this.inactive) {
               return;
             }
-            const dynamicViewport = height(window);
+            const dynamicViewport = height$1(window);
             const maxScrollHeight = Math.max(
               0,
               document.scrollingElement.scrollHeight - dynamicViewport
@@ -6041,7 +6055,7 @@
               this.hide();
             }
             if (!this.active) {
-              ({ height: height$1, width } = dimensions(this.$el));
+              ({ height, width } = dimensions(this.$el));
               margin = css(this.$el, "margin");
             }
             if (hide) {
@@ -6049,17 +6063,17 @@
             }
             const viewport2 = toPx("100vh", "height");
             let position = this.position;
-            if (this.overflowFlip && height$1 > viewport2) {
+            if (this.overflowFlip && height > viewport2) {
               position = position === "top" ? "bottom" : "top";
             }
             const referenceElement = this.isFixed ? this.placeholder : this.$el;
             let [offset$1, offsetEnd] = [this.offset, this.offsetEnd].map(
               (value) => toPx(value, "height", sticky ? this.$el : referenceElement)
             );
-            if (position === "bottom" && (height$1 < dynamicViewport || this.overflowFlip)) {
-              offset$1 += dynamicViewport - height$1;
+            if (position === "bottom" && (height < dynamicViewport || this.overflowFlip)) {
+              offset$1 += dynamicViewport - height;
             }
-            const elementBox = height$1 + offset$1 + offsetEnd;
+            const elementBox = height + offset$1 + offsetEnd;
             const overflow = this.overflowFlip ? 0 : Math.max(0, elementBox - viewport2);
             const topOffset = offset(referenceElement).top - // offset possible `transform: translateY` animation 'uk-animation-slide-top' while hiding
             new DOMMatrix(css(referenceElement, "transform")).m42;
@@ -6067,7 +6081,7 @@
             const start = (this.start === false ? topOffset : parseProp(this.start, this.$el, topOffset)) - offset$1;
             const end = this.end === false ? maxScrollHeight : Math.min(
               maxScrollHeight,
-              parseProp(this.end, this.$el, topOffset + height$1, true) - elHeight - offset$1 + overflow
+              parseProp(this.end, this.$el, topOffset + height, true) - elHeight - offset$1 + overflow
             );
             sticky = !this.showOnUp && start + offset$1 === topOffset && end === Math.min(
               maxScrollHeight,
@@ -6078,7 +6092,7 @@
               end,
               offset: offset$1,
               overflow,
-              height: height$1,
+              height,
               elHeight,
               width,
               margin,
@@ -6290,12 +6304,16 @@
     }
 
     function getMaxPathLength(el) {
-      return isVisible(el) ? Math.ceil(
-        Math.max(0, ...$$("[stroke]", el).map((stroke) => {
-          var _a;
-          return ((_a = stroke.getTotalLength) == null ? void 0 : _a.call(stroke)) || 0;
-        }))
-      ) : 0;
+      try {
+        return Math.ceil(
+          Math.max(0, ...$$("[stroke]", el).map((stroke) => {
+            var _a;
+            return ((_a = stroke.getTotalLength) == null ? void 0 : _a.call(stroke)) || 0;
+          }))
+        );
+      } catch {
+        return 0;
+      }
     }
 
     var svg = {
@@ -6339,24 +6357,38 @@
       methods: {
         async getSvg() {
           if (isTag(this.$el, "img") && !this.$el.complete && this.$el.loading === "lazy") {
-            await new Promise((resolve) => once(this.$el, "load", resolve));
+            await new Promise(
+              (resolve, reject) => once(
+                this.$el,
+                "load error",
+                (event) => event.type === "load" ? resolve() : reject(event)
+              )
+            );
           }
           return parseSVG(await loadSVG(this.src), this.icon) || Promise.reject("SVG not found.");
         }
       }
     };
     function applyAttributes(el) {
-      const { $el } = this;
+      const { $el, attributes } = this;
       addClass(el, attr($el, "class"), "uk-svg");
       for (let i = 0; i < $el.style.length; i++) {
         const prop = $el.style[i];
         css(el, prop, css($el, prop));
       }
-      for (const attribute in this.attributes) {
-        const [prop, value] = this.attributes[attribute].split(":", 2);
+      for (const attribute in attributes) {
+        const [prop, value] = attributes[attribute].split(":", 2);
         attr(el, prop, value);
       }
-      el.ariaHidden = this.$el.ariaHidden;
+      el.ariaHidden || (el.ariaHidden = $el.ariaHidden);
+      if (!el.ariaHidden) {
+        el.ariaLabel || (el.ariaLabel = $el.ariaLabel || $el.alt || null);
+        if (el.ariaLabel) {
+          el.role || (el.role = "img");
+        } else if (hasAttr($el, "alt")) {
+          el.ariaHidden = true;
+        }
+      }
       if (!this.$el.id) {
         removeAttr(el, "id");
       }
@@ -6364,7 +6396,7 @@
     const loadSVG = memoize(async (src) => {
       if (src) {
         const response = await fetch(src);
-        if (response.headers.get("Content-Type") === "image/svg+xml") {
+        if (/^image\/svg\+xml\s*(;|$)/i.test(response.headers.get("Content-Type"))) {
           return response.text();
         }
       }
@@ -6406,7 +6438,7 @@
           observe: ({ connect }) => connect
         },
         connectChildren() {
-          return this.connects.map((el) => children(el)).flat();
+          return this.connects.flatMap((el) => children(el));
         },
         toggles: ({ toggle }, $el) => $$(toggle, $el),
         children(_, $el) {
@@ -6447,7 +6479,7 @@
           name: "click keydown",
           delegate: ({ toggle }) => toggle,
           handler(e) {
-            if (!matches(e.current, selDisabled) && (e.type === "click" || e.keyCode === keyMap.SPACE)) {
+            if (!e.defaultPrevented && !matches(e.current, selDisabled) && (e.type === "click" || e.keyCode === keyMap.SPACE)) {
               maybeDefaultPreventClick(e);
               this.show(e.current);
             }
@@ -6459,7 +6491,11 @@
           handler(e) {
             const { current, keyCode } = e;
             const isVertical = matches(this.$el, this.selVertical);
-            let i = keyCode === keyMap.HOME ? 0 : keyCode === keyMap.END ? "last" : keyCode === keyMap.LEFT && !isVertical || keyCode === keyMap.UP && isVertical ? "previous" : keyCode === keyMap.RIGHT && !isVertical || keyCode === keyMap.DOWN && isVertical ? "next" : -1;
+            const i = getNavigationIndex(
+              keyCode,
+              isVertical ? keyMap.UP : keyMap.LEFT,
+              isVertical ? keyMap.DOWN : keyMap.RIGHT
+            );
             if (~i) {
               e.preventDefault();
               const next = this.toggles[this.next(i, this.toggles.indexOf(current))];
@@ -6507,7 +6543,7 @@
           }
           toggle.id = generateId(this, toggle);
           item.id = generateId(this, item);
-          toggle.ariaControls = item.id;
+          attr(toggle, "aria-controls", item.id);
           attr(item, { role: "tabpanel", "aria-labelledby": toggle.id });
         }
         attr(this.$el, "aria-orientation", matches(this.$el, this.selVertical) ? "vertical" : null);
@@ -6682,7 +6718,6 @@
         {
           name: "mediachange",
           filter: ({ mode }) => includes(mode, "media"),
-          el: ({ target }) => target,
           handler(e, mediaObj) {
             if (mediaObj.matches ^ this.isToggled(this.target)) {
               this.toggle();

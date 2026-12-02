@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.8.0] – unveröffentlicht
+
+### Changed
+
+- **UIkit 3.25.31** – LESS-Quellen, Hintergrundbilder, JavaScript und Standard-CSS. Bisher passten sie nicht
+  zusammen (LESS 3.23.12, JavaScript 3.25.15).
+- **wikimedia/less.php 5.5.2** statt 5.4.0.
+- **`update-uikit.sh`** neu: holt das npm-Paket der gewünschten Version, ersetzt Quellen, Bilder, JS und CSS und
+  kompiliert `uikit.styles` neu (vorher Selbsttest). Ohne pnpm-Build, ohne projektbezogene Dateien.
+
+### Added
+
+- **`LessCompat`** – setzt die less.php-Korrekturen automatisch in `vendor/` ein (auch nach `composer update`):
+  verschachtelte `:is()`/`:where()`/`:has()` (UIkit ab 3.24, wikimedia/less.php#136) sowie die bisherigen
+  Null-Prüfungen in `data-uri()`/`image-size()`. Ergebnis identisch mit lessc 4.2. `LessCompat::selfTest()`.
+
 ## [2.7.1] – 2026-10-13
 
 ### Fixed

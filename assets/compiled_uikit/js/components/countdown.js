@@ -1,4 +1,4 @@
-/*! UIkit 3.25.15 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
+/*! UIkit 3.25.31 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
 
 (function (global, factory) {
     typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory(require('uikit-util')) :
@@ -8,7 +8,13 @@
 
     var Class = {
       connected() {
+        this._cmpCls = uikitUtil.hasClass(this.$el, this.$options.id);
         uikitUtil.addClass(this.$el, this.$options.id);
+      },
+      disconnected() {
+        if (!this._cmpCls) {
+          uikitUtil.removeClass(this.$el, this.$options.id);
+        }
       }
     };
 
@@ -55,8 +61,8 @@
         stop() {
           if (this.timer) {
             clearInterval(this.timer);
-            uikitUtil.trigger(this.$el, "countdownstop");
             this.timer = null;
+            uikitUtil.trigger(this.$el, "countdownstop");
           }
         },
         update() {
@@ -64,8 +70,8 @@
           if (!timespan.total) {
             this.stop();
             if (!this.end) {
-              uikitUtil.trigger(this.$el, "countdownend");
               this.end = true;
+              uikitUtil.trigger(this.$el, "countdownend");
               if (this.reload && this.started) {
                 window.location.reload();
               }
@@ -84,7 +90,7 @@
             if (el.textContent !== digits) {
               digits = digits.split("");
               if (digits.length !== el.children.length) {
-                uikitUtil.html(el, digits.map(() => "<span></span>").join(""));
+                uikitUtil.html(el, "<span></span>".repeat(digits.length));
               }
               digits.forEach((digit, i) => el.children[i].textContent = digit);
             }

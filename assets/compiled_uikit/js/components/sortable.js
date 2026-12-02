@@ -1,4 +1,4 @@
-/*! UIkit 3.25.15 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
+/*! UIkit 3.25.31 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
 
 (function (global, factory) {
     typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory(require('uikit-util')) :
@@ -13,22 +13,23 @@
       if (!instance._updates.length) {
         return;
       }
-      if (!instance._updateCount) {
-        instance._updateCount = 0;
-        requestAnimationFrame(() => instance._updateCount = 0);
-      }
       if (!instance._queued) {
         instance._queued = /* @__PURE__ */ new Set();
         uikitUtil.fastdom.read(() => {
           if (instance._connected) {
-            runUpdates(instance, instance._queued);
+            if (!instance._updateCount) {
+              instance._updateCount = 0;
+              requestAnimationFrame(() => instance._updateCount = 0);
+            }
+            if (instance._updateCount < 10) {
+              instance._updateCount++;
+              runUpdates(instance, instance._queued);
+            }
           }
           instance._queued = null;
         });
       }
-      if (instance._updateCount++ < 20) {
-        instance._queued.add(e.type || e);
-      }
+      instance._queued.add(e.type || e);
     }
     function runUpdates(instance, types) {
       for (const { read, write, events = [] } of instance._updates) {
@@ -114,7 +115,7 @@
           }
           const offsetCurrent = getOffset(current[0], withOffset);
           if (offset.top >= offsetCurrent.bottom - 1 && offset.top !== offsetCurrent.top) {
-            sorted.push([el]);
+            sorted.splice(i + 1, 0, [el]);
             break;
           }
           if (offset.bottom - 1 > offsetCurrent.top || offset.top === offsetCurrent.top) {
@@ -137,15 +138,14 @@
       return sorted;
     }
     function getOffset(element, offset = false) {
-      let { offsetTop, offsetLeft, offsetHeight, offsetWidth } = element;
+      let { offsetTop, offsetLeft, offsetHeight } = element;
       if (offset) {
         [offsetTop, offsetLeft] = uikitUtil.offsetPosition(element);
       }
       return {
         top: offsetTop,
         left: offsetLeft,
-        bottom: offsetTop + offsetHeight,
-        right: offsetLeft + offsetWidth
+        bottom: offsetTop + offsetHeight
       };
     }
 
@@ -191,25 +191,27 @@
         const newHeight = uikitUtil.height(target);
         uikitUtil.css(target, "alignContent", "flex-start");
         uikitUtil.height(target, oldHeight);
-        let transitions = [];
+        const transitions = [];
         let targetDuration = duration / 2;
         if (stagger) {
           const nodes = getTransitionNodes(target);
           uikitUtil.css(uikitUtil.children(target), propsOut);
-          transitions = nodes.reduce(async (promise, child, i, array) => {
-            await promise;
-            if (!uikitUtil.isInView(child) || !isCurrentIndex()) {
-              uikitUtil.resetProps(child, propsIn);
-              return;
-            }
-            await awaitTimeout(stagger);
-            const transition = uikitUtil.Transition.start(child, propsIn, duration / 2, "ease").then(
-              () => isCurrentIndex() && uikitUtil.resetProps(child, propsIn)
-            );
-            if (array.length - 1 === i) {
-              await transition;
-            }
-          }, Promise.resolve());
+          transitions.push(
+            nodes.reduce(async (promise, child, i, array) => {
+              await promise;
+              if (!uikitUtil.isInView(child) || !isCurrentIndex()) {
+                uikitUtil.resetProps(child, propsIn);
+                return;
+              }
+              await awaitTimeout(stagger);
+              const transition = uikitUtil.Transition.start(child, propsIn, duration / 2, "ease").then(
+                () => isCurrentIndex() && uikitUtil.resetProps(child, propsIn)
+              );
+              if (array.length - 1 === i) {
+                await transition;
+              }
+            }, Promise.resolve())
+          );
           targetDuration += nodes.length * stagger;
         }
         if (!stagger || oldHeight !== newHeight) {
@@ -320,16 +322,11 @@
     }
     function getPositionWithMargin(el) {
       const { height, width } = uikitUtil.dimensions(el);
-      let { top, left } = uikitUtil.position(el);
-      const viewport = uikitUtil.offsetViewport(el.ownerDocument);
-      top = uikitUtil.clamp(top, viewport.top - height - viewport.height, viewport.bottom + viewport.height);
-      left = uikitUtil.clamp(left, viewport.left - width - viewport.width, viewport.right + viewport.width);
       return {
         height,
         width,
-        top,
-        left,
         transform: "",
+        ...uikitUtil.position(el),
         ...uikitUtil.css(el, ["marginTop", "marginLeft"])
       };
     }
@@ -357,10 +354,17 @@
 
     var Class = {
       connected() {
+        this._cmpCls = uikitUtil.hasClass(this.$el, this.$options.id);
         uikitUtil.addClass(this.$el, this.$options.id);
+      },
+      disconnected() {
+        if (!this._cmpCls) {
+          uikitUtil.removeClass(this.$el, this.$options.id);
+        }
       }
     };
 
+    const pointerEnd = [uikitUtil.pointerUp, uikitUtil.pointerCancel];
     var Component = {
       mixins: [Class, Animate],
       props: {
@@ -483,7 +487,7 @@
           this.placeholder = placeholder;
           this.origin = { target, index: uikitUtil.index(placeholder), ...this.pos };
           uikitUtil.on(document, uikitUtil.pointerMove, this.move);
-          uikitUtil.on(document, uikitUtil.pointerUp, this.end);
+          uikitUtil.on(document, pointerEnd, this.end);
           if (!this.threshold) {
             this.start(e);
           }
@@ -509,7 +513,7 @@
         }),
         end() {
           uikitUtil.off(document, uikitUtil.pointerMove, this.move);
-          uikitUtil.off(document, uikitUtil.pointerUp, this.end);
+          uikitUtil.off(document, pointerEnd, this.end);
           if (!this.drag) {
             return;
           }

@@ -1,4 +1,6 @@
 <?php
+declare( strict_types = 1 );
+
 /**
  * Source map generator
  *
@@ -112,11 +114,11 @@ class Less_SourceMap_Generator extends Less_Configurable {
 	 *
 	 * @return string
 	 */
-	public function generateCSS() {
+	public function generateCSS( Less_Environment $context ) {
 		$output = new Less_Output_Mapped( $this->contentsMap, $this );
 
 		// catch the output
-		$this->root->genCSS( $output );
+		$this->root->genCSS( $context, $output );
 
 		$sourceMapUrl = $this->getOption( 'sourceMapURL' );
 		$sourceMapFilename = $this->getOption( 'sourceMapFilename' );
@@ -178,12 +180,12 @@ class Less_SourceMap_Generator extends Less_Configurable {
 		$basePath = $this->getOption( 'sourceMapBasepath' );
 
 		// "Trim" the 'sourceMapBasepath' from the output filename.
-		if ( is_string( $basePath ) && strpos( $filename, $basePath ) === 0 ) {
+		if ( is_string( $basePath ) && str_starts_with( $filename, $basePath ) ) {
 			$filename = substr( $filename, strlen( $basePath ) );
 		}
 
 		// Remove extra leading path separators.
-		if ( strpos( $filename, '\\' ) === 0 || strpos( $filename, '/' ) === 0 ) {
+		if ( str_starts_with( $filename, '\\' ) || str_starts_with( $filename, '/' ) ) {
 			$filename = substr( $filename, 1 );
 		}
 

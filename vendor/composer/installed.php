@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'welling/uikit-theme-builder',
-        'pretty_version' => '1.0.0+no-version-set',
-        'version' => '1.0.0.0',
-        'reference' => null,
+        'pretty_version' => 'dev-main',
+        'version' => 'dev-main',
+        'reference' => '422054c146ef41326e5257836a113f92f23b6082',
         'type' => 'redaxo-addon',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,18 +11,18 @@
     ),
     'versions' => array(
         'welling/uikit-theme-builder' => array(
-            'pretty_version' => '1.0.0+no-version-set',
-            'version' => '1.0.0.0',
-            'reference' => null,
+            'pretty_version' => 'dev-main',
+            'version' => 'dev-main',
+            'reference' => '422054c146ef41326e5257836a113f92f23b6082',
             'type' => 'redaxo-addon',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
         'wikimedia/less.php' => array(
-            'pretty_version' => 'v5.4.0',
-            'version' => '5.4.0.0',
-            'reference' => '75a0db4a7698b5fe668af553329605ac40f374af',
+            'pretty_version' => 'v5.5.2',
+            'version' => '5.5.2.0',
+            'reference' => 'a95e2ff957f78f96ee5388c1b0db7203a485ea86',
             'type' => 'library',
             'install_path' => __DIR__ . '/../wikimedia/less.php',
             'aliases' => array(),

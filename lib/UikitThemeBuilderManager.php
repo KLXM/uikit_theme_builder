@@ -382,6 +382,8 @@ class UikitThemeBuilderManager
             $this->uikitLessPath => ''
         ];
         
+        // less.php-Korrekturen für UIkit ab 3.24 (verschachtelte :is()/:where()/:has()), siehe LessCompat
+        LessCompat::ensure();
         $parser = new Less_Parser(['compress' => $compress, 'import_dirs' => $importDirs]);
         $parser->parseFile($lessFile);
         

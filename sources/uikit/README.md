@@ -1,34 +1,30 @@
-# UIKit LESS Sources v3.23.12
+# UIkit LESS-Quellen v3.25.31
 
-Dieses Verzeichnis enthält nur die LESS-Dateien von UIKit v3.23.12, die für die Theme-Kompilierung benötigt werden.
-
-## Struktur
+Dieses Verzeichnis enthält nur, was für die Theme-Kompilierung nötig ist: die LESS-Dateien von UIkit und die
+Hintergrundbilder, die das LESS per `data-uri()` einbettet.
 
 ```
-assets/uikit-less/
-├── less/                    # Original UIKit LESS-Dateien
-│   ├── components/         # UIKit Komponenten
-│   ├── theme/             # UIKit Theme-LESS
-│   └── uikit.theme.less   # Haupt-Theme-Datei
-└── styles.less            # Custom Wellings Styles
+sources/uikit/
+├── less/                 # src/less aus dem npm-Paket uikit
+│   ├── components/
+│   ├── theme/
+│   └── uikit.theme.less
+└── images/backgrounds/   # src/images/backgrounds
 ```
 
-## Warum nur LESS?
+Das JavaScript und das Standard-CSS liegen unter `assets/compiled_uikit/`.
 
-- **Minimaler Footprint**: Nur ~500KB statt 50MB+ vom kompletten UIKit
-- **Theme-Kompilierung**: Nur LESS-Dateien werden für PHP-Kompilierung benötigt
-- **Stabile Version**: UIKit v3.23.12 (LESS.php kompatibel)
-- **JavaScript separat**: UIKit-JS wird aus den kompilierten Assets geladen
+## Aktualisieren
 
-## Verwendung im Theme Builder
-
-Der UikitThemeBuilderManager referenziert diese LESS-Dateien:
-
-```php
-// In createTempLessFile()
-$lessContent .= '@import "' . $this->uikitLessPath . '/less/uikit.theme.less";' . "\n\n";
+```bash
+./update-uikit.sh 3.25.31     # ohne Angabe: neueste 3.x
 ```
 
-## Version Lock
+Das Skript holt das npm-Paket, ersetzt Quellen, Bilder, JS und Standard-CSS und kompiliert `uikit.styles(.min).css`
+neu. Vorher prüft es, ob less.php die modernen Selektoren von UIkit kann (`LessCompat::selfTest()`).
 
-Diese LESS-Dateien sind auf UIKit v3.23.12 eingefroren, da neuere Versionen moderne CSS-Selektoren verwenden, die LESS.php nicht parsen kann.
+## less.php und UIkit ab 3.24
+
+UIkit nutzt seit 3.24 Selektoren wie `.uk-form-small:is(.uk-input, .uk-select:not([multiple]))`. wikimedia/less.php
+(Stand Less.js 3.13) bricht an den verschachtelten Klammern ab. `lib/LessCompat.php` setzt dafür eine Korrektur in
+`vendor/` ein (siehe `LESS_PHP_BUGFIX.md`); das Ergebnis ist identisch mit dem offiziellen lessc 4.2.
