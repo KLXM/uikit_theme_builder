@@ -4,14 +4,35 @@
 
 ### Changed
 
+- **Farben in Extra Styles optional**: Hintergrund, Text, Link und Rahmen starten leer, „keine“ entfernt eine Farbe
+  (leer = keine Angabe im CSS). Vorher standen Vorgaben (#333333, #1e87f0, …) im Feld und landeten im CSS; ein leeres
+  Feld zeigte Schwarz.
+- **Slugs mit Unterstrich** (z. B. `custom-bg_1`) – bestehende Klassen lassen sich als Style übernehmen.
 - **UIkit 3.25.31** – LESS-Quellen, Hintergrundbilder, JavaScript und Standard-CSS. Bisher passten sie nicht
   zusammen (LESS 3.23.12, JavaScript 3.25.15).
 - **wikimedia/less.php 5.5.2** statt 5.4.0.
 - **`update-uikit.sh`** neu: holt das npm-Paket der gewünschten Version, ersetzt Quellen, Bilder, JS und CSS und
   kompiliert `uikit.styles` neu (vorher Selbsttest). Ohne pnpm-Build, ohne projektbezogene Dateien.
 
+### Fixed
+
+- **Hintergrund-Auswahl im Builder** (`DomainContext::getBackgroundOptions`): Default und Muted fehlten, wenn das Theme
+  sie nicht im Farben-Widget hatte, und `uk-light` erschien als Hintergrund. Jetzt immer Default/Muted/Primary/Secondary
+  mit den Farben des Themes, dann Style-Sets.
+- **Lokale Google Fonts im Theme**: `@import` zeigte auf `../assets/…` (Pfad aus Backend/CLI) – jetzt relativ zur
+  kompilierten Theme-Datei.
+
 ### Added
 
+- **Extra Styles als UIkit-Stile** (`StyleLess`, eine Quelle für Style-Sets und das Widget „Extra Styles“):
+  Card mit Titel- und Hover-Farbe (`.uk-card-hover`), Button mit `:hover`/`:active`, neue Auswahl **Schrift**
+  (wie Theme / hell / dunkel) – hell bzw. dunkel per `:extend(.uk-light all)` wie bei `uk-section-primary`.
+  Links in Stilen färben keine Buttons mehr. Die Style-Sets laufen jetzt durch den LESS-Kompilierlauf (vorher
+  zusätzlich als fertiges CSS angehängt – doppelt). Bestehende Stile ergeben dieselben Klassen und Eigenschaften.
+- **`StyleLess::swatches()`** – Farben eines Style-Sets für Auswahlfelder (MForm `addRadioColorField`, Builder).
+- **`DomainContext::themeVariable()`** – Wert einer UIkit-Variable im aktuellen Theme (Farben-Widget, sonst eigene
+  Variablen, sonst Vorgabe).
+- **Kursive Schnitte bei Google Fonts**: Varianten wie `400italic`, `700italic` (`ital,wght@…`).
 - **`LessCompat`** – setzt die less.php-Korrekturen automatisch in `vendor/` ein (auch nach `composer update`):
   verschachtelte `:is()`/`:where()`/`:has()` (UIkit ab 3.24, wikimedia/less.php#136) sowie die bisherigen
   Null-Prüfungen in `data-uri()`/`image-size()`. Ergebnis identisch mit lessc 4.2. `LessCompat::selfTest()`.
@@ -23,7 +44,10 @@
   `img`, `svg`, `video`, `canvas` `object-fit: cover` und das Seitenverhältnis aus `width`/`height` – Bilder, deren
   Box nicht genau passt (z. B. Logo mit fester Höhe und `max-width`), wurden beschnitten. Außerdem richtet 3.25
   `.uk-navbar-left/-right/-center` mit `align-items: stretch` aus, einzelne Links ohne `uk-navbar-item` wurden auf
-  Navbar-Höhe gezogen. Bestehende Themes sehen damit nach dem Update aus wie vorher.
+  Navbar-Höhe gezogen. Das Akkordeon (seit 3.24 nur mit `uk-accordion-default` gestaltet) bekommt ohne diese Klasse
+  wieder Schrift, Plus/Minus-Icon und Abstände von 3.23 (gleiche Spezifität per `:where()`, alte Variablen
+  `@accordion-title-…` wirken wieder). `.uk-slider-container-offset` wieder mit Versatz oben/unten. Bestehende Themes
+  sehen damit nach dem Update aus wie vorher (geprüft: 46 Seiten, Handy und Desktop, gegen UIkit 3.23).
 
 ## [2.7.1] – 2026-10-13
 

@@ -615,7 +615,9 @@ class GoogleFontsWidget extends AbstractWidget
                 if (!file_exists($localPath)) {
                     continue;
                 }
-                $localUrl = \rex_url::addonAssets('uikit_theme_builder', 'fonts/' . $sanitized . '.css');
+                // relativ zur kompilierten Theme-Datei (assets/addons/uikit_theme_builder/themes/compiled/) –
+                // rex_url::addonAssets() liefert im Backend/CLI „../assets/…“, das im Frontend ins Leere zeigt
+                $localUrl = '../../fonts/' . $sanitized . '.css';
                 $imports[] = "@import url('{$localUrl}');";
             }
 

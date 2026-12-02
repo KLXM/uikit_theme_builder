@@ -1018,22 +1018,7 @@ class UikitThemeBuilderManager
     {
         $css = '';
         
-        // 1. Neue Style-Sets verarbeiten (bevorzugt)
-        if (!empty($themeData['style_sets']['selected_style_sets'])) {
-            $styleSetManager = new StyleSetManager();
-            $selectedStyleSetIds = $themeData['style_sets']['selected_style_sets'];
-            
-            foreach ($selectedStyleSetIds as $styleSetId) {
-                $styleSet = $styleSetManager->getStyleSetById($styleSetId);
-                if ($styleSet && $styleSet['is_active']) {
-                    $styleSetCss = $styleSetManager->generateCssForStyleSet($styleSet);
-                    if ($styleSetCss) {
-                        $css .= "\n\n/* Style-Set: " . $styleSet['name'] . " */\n";
-                        $css .= $styleSetCss;
-                    }
-                }
-            }
-        }
+        // Style-Sets kommen als LESS über das Widget „style_sets“ (StyleLess) in den Kompilierlauf – hier nur noch die alte Tabelle
         
         // 2. Alte Extra Styles Tabelle (für Rückwärtskompatibilität)
         $legacyCss = $this->getLegacyExtraStylesCss($themeName);

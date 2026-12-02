@@ -75,64 +75,7 @@ class StyleSetSelectionWidget extends AbstractWidget
                 continue;
             }
             
-            $styles = $styleSet['styles_data'];
-            if (empty($styles)) {
-                continue;
-            }
-            
-            $less .= "\n// Style-Set: " . $styleSet['name'] . "\n";
-            
-            foreach ($styles as $style) {
-                // Style ist gültig wenn Slug vorhanden ist
-                if (empty($style['slug'])) {
-                    continue;
-                }
-                
-                // Style explizit disabled
-                if (isset($style['enabled']) && $style['enabled'] === false) {
-                    continue;
-                }
-                
-                $className = '.uk-' . ($style['type'] ?? 'background') . '-' . $style['slug'];
-                $less .= "\n// Extra Style: " . ($style['name'] ?: 'Unnamed') . "\n";
-                $less .= $className . " {\n";
-                
-                // CSS-Properties generieren
-                if (!empty($style['background_color']) && $style['background_color'] !== '#ffffff') {
-                    $less .= "    background-color: " . $style['background_color'] . ";\n";
-                }
-                
-                if (!empty($style['text_color'])) {
-                    $less .= "    color: " . $style['text_color'] . ";\n";
-                }
-                
-                if (!empty($style['border_width']) && (int)$style['border_width'] > 0) {
-                    $borderColor = !empty($style['border_color']) ? $style['border_color'] : '#e5e5e5';
-                    $less .= "    border: " . $style['border_width'] . "px solid " . $borderColor . ";\n";
-                }
-                
-                if (!empty($style['border_radius']) && $style['border_radius'] !== '0' && $style['border_radius'] !== '0px') {
-                    $less .= "    border-radius: " . $style['border_radius'] . ";\n";
-                }
-                
-                if (!empty($style['backdrop_blur']) && (int)$style['backdrop_blur'] > 0) {
-                    $less .= "    backdrop-filter: blur(" . $style['backdrop_blur'] . "px);\n";
-                    $less .= "    -webkit-backdrop-filter: blur(" . $style['backdrop_blur'] . "px);\n";
-                }
-                
-                $less .= "}\n";
-                
-                // Link-Styles falls Linkfarbe gesetzt ist
-                if (!empty($style['link_color'])) {
-                    $less .= "\n" . $className . " a,\n" . $className . " .uk-link {\n";
-                    $less .= "    color: " . $style['link_color'] . ";\n";
-                    $less .= "}\n";
-                    
-                    $less .= "\n" . $className . " a:hover,\n" . $className . " .uk-link:hover {\n";
-                    $less .= "    color: darken(" . $style['link_color'] . ", 10%);\n";
-                    $less .= "}\n";
-                }
-            }
+            $less .= \UikitThemeBuilder\StyleLess::forSet($styleSet);
         }
         
         return $less;
