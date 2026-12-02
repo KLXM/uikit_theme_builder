@@ -1,4 +1,4 @@
-/*! UIkit 3.25.15 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
+/*! UIkit 3.25.31 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
 
 (function (global, factory) {
     typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory(require('uikit-util')) :
@@ -8,7 +8,13 @@
 
     var Class = {
       connected() {
+        this._cmpCls = util.hasClass(this.$el, this.$options.id);
         util.addClass(this.$el, this.$options.id);
+      },
+      disconnected() {
+        if (!this._cmpCls) {
+          util.removeClass(this.$el, this.$options.id);
+        }
       }
     };
 
@@ -19,22 +25,23 @@
       if (!instance._updates.length) {
         return;
       }
-      if (!instance._updateCount) {
-        instance._updateCount = 0;
-        requestAnimationFrame(() => instance._updateCount = 0);
-      }
       if (!instance._queued) {
         instance._queued = /* @__PURE__ */ new Set();
         util.fastdom.read(() => {
           if (instance._connected) {
-            runUpdates(instance, instance._queued);
+            if (!instance._updateCount) {
+              instance._updateCount = 0;
+              requestAnimationFrame(() => instance._updateCount = 0);
+            }
+            if (instance._updateCount < 10) {
+              instance._updateCount++;
+              runUpdates(instance, instance._queued);
+            }
           }
           instance._queued = null;
         });
       }
-      if (instance._updateCount++ < 20) {
-        instance._queued.add(e.type || e);
-      }
+      instance._queued.add(e.type || e);
     }
     function runUpdates(instance, types) {
       for (const { read, write, events = [] } of instance._updates) {
@@ -71,8 +78,8 @@
           for (const el of util.toNodes(util.isFunction(targets) ? targets(this) : targets)) {
             util.$$('[loading="lazy"]', el).slice(0, preload - 1).forEach((el2) => util.removeAttr(el2, "loading"));
           }
-          for (const el of entries.filter(({ isIntersecting }) => isIntersecting).map(({ target }) => target)) {
-            observer.unobserve(el);
+          for (const { isIntersecting, target } of entries) {
+            isIntersecting && observer.unobserve(target);
           }
         },
         ...options
@@ -165,14 +172,6 @@
       toNodes(element).forEach((element2) => element2.removeAttribute(name));
     }
 
-    const inBrowser = typeof window !== "undefined";
-
-    const isVisibleFn = inBrowser && Element.prototype.checkVisibility || function() {
-      return this.offsetWidth || this.offsetHeight || this.getClientRects().length;
-    };
-    function isVisible(element) {
-      return toNodes(element).some((element2) => isVisibleFn.call(element2));
-    }
     function parent(element) {
       var _a;
       return (_a = toNode(element)) == null ? void 0 : _a.parentElement;
@@ -315,12 +314,16 @@
     }
 
     function getMaxPathLength(el) {
-      return isVisible(el) ? Math.ceil(
-        Math.max(0, ...$$("[stroke]", el).map((stroke) => {
-          var _a;
-          return ((_a = stroke.getTotalLength) == null ? void 0 : _a.call(stroke)) || 0;
-        }))
-      ) : 0;
+      try {
+        return Math.ceil(
+          Math.max(0, ...$$("[stroke]", el).map((stroke) => {
+            var _a;
+            return ((_a = stroke.getTotalLength) == null ? void 0 : _a.call(stroke)) || 0;
+          }))
+        );
+      } catch {
+        return 0;
+      }
     }
 
     const props = {
@@ -918,6 +921,7 @@
         },
         {
           // iOS workaround for slider stopping if swiping fast
+          // https://bugs.webkit.org/show_bug.cgi?id=184251
           name: pointerMove,
           el: ({ list }) => list,
           handler: util.noop,
@@ -967,7 +971,7 @@
           const edge = prevIndex === nextIndex;
           let itemShown;
           for (const i of [this.index, this.prevIndex]) {
-            if (!util.includes([nextIndex, prevIndex], i)) {
+            if (i !== nextIndex && i !== prevIndex) {
               util.trigger(slides[i], "itemhidden", [this]);
               if (edge) {
                 itemShown = true;
@@ -1032,7 +1036,7 @@
 
     util.memoize((id, props) => {
       const attributes = Object.keys(props);
-      const filter = attributes.concat(id).map((key) => [util.hyphenate(key), `data-${util.hyphenate(key)}`]).flat();
+      const filter = attributes.concat(id).flatMap((key) => [util.hyphenate(key), `data-${util.hyphenate(key)}`]);
       return { attributes, filter };
     });
 
@@ -1047,9 +1051,22 @@
       HOME: 36,
       LEFT: 37,
       RIGHT: 39};
+    function getNavigationIndex(keyCode, previousKey = keyMap.LEFT, nextKey = keyMap.RIGHT) {
+      switch (keyCode) {
+        case keyMap.HOME:
+          return 0;
+        case keyMap.END:
+          return "last";
+        case previousKey:
+          return "previous";
+        case nextKey:
+          return "next";
+      }
+      return -1;
+    }
 
     function maybeDefaultPreventClick(e) {
-      if (e.target.closest('a[href="#"],a[href=""]')) {
+      if (e.type === "keydown" && e.keyCode === keyMap.SPACE || e.target.closest('a[href="#"],a[href=""]')) {
         e.preventDefault();
       }
     }
@@ -1068,7 +1085,7 @@
       computed: {
         nav: ({ selNav }, $el) => util.$$(selNav, $el),
         navChildren() {
-          return this.nav.map((nav) => util.children(nav)).flat();
+          return this.nav.flatMap((nav) => util.children(nav));
         },
         selNavItem: ({ attrItem }) => `[${attrItem}],[data-${attrItem}]`,
         navItems(_, $el) {
@@ -1094,6 +1111,7 @@
           this.updateNav();
         },
         navItems(items) {
+          var _a;
           for (const el of items) {
             const cmd = util.data(el, this.attrItem);
             const button = util.$("a,button", el) || el;
@@ -1103,24 +1121,18 @@
               const item = util.toNumber(cmd);
               const slide = this.slides[item];
               if (slide) {
-                if (!slide.id) {
-                  slide.id = generateId(this, slide);
-                }
-                ariaControls = slide.id;
+                ariaControls = slide.id || (slide.id = generateId(this, slide));
               }
               ariaLabel = this.t("slideX", util.toFloat(cmd) + 1);
               button.role = "tab";
             } else {
               if (this.list) {
-                if (!this.list.id) {
-                  this.list.id = generateId(this, this.list);
-                }
-                ariaControls = this.list.id;
+                ariaControls = (_a = this.list).id || (_a.id = generateId(this, this.list));
               }
               ariaLabel = this.t(cmd);
             }
-            button.ariaControls = ariaControls;
-            button.ariaLabel = button.ariaLabel || ariaLabel;
+            util.attr(button, "aria-controls", ariaControls);
+            button.ariaLabel || (button.ariaLabel = ariaLabel);
           }
         },
         slides(slides) {
@@ -1141,7 +1153,7 @@
       update: [
         {
           write() {
-            this.navItems.concat(this.nav).forEach((el) => el && (el.hidden = !this.maxIndex));
+            this.navItems.concat(this.nav).forEach((el) => el && (el.hidden = this.maxIndex < 1));
             this.updateNav();
           },
           events: ["resize"]
@@ -1175,7 +1187,7 @@
             if (!util.isNumeric(cmd)) {
               return;
             }
-            let i = keyCode === keyMap.HOME ? 0 : keyCode === keyMap.END ? "last" : keyCode === keyMap.LEFT ? "previous" : keyCode === keyMap.RIGHT ? "next" : -1;
+            const i = getNavigationIndex(keyCode);
             if (~i) {
               e.preventDefault();
               this.show(i);
@@ -1335,9 +1347,9 @@
           await this._show(prev, next, force);
           prev && util.trigger(prev, "itemhidden", [this]);
           util.trigger(next, "itemshown", [this]);
-          stack.shift();
           this._transitioner = null;
           await awaitFrame();
+          stack.shift();
           if (stack.length) {
             this.show(stack.shift(), true);
           }
@@ -1531,16 +1543,11 @@
       watch: {
         list(list) {
           util.css(list, {
-            aspectRatio: this.ratio ? this.ratio.replace(":", "/") : void 0,
+            aspectRatio: this.ratio && this.ratio !== "false" ? this.ratio.replace(":", "/") : "",
             minHeight: this.minHeight,
             maxHeight: this.maxHeight,
             width: "100%"
           });
-        }
-      },
-      methods: {
-        getAdjacentSlides() {
-          return [1, -1].map((i) => this.slides[this.getIndex(this.index + i)]);
         }
       }
     };

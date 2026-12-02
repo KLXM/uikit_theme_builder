@@ -95,30 +95,29 @@ class GoogleFontsManager
             $variants = ['400'];
         }
         
-        // Nur gültige Gewichte verwenden
-        $validWeights = [];
+        // Gültige Varianten: Gewicht (400) oder Gewicht + „italic“ (400italic, „italic“ = 400italic, „regular“ = 400)
+        $pairs = [];
         foreach ($variants as $variant) {
-            $weight = trim($variant);
-            // 'regular' zu '400' konvertieren
-            if ($weight === 'regular') {
-                $weight = '400';
-            }
-            if (preg_match('/^(100|200|300|400|500|600|700|800|900)$/', $weight)) {
-                $validWeights[] = $weight;
+            $variant = strtolower(trim((string) $variant));
+            $variant = ['regular' => '400', 'italic' => '400italic'][$variant] ?? $variant;
+            if (preg_match('/^(100|200|300|400|500|600|700|800|900)(italic)?$/', $variant, $m)) {
+                $pairs[(isset($m[2]) ? '1' : '0') . ',' . $m[1]] = true;
             }
         }
-        
-        if (empty($validWeights)) {
-            $validWeights = ['400'];
+        if ([] === $pairs) {
+            $pairs = ['0,400' => true];
         }
-        
-        // Duplikate entfernen und sortieren
-        $validWeights = array_unique($validWeights);
-        sort($validWeights);
-        
-        $weights = implode(';', $validWeights);
-        
-        return "https://fonts.googleapis.com/css2?family={$family}:wght@{$weights}&display=swap";
+        $pairs = array_keys($pairs);
+        sort($pairs);
+
+        // nur aufrecht: bisherige Form (wght@400;700), sonst ital,wght@0,400;1,400
+        if (!array_filter($pairs, static fn (string $p): bool => str_starts_with($p, '1,'))) {
+            $weights = implode(';', array_map(static fn (string $p): string => substr($p, 2), $pairs));
+
+            return "https://fonts.googleapis.com/css2?family={$family}:wght@{$weights}&display=swap";
+        }
+
+        return "https://fonts.googleapis.com/css2?family={$family}:ital,wght@" . implode(';', $pairs) . "&display=swap";
     }
     
     /**

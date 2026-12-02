@@ -1,4 +1,4 @@
-/*! UIkit 3.25.15 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
+/*! UIkit 3.25.31 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
 
 (function (global, factory) {
     typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory(require('uikit-util')) :
@@ -13,22 +13,23 @@
       if (!instance._updates.length) {
         return;
       }
-      if (!instance._updateCount) {
-        instance._updateCount = 0;
-        requestAnimationFrame(() => instance._updateCount = 0);
-      }
       if (!instance._queued) {
         instance._queued = /* @__PURE__ */ new Set();
         uikitUtil.fastdom.read(() => {
           if (instance._connected) {
-            runUpdates(instance, instance._queued);
+            if (!instance._updateCount) {
+              instance._updateCount = 0;
+              requestAnimationFrame(() => instance._updateCount = 0);
+            }
+            if (instance._updateCount < 10) {
+              instance._updateCount++;
+              runUpdates(instance, instance._queued);
+            }
           }
           instance._queued = null;
         });
       }
-      if (instance._updateCount++ < 20) {
-        instance._queued.add(e.type || e);
-      }
+      instance._queued.add(e.type || e);
     }
     function runUpdates(instance, types) {
       for (const { read, write, events = [] } of instance._updates) {
@@ -184,14 +185,6 @@
       toNodes(element).forEach((element2) => element2.removeAttribute(name));
     }
 
-    const inBrowser = typeof window !== "undefined";
-
-    const isVisibleFn = inBrowser && Element.prototype.checkVisibility || function() {
-      return this.offsetWidth || this.offsetHeight || this.getClientRects().length;
-    };
-    function isVisible(element) {
-      return toNodes(element).some((element2) => isVisibleFn.call(element2));
-    }
     function parent(element) {
       var _a;
       return (_a = toNode(element)) == null ? void 0 : _a.parentElement;
@@ -334,12 +327,16 @@
     }
 
     function getMaxPathLength(el) {
-      return isVisible(el) ? Math.ceil(
-        Math.max(0, ...$$("[stroke]", el).map((stroke) => {
-          var _a;
-          return ((_a = stroke.getTotalLength) == null ? void 0 : _a.call(stroke)) || 0;
-        }))
-      ) : 0;
+      try {
+        return Math.ceil(
+          Math.max(0, ...$$("[stroke]", el).map((stroke) => {
+            var _a;
+            return ((_a = stroke.getTotalLength) == null ? void 0 : _a.call(stroke)) || 0;
+          }))
+        );
+      } catch {
+        return 0;
+      }
     }
 
     const props = {
@@ -681,7 +678,7 @@
       ],
       update: {
         read({ percent }, types) {
-          if (!types.has("scroll")) {
+          if (!types.has("scroll") || types.has("resize")) {
             percent = false;
           }
           if (!uikitUtil.isVisible(this.$el)) {

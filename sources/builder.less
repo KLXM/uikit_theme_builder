@@ -1,0 +1,126 @@
+//
+// UIkit Theme Builder – Ergänzungen zu UIkit
+//
+// Wird nach UIkit und vor den Theme-Variablen eingebunden. So bleiben die UIkit-Quellen
+// unverändert und können mit update-uikit.sh ersetzt werden.
+//
+
+//
+// Variablen der Widgets, die UIkit nicht kennt (Vorgaben; das Theme überschreibt sie)
+//
+
+@base-h1-color:                                 @base-heading-color;
+@base-h2-color:                                 @base-heading-color;
+@base-h3-color:                                 @base-heading-color;
+@base-h4-color:                                 @base-heading-color;
+@base-h5-color:                                 @base-heading-color;
+@base-h6-color:                                 @base-heading-color;
+
+@modal-dialog-border-radius:                    0;
+
+// Zusätzlich zu den Hooks des UIkit-Themes (Less ruft alle gleichnamigen Mixins auf)
+.hook-modal-dialog() {
+    border-radius: @modal-dialog-border-radius;
+}
+
+//
+// Verhalten wie UIkit 3.23 (Vorgabe: an)
+//
+// UIkit 3.25 ändert zwei Dinge, die bestehende Seiten sichtbar verändern:
+// 1. Bilder, Videos, SVG und Canvas: `object-fit: cover` und Seitenverhältnis aus width/height.
+//    Bilder, deren Box nicht genau zum Seitenverhältnis passt (z. B. Logo mit fester Höhe und
+//    max-width), werden beschnitten statt eingepasst.
+//    Zurück: `object-fit: fill`; Seitenverhältnis wie die Browser-Vorgabe für width/height
+//    (`auto` + Attribute, d. h. nach dem Laden gilt das echte Seitenverhältnis der Datei).
+// 2. Navbar: `.uk-navbar-left/-right/-center` mit `align-items: stretch` statt `center`.
+//    Einzelne Links ohne `uk-navbar-item` werden so auf Navbar-Höhe gezogen.
+// 3. Akkordeon (seit 3.24): Schrift, Abstände und Icon nur noch mit `uk-accordion-default`.
+//    Akkordeons ohne diese Klasse bekommen das Aussehen von 3.23 (Titel in @global-medium-font-size,
+//    Plus/Minus rechts, Abstand zum Inhalt). Gleiche Spezifität wie in 3.23 (`:where()`), damit eigene
+//    Regeln auf `.uk-accordion-title` usw. weiter greifen. Die alten Variablen (@accordion-title-…)
+//    wirken wieder; Vorgabe sind die Werte von `uk-accordion-default`.
+// 4. Slider: `.uk-slider-container-offset` wieder mit Versatz oben/unten (-11px/-39px).
+//
+// Abschalten im Theme (Eigene Styles → Variablen): @uikit-compat-3-23: false;
+//
+
+@uikit-compat-3-23:                             true;
+
+// Akkordeon wie 3.23 (Variablen)
+@accordion-item-margin-top:                     @accordion-default-item-margin-top;
+@accordion-title-font-size:                     @accordion-default-title-font-size;
+@accordion-title-line-height:                   @accordion-default-title-line-height;
+@accordion-title-color:                         @accordion-default-title-color;
+@accordion-title-hover-color:                   @accordion-default-title-hover-color;
+@accordion-content-margin-top:                  @accordion-default-content-margin-top;
+@accordion-icon-margin-left:                    10px;
+@accordion-icon-color:                          @accordion-default-icon-color;
+@inverse-accordion-title-color:                 @inverse-global-emphasis-color;
+@inverse-accordion-title-hover-color:           @inverse-global-color;
+@internal-accordion-open-image:                 "images/accordion-open.svg";
+@internal-accordion-close-image:                "images/accordion-close.svg";
+
+// Slider wie 3.23 (Variablen)
+@slider-container-margin-top:                   -11px;
+@slider-container-margin-bottom:                -39px;
+
+.hook-inverse() when (@uikit-compat-3-23 = true) {
+    :where(.uk-accordion:not(.uk-accordion-default)) .uk-accordion-title { color: @inverse-accordion-title-color; }
+    :where(.uk-accordion:not(.uk-accordion-default)) .uk-accordion-title:hover { color: @inverse-accordion-title-hover-color; }
+    :where(.uk-accordion:not(.uk-accordion-default)) .uk-accordion-title::before { .svg-fill(@internal-accordion-close-image, "#000", @inverse-global-color); }
+    :where(.uk-accordion:not(.uk-accordion-default) > .uk-open) > .uk-accordion-title::before { .svg-fill(@internal-accordion-open-image, "#000", @inverse-global-color); }
+}
+
+& when (@uikit-compat-3-23 = true) {
+
+    canvas,
+    img,
+    svg,
+    video {
+        aspect-ratio: ~'auto attr(width type(<number>)) / attr(height type(<number>))';
+        object-fit: fill;
+    }
+
+    .uk-navbar-left,
+    .uk-navbar-right,
+    [class*="uk-navbar-center"] { align-items: center; }
+
+    :where(.uk-accordion:not(.uk-accordion-default)) > :nth-child(n+2) { margin-top: @accordion-item-margin-top; }
+
+    :where(.uk-accordion:not(.uk-accordion-default)) .uk-accordion-title {
+        font-size: @accordion-title-font-size;
+        line-height: @accordion-title-line-height;
+        color: @accordion-title-color;
+        overflow: hidden;
+    }
+
+    :where(.uk-accordion:not(.uk-accordion-default)) .uk-accordion-title::before {
+        content: "";
+        width: (@accordion-title-line-height * 1em);
+        height: (@accordion-title-line-height * 1em);
+        margin-left: @accordion-icon-margin-left;
+        float: right;
+        .svg-fill(@internal-accordion-close-image, "#000", @accordion-icon-color);
+        background-repeat: no-repeat;
+        background-position: 50% 50%;
+    }
+
+    :where(.uk-accordion:not(.uk-accordion-default) > .uk-open) > .uk-accordion-title::before { .svg-fill(@internal-accordion-open-image, "#000", @accordion-icon-color); }
+
+    :where(.uk-accordion:not(.uk-accordion-default)) .uk-accordion-title:hover {
+        color: @accordion-title-hover-color;
+        text-decoration: none;
+    }
+
+    :where(.uk-accordion:not(.uk-accordion-default)) .uk-accordion-content { margin-top: @accordion-content-margin-top; }
+
+    // Slider: 3.25 versetzt den Container nur noch seitlich; 3.23 auch oben/unten (Platz für Schatten)
+    // `:where()`: wie in 3.23 gewinnen Utilities wie `uk-padding-small` (standen dort später im CSS)
+    :where(.uk-slider-container-offset) {
+        margin-top: @slider-container-margin-top;
+        margin-bottom: @slider-container-margin-bottom;
+        padding-top: -@slider-container-margin-top;
+        padding-bottom: -@slider-container-margin-bottom;
+    }
+
+}

@@ -24,13 +24,53 @@ function initExtraStyleColorPicker(inputId, styleIndex) {
     if (el.dataset.pickitInitialized) return;
     el.dataset.pickitInitialized = 'true';
 
+    // Alle Farben sind optional: leer bleibt leer (Pickit zeigt sonst Schwarz), „keine“ leert das Feld
+    const wasEmpty = el.value.trim() === '';
     new window.colorpicker.ColorPicker(el, {
         format: 'hex',
         showAlpha: true,
         compact: true,
         language: 'de',
-        onChange: () => updatePreview(styleIndex)
+        onChange: () => { setColorEmptyState(el, false); updatePreview(styleIndex); }
     });
+    if (wasEmpty) {
+        el.value = '';
+    }
+    setColorEmptyState(el, wasEmpty);
+
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'uk-button uk-button-link uk-text-small uk-margin-small-left tb-color-clear';
+    clear.textContent = 'keine';
+    clear.title = 'Farbe entfernen – es gilt das Theme';
+    clear.addEventListener('click', () => {
+        el.value = '';
+        setColorEmptyState(el, true);
+        updatePreview(styleIndex);
+    });
+    const anchor = el.parentElement.querySelector('.colorpicker-compact-button') || el;
+    anchor.insertAdjacentElement('afterend', clear);
+}
+
+/** Leeres Farbfeld: Schachbrett statt Farbe, „keine“ ausgegraut */
+function setColorEmptyState(el, empty) {
+    const field = el.parentElement;
+    const swatch = field.querySelector('.colorpicker-compact-preview');
+    field.classList.toggle('tb-color-is-empty', empty);
+    if (swatch) {
+        if (empty) {
+            swatch.style.backgroundColor = 'transparent';
+            swatch.style.backgroundImage = 'repeating-conic-gradient(#d5d5d5 0 25%, #ffffff 0 50%)';
+            swatch.style.backgroundSize = '10px 10px';
+        } else {
+            swatch.style.backgroundImage = '';
+            swatch.style.backgroundSize = '';
+        }
+    }
+    const clear = field.querySelector('.tb-color-clear');
+    if (clear) {
+        clear.disabled = empty;
+    }
 }
 
 // Initialisierung
@@ -162,29 +202,40 @@ function generateStyleItemHTML(index) {
                                 <option value="card">Card</option>
                                 <option value="section">Section</option>
                                 <option value="button">Button</option>
+                                <option value="text">Text (nur Textfarbe)</option>
                             </select>
                         </div>
                         
                         <div>
-                            <label class="uk-form-label">Hintergrundfarbe</label>
-                            <input type="text" id="extrastyle-${index}-background-color" name="extra_styles[styles][${index}][background_color]" value="#ffffff" class="uk-input tb-color-input" autocomplete="off">
+                            <label class="uk-form-label">Schrift</label>
+                            <select name="extra_styles[styles][${index}][color_mode]" class="uk-select uk-form-small" onchange="updatePreview(${index})">
+                                <option value="">wie Theme</option>
+                                <option value="light">hell (für dunkle Flächen)</option>
+                                <option value="dark">dunkel (für helle Flächen)</option>
+                            </select>
+                            <input type="hidden" name="extra_styles[styles][${index}][v]" value="2">
                         </div>
 
-                        <div>
-                            <label class="uk-form-label">Textfarbe <small class="uk-text-meta">(optional)</small></label>
-                            <input type="text" id="extrastyle-${index}-text-color" name="extra_styles[styles][${index}][text_color]" value="#333333" class="uk-input tb-color-input" autocomplete="off">
+                        <div class="tb-color-field">
+                            <label class="uk-form-label" for="extrastyle-${index}-background-color">Hintergrundfarbe <small class="uk-text-meta">(optional)</small></label>
+                            <input type="text" id="extrastyle-${index}-background-color" name="extra_styles[styles][${index}][background_color]" value="" class="uk-input tb-color-input" autocomplete="off">
                         </div>
 
-                        <div>
-                            <label class="uk-form-label">Linkfarbe <small class="uk-text-meta">(optional)</small></label>
-                            <input type="text" id="extrastyle-${index}-link-color" name="extra_styles[styles][${index}][link_color]" value="#1e87f0" class="uk-input tb-color-input" autocomplete="off">
+                        <div class="tb-color-field">
+                            <label class="uk-form-label" for="extrastyle-${index}-text-color">Textfarbe <small class="uk-text-meta">(optional)</small></label>
+                            <input type="text" id="extrastyle-${index}-text-color" name="extra_styles[styles][${index}][text_color]" value="" class="uk-input tb-color-input" autocomplete="off">
                         </div>
 
-                        <div>
-                            <label class="uk-form-label">Rahmenfarbe</label>
-                            <input type="text" id="extrastyle-${index}-border-color" name="extra_styles[styles][${index}][border_color]" value="#e5e5e5" class="uk-input tb-color-input" autocomplete="off">
+                        <div class="tb-color-field">
+                            <label class="uk-form-label" for="extrastyle-${index}-link-color">Linkfarbe <small class="uk-text-meta">(optional)</small></label>
+                            <input type="text" id="extrastyle-${index}-link-color" name="extra_styles[styles][${index}][link_color]" value="" class="uk-input tb-color-input" autocomplete="off">
                         </div>
-                        
+
+                        <div class="tb-color-field">
+                            <label class="uk-form-label" for="extrastyle-${index}-border-color">Rahmenfarbe <small class="uk-text-meta">(optional)</small></label>
+                            <input type="text" id="extrastyle-${index}-border-color" name="extra_styles[styles][${index}][border_color]" value="" class="uk-input tb-color-input" autocomplete="off">
+                        </div>
+
                         <div>
                             <label class="uk-form-label">Rahmenstärke</label>
                             <div class="uk-flex uk-flex-middle">
@@ -301,6 +352,7 @@ function updatePreview(index) {
     const slug = getValue("slug");
     const type = getValue("type");
     const backgroundColor = getValue("background_color") || "#ffffff";
+    const colorMode = getValue("color_mode");
     const textColor = getValue("text_color");
     const linkColor = getValue("link_color");
     const borderColor = getValue("border_color") || "#e5e5e5";
@@ -327,13 +379,13 @@ function updatePreview(index) {
     }
     
     // Textfarbe automatisch oder manuell
-    const finalTextColor = textColor || (getBrightness(backgroundColor) > 128 ? "#333333" : "#ffffff");
+    const finalTextColor = textColor || (colorMode === "light" ? "#ffffff" : colorMode === "dark" ? "#333333" : (getBrightness(backgroundColor) > 128 ? "#333333" : "#ffffff"));
     preview.style.color = finalTextColor;
     
     // Linkfarbe
     const link = preview.querySelector("a");
     if (link) {
-        link.style.color = linkColor || "#1e87f0";
+        link.style.color = linkColor || (colorMode === "light" ? "#ffffff" : "#1e87f0");
     }
     
     // CSS Code generieren
@@ -382,7 +434,8 @@ function getTypeLabel(type) {
         background: "Background",
         card: "Card", 
         section: "Section",
-        button: "Button"
+        button: "Button",
+        text: "Text"
     };
     return labels[type] || type;
 }

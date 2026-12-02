@@ -1,4 +1,4 @@
-/*! UIkit 3.25.15 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
+/*! UIkit 3.25.31 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
 
 (function (global, factory) {
     typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory(require('uikit-util')) :
@@ -22,7 +22,7 @@
 
     util.memoize((id, props) => {
       const attributes = Object.keys(props);
-      const filter = attributes.concat(id).map((key) => [util.hyphenate(key), `data-${util.hyphenate(key)}`]).flat();
+      const filter = attributes.concat(id).flatMap((key) => [util.hyphenate(key), `data-${util.hyphenate(key)}`]);
       return { attributes, filter };
     });
 
@@ -146,35 +146,31 @@
       },
       methods: {
         async toggleElement(targets, toggle, animate) {
-          try {
-            await Promise.all(
-              util.toNodes(targets).map((el) => {
-                const show = util.isBoolean(toggle) ? toggle : !this.isToggled(el);
-                if (!util.trigger(el, `before${show ? "show" : "hide"}`, [this])) {
-                  return Promise.reject();
+          const CANCELLED = {};
+          return (await Promise.all(
+            util.toNodes(targets).map((el) => {
+              const show = util.isBoolean(toggle) ? toggle : !this.isToggled(el);
+              if (!util.trigger(el, `before${show ? "show" : "hide"}`, [this])) {
+                return CANCELLED;
+              }
+              const promise = (util.isFunction(animate) ? animate : animate === false || !this.hasAnimation ? toggleInstant : this.hasTransition ? toggleTransition : toggleAnimation)(el, show, this);
+              const cls = show ? this.clsEnter : this.clsLeave;
+              util.addClass(el, cls);
+              util.trigger(el, show ? "show" : "hide", [this]);
+              const done = () => {
+                var _a;
+                util.removeClass(el, cls);
+                util.trigger(el, show ? "shown" : "hidden", [this]);
+                if (show) {
+                  (_a = util.$$("[autofocus]", el).find(util.isVisible)) == null ? void 0 : _a.focus({ preventScroll: true });
                 }
-                const promise = (util.isFunction(animate) ? animate : animate === false || !this.hasAnimation ? toggleInstant : this.hasTransition ? toggleTransition : toggleAnimation)(el, show, this);
-                const cls = show ? this.clsEnter : this.clsLeave;
-                util.addClass(el, cls);
-                util.trigger(el, show ? "show" : "hide", [this]);
-                const done = () => {
-                  var _a;
-                  util.removeClass(el, cls);
-                  util.trigger(el, show ? "shown" : "hidden", [this]);
-                  if (show) {
-                    (_a = util.$$("[autofocus]", el).find(util.isVisible)) == null ? void 0 : _a.focus({ preventScroll: true });
-                  }
-                };
-                return promise ? promise.then(done, () => {
-                  util.removeClass(el, cls);
-                  return Promise.reject();
-                }) : done();
-              })
-            );
-            return true;
-          } catch {
-            return false;
-          }
+              };
+              return promise ? promise.then(done, () => {
+                util.removeClass(el, cls);
+                return CANCELLED;
+              }) : done();
+            })
+          )).every((r) => r !== CANCELLED);
         },
         isToggled(el = this.$el) {
           el = util.toNode(el);
@@ -292,15 +288,14 @@
         }
       }
     }
-    function toggleAnimation(el, show, cmp) {
+    async function toggleAnimation(el, show, cmp) {
       const { animation, duration, _toggle } = cmp;
       if (show) {
         _toggle(el, true);
         return util.Animation.in(el, animation[0], duration, cmp.origin);
       }
-      return util.Animation.out(el, animation[1] || animation[0], duration, cmp.origin).then(
-        () => _toggle(el, false)
-      );
+      await util.Animation.out(el, animation[1] || animation[0], duration, cmp.origin);
+      _toggle(el, false);
     }
 
     const keyMap = {
@@ -425,10 +420,12 @@
     }
     function parseProps(options) {
       const { el, id, data } = options;
-      return ["delay", "title"].reduce((obj, key) => ({ [key]: util.data(el, key), ...obj }), {
+      return {
+        title: util.data(el, "title"),
+        delay: util.data(el, "delay"),
         ...parseOptions(util.data(el, id), ["title"]),
         ...data
-      });
+      };
     }
 
     var name = 'tooltip';

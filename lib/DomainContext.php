@@ -188,33 +188,64 @@ class DomainContext
     }
     
     /**
+     * Wert einer UIkit-Variable im aktuellen Theme: Farben-Widget, sonst eigene Variablen (Custom Styles), sonst Vorgabe.
+     */
+    public static function themeVariable(string $name, string $default): string
+    {
+        $theme = self::getCurrentTheme();
+        if (!$theme) {
+            return $default;
+        }
+        static $cache = [];
+        if (!isset($cache[$theme])) {
+            $data = (new \UikitThemeBuilder\UikitThemeBuilderManager())->loadTheme($theme)['data'] ?? [];
+            $vars = [];
+            if (preg_match_all('/@([\w-]+)\s*:\s*([^;\n]+);/', (string) ($data['custom_styles']['custom_variables'] ?? ''), $m, PREG_SET_ORDER)) {
+                foreach ($m as $hit) {
+                    $vars[$hit[1]] = trim($hit[2]);
+                }
+            }
+            foreach ((array) ($data['colors'] ?? []) as $key => $value) {
+                if (is_string($value) && '' !== trim($value)) {
+                    $vars[$key] = trim($value);
+                }
+            }
+            $cache[$theme] = $vars;
+        }
+        $value = $cache[$theme][$name] ?? '';
+
+        // nur echte Farbwerte (keine LESS-Ausdrücke wie darken(@…))
+        return preg_match('/^(#[0-9a-f]{3,8}|(rgb|rgba|hsl|hsla)\([0-9.,%\s\/]+\))$/i', $value) ? $value : $default;
+    }
+
+    /**
      * Gibt Background-Style-Optionen zurück
      */
     public static function getBackgroundOptions(): array
     {
-        $colors = self::getThemeColors();
         $context = self::getContext();
-        
-        $options = [];
-        
-        foreach ($colors as $color) {
-            if ($color['ui_class']) {
-                $bgClass = str_replace('uk-card-', 'uk-background-', $color['ui_class']);
+
+        // UIkit-Hintergründe immer anbieten (bestehende Inhalte nutzen sie), Farben aus dem Theme
+        $options = [
+            'uk-background-default' => ['color' => self::themeVariable('global-background', '#ffffff'), 'label' => 'Default (Weiß)'],
+            'uk-background-muted' => ['color' => self::themeVariable('global-muted-background', '#f8f8f8'), 'label' => 'Muted (Grau)'],
+            'uk-background-primary' => ['color' => self::themeVariable('global-primary-background', '#1e87f0'), 'label' => 'Primary'],
+            'uk-background-secondary' => ['color' => self::themeVariable('global-secondary-background', '#222222'), 'label' => 'Secondary'],
+        ];
+
+        // weitere Theme-Farben, nur echte Hintergrund-/Card-Klassen
+        foreach (self::getThemeColors() as $color) {
+            $uiClass = (string) ($color['ui_class'] ?? '');
+            if (!str_starts_with($uiClass, 'uk-card-') && !str_starts_with($uiClass, 'uk-background-')) {
+                continue;
+            }
+            $bgClass = str_replace('uk-card-', 'uk-background-', $uiClass);
+            if (!isset($options[$bgClass])) {
                 $options[$bgClass] = [
                     'color' => $color['color_value'],
                     'label' => $color['color_label'] ?? ucfirst($color['color_type'])
                 ];
             }
-        }
-        
-        // Fallback-Optionen wenn keine Theme-Farben vorhanden
-        if (empty($options)) {
-            $options = [
-                'uk-background-default' => ['color' => '#ffffff', 'label' => 'Default (Weiß)'],
-                'uk-background-muted' => ['color' => '#f8f8f8', 'label' => 'Muted (Grau)'],
-                'uk-background-primary' => ['color' => '#1e87f0', 'label' => 'Primary'],
-                'uk-background-secondary' => ['color' => '#222222', 'label' => 'Secondary']
-            ];
         }
         
         // Extra Styles aus Style-Sets hinzufügen (background, section, button types)
@@ -271,6 +302,13 @@ class DomainContext
             }
         }
         
+        // Textfarben aus Style-Sets (Typ text → uk-text-{slug})
+        foreach (self::getExtraStyles() as $styleSet) {
+            foreach (\UikitThemeBuilder\StyleLess::swatches($styleSet, ['text']) as $class => $style) {
+                $options[$class] ??= ['color' => $style['color'], 'label' => $style['label']];
+            }
+        }
+
         // Utility-Optionen nur wenn aktiviert
         if ($context['enable_light_dark']) {
             $options['uk-light'] = [

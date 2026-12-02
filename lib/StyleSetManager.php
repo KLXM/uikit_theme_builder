@@ -174,6 +174,28 @@ class StyleSetManager
     }
 
     /**
+     * Themes neu kompilieren, die dieses Style-Set verwenden – sonst wirkt eine geänderte Farbe erst nach
+     * manuellem Kompilieren.
+     *
+     * @return array{compiled: list<string>, failed: list<string>}
+     */
+    public function recompileThemesUsing(int $styleSetId): array
+    {
+        $result = ['compiled' => [], 'failed' => []];
+        $manager = new UikitThemeBuilderManager();
+        foreach ($manager->listThemes() as $name => $theme) {
+            $selected = array_map('intval', (array) ($theme['data']['style_sets']['selected_style_sets'] ?? []));
+            if (!in_array($styleSetId, $selected, true)) {
+                continue;
+            }
+            $compiled = $manager->compileTheme((string) $name, (array) $theme['data']);
+            $result[!empty($compiled['success']) ? 'compiled' : 'failed'][] = (string) $name;
+        }
+
+        return $result;
+    }
+
+    /**
      * CSS für ein Style-Set generieren
      */
     public function generateCssForStyleSet(array $styleSet): string

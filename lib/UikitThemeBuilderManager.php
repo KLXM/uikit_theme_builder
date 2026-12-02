@@ -350,6 +350,9 @@ class UikitThemeBuilderManager
             $lessContent .= '@import "' . $this->uikitLessPath . '/theme/_import.less";' . "\n\n";
         }
         
+        // Ergänzungen des Builders (Widget-Variablen, Verhalten wie UIkit 3.23) – UIkit-Quellen bleiben unverändert
+        $lessContent .= '@import "' . \rex_path::addon('uikit_theme_builder', 'sources/builder.less') . '";' . "\n\n";
+
         // DANN: Theme-Variablen definieren (überschreibt UIKit-Defaults)
         // In Less werden später definierte Variablen bevorzugt
         $lessContent .= "// Step 2: Override Variables with Theme Settings\n";
@@ -382,6 +385,8 @@ class UikitThemeBuilderManager
             $this->uikitLessPath => ''
         ];
         
+        // less.php-Korrekturen für UIkit ab 3.24 (verschachtelte :is()/:where()/:has()), siehe LessCompat
+        LessCompat::ensure();
         $parser = new Less_Parser(['compress' => $compress, 'import_dirs' => $importDirs]);
         $parser->parseFile($lessFile);
         
@@ -1013,22 +1018,7 @@ class UikitThemeBuilderManager
     {
         $css = '';
         
-        // 1. Neue Style-Sets verarbeiten (bevorzugt)
-        if (!empty($themeData['style_sets']['selected_style_sets'])) {
-            $styleSetManager = new StyleSetManager();
-            $selectedStyleSetIds = $themeData['style_sets']['selected_style_sets'];
-            
-            foreach ($selectedStyleSetIds as $styleSetId) {
-                $styleSet = $styleSetManager->getStyleSetById($styleSetId);
-                if ($styleSet && $styleSet['is_active']) {
-                    $styleSetCss = $styleSetManager->generateCssForStyleSet($styleSet);
-                    if ($styleSetCss) {
-                        $css .= "\n\n/* Style-Set: " . $styleSet['name'] . " */\n";
-                        $css .= $styleSetCss;
-                    }
-                }
-            }
-        }
+        // Style-Sets kommen als LESS über das Widget „style_sets“ (StyleLess) in den Kompilierlauf – hier nur noch die alte Tabelle
         
         // 2. Alte Extra Styles Tabelle (für Rückwärtskompatibilität)
         $legacyCss = $this->getLegacyExtraStylesCss($themeName);

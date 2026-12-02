@@ -4,7 +4,7 @@ Ein professionelles REDAXO AddOn zur visuellen Erstellung und Verwaltung von UIk
 
 ![UIkit Theme Builder](https://img.shields.io/badge/REDAXO-5.20+-blue.svg)
 ![PHP](https://img.shields.io/badge/PHP-8.4+-green.svg)
-![UIkit](https://img.shields.io/badge/UIkit-3.21+-orange.svg)
+![UIkit](https://img.shields.io/badge/UIkit-3.25-orange.svg)
 ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 ## 🎯 Features
@@ -40,42 +40,22 @@ Ein professionelles REDAXO AddOn zur visuellen Erstellung und Verwaltung von UIk
 
 - **REDAXO**: 5.20+
 - **PHP**: 8.4+
-- **UIkit**: 3.21+ (siehe UIkit-Versionslimitierung unten)
-- **LESS Compiler**: wikimedia/less.php 5.4+
+- **UIkit**: 3.25.31 (mitgeliefert, siehe unten)
+- **LESS Compiler**: wikimedia/less.php 5.5 (mit Korrektur aus `lib/LessCompat.php`)
 - **Berechtigung**: Schreibrechte in `var/data/` und `public/assets/`
 
-## ⚠️ Wichtiger Hinweis: UIkit-Versionslimitierung
+## UIkit-Version und less.php
 
-**Aktuell unterstützte UIkit-Version: 3.23.12**
+**Mitgeliefert: UIkit 3.25.31** (LESS-Quellen, JavaScript, Standard-CSS). Aktualisieren mit `./update-uikit.sh [Version]`.
 
-Das AddOn ist derzeit auf UIkit v3.23.12 beschränkt, da neuere UIkit-Versionen moderne CSS-Selektoren wie `:is()` und `:where()` verwenden, die vom PHP LESS-Compiler (wikimedia/less.php) bis auf weiteres nicht unterstützt werden.
+UIkit nutzt seit 3.24 moderne Selektoren wie `:is()`, `:where()` und `:has()` mit verschachtelten Klammern. Der
+PHP-Compiler wikimedia/less.php orientiert sich an Less.js 3.13 und bricht daran ab (Issue wikimedia/less.php#136;
+behoben in Less.js 4.2). Der Theme Builder setzt deshalb über `lib/LessCompat.php` eine kleine Korrektur in
+`vendor/wikimedia/less.php` ein – auch nach einem `composer update`, beim nächsten Kompilieren. Das Ergebnis ist
+identisch mit dem offiziellen lessc 4.2 (geprüft am kompletten UIkit-Theme). Details: `LESS_PHP_BUGFIX.md`.
 
-### Hintergrund
-
-- **Problem**: UIkit ab v3.24.0 verwendet moderne CSS-Selektoren (`:is()`, `:where()`)
-- **Ursache**: Der PHP LESS-Compiler kann diese Selektoren nicht parsen
-- **Lösung**: Verwendung von UIkit v3.23.12 bis zur Lösung des Kompatibilitätsproblems
-
-### Warum nicht Node.js?
-
-Der Theme Builder verwendet bewusst einen PHP-basierten Workflow, da:
-- Node.js oft nicht auf Produktionsservern verfügbar ist
-- Der Build-Prozess zur Laufzeit in PHP erfolgen muss
-- REDAXO-Integration nahtlos in PHP erfolgen soll
-
-### Zukunftsperspektive
-
-Sobald der PHP LESS-Compiler moderne CSS-Selektoren unterstützt oder eine alternative Lösung verfügbar ist, wird das AddOn auf neuere UIkit-Versionen aktualisiert. Bis dahin bleibt UIkit v3.23.12 die stabile, unterstützte Version.
-
-### Aktuelle Konfiguration
-
-```
-UIkit Version: 3.23.12 (eingefroren)
-LESS.php Version: 5.4.0 (neueste kompatible Version)
-Status: Stabil, voll funktionsfähig
-```
-
-**Für Entwickler**: Verwende keine UIkit-Versionen > 3.23.12, bis diese Limitierung aufgehoben wird.
+Der Theme Builder bleibt bewusst bei PHP: Node.js ist auf Produktionsservern oft nicht vorhanden, und kompiliert wird
+zur Laufzeit im Backend.
 
 ## 🛠️ Installation
 
@@ -98,19 +78,10 @@ git clone https://github.com/your-repo/uikit_theme_builder.git
 
 ### 3. UIkit Setup
 
-Das AddOn erwartet UIkit 3.23.12 in folgendem Pfad:
-```
-public/assets/uikit/    # Kompilierte UIkit Assets v3.23.12
-```
-
-**⚠️ Wichtig**: Verwende ausschließlich UIkit v3.23.12! Neuere Versionen sind aufgrund der LESS.php-Kompatibilität nicht unterstützt.
-
-Die UIkit Assets werden **automatisch** bei der AddOn-Installation bereitgestellt. Falls du UIkit manuell aktualisieren möchtest:
+Die UIkit-Assets (3.25.31) werden **automatisch** bei der AddOn-Installation bereitgestellt. Aktualisieren:
 
 ```bash
-# UIkit v3.23.12 manuell installieren (optional)
-cd public/assets/
-# Assets werden bereits vom AddOn bereitgestellt
+./update-uikit.sh 3.25.31
 ```
 
 ### 4. Verzeichnis-Struktur
@@ -132,7 +103,7 @@ src/addons/uikit_theme_builder/
 │   ├── themes.php            # Theme-Verwaltung
 │   └── domains.php           # Domain-Zuordnung (NEU)
 ├── sources/                   # Build-Quellen (NEU)
-│   ├── uikit/                # UIkit Source v3.23.12
+│   ├── uikit/                # UIkit-Quellen v3.25.31
 │   ├── extra.less            # Custom Styles
 │   └── preview-template.html # Preview-Template
 └── assets/                    # Kompilierte Assets

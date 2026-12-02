@@ -51,7 +51,7 @@ class ExtraStylesWidget extends AbstractWidget
         
         // Widget-CSS einbinden - Pickit Color selbst kommt bereits global aus boot.php
         // (Backend), ein zweites Include würde dessen Auto-Init doppelt laufen lassen.
-        $output .= '<link rel="stylesheet" href="' . \rex_url::addonAssets('uikit_theme_builder', 'css/extra-styles-widget.css') . '">';
+        $output .= '<link rel="stylesheet" href="' . self::assetUrl('css/extra-styles-widget.css') . '">';
         
         // Container mit UIkit
         $output .= '<div class="extra-styles-widget uk-margin-medium">';
@@ -86,10 +86,15 @@ class ExtraStylesWidget extends AbstractWidget
         $name = $style['name'] ?? '';
         $slug = $style['slug'] ?? '';
         $type = $style['type'] ?? 'background';
-        $backgroundColor = $style['background_color'] ?? '#ffffff';
+        // Alle Farben optional; alte Formulare speicherten #ffffff als Vorgabe (ohne „v“) – das war keine Wahl
+        $backgroundColor = (string) ($style['background_color'] ?? '');
+        if (empty($style['v']) && '#ffffff' === strtolower($backgroundColor)) {
+            $backgroundColor = '';
+        }
         $textColor = $style['text_color'] ?? '';
         $linkColor = $style['link_color'] ?? '';
-        $borderColor = $style['border_color'] ?? '#e5e5e5';
+        $borderColor = $style['border_color'] ?? '';
+        $colorMode = (string) ($style['color_mode'] ?? '');
         $borderWidth = $style['border_width'] ?? '0';
         $borderRadius = $style['border_radius'] ?? '8px';
         $backdropBlur = $style['backdrop_blur'] ?? '0';
@@ -140,7 +145,7 @@ class ExtraStylesWidget extends AbstractWidget
         // Slug
         $output .= '<div>';
         $output .= '<label class="uk-form-label">Slug <small class="uk-text-meta">(CSS-Klasse)</small></label>';
-        $output .= '<input type="text" name="extra_styles[styles][' . $index . '][slug]" value="' . \rex_escape($slug) . '" class="uk-input uk-form-small" placeholder="hero-section" pattern="[a-z0-9-]+" oninput="updatePreview(' . $index . ')">';
+        $output .= '<input type="text" name="extra_styles[styles][' . $index . '][slug]" value="' . \rex_escape($slug) . '" class="uk-input uk-form-small" placeholder="hero-section" pattern="[a-z0-9_\-]+" oninput="updatePreview(' . $index . ')">';
         $output .= '</div>';
         
         // Type
@@ -151,32 +156,25 @@ class ExtraStylesWidget extends AbstractWidget
         $output .= '<option value="card"' . ($type === 'card' ? ' selected' : '') . '>Card</option>';
         $output .= '<option value="section"' . ($type === 'section' ? ' selected' : '') . '>Section</option>';
         $output .= '<option value="button"' . ($type === 'button' ? ' selected' : '') . '>Button</option>';
+        $output .= '<option value="text"' . ($type === 'text' ? ' selected' : '') . '>Text (nur Textfarbe)</option>';
         $output .= '</select>';
         $output .= '</div>';
         
-        // Hintergrundfarbe
+        // Schrift (UIkit: uk-light/uk-dark wie bei uk-section-primary)
         $output .= '<div>';
-        $output .= '<label class="uk-form-label">Hintergrundfarbe</label>';
-        $output .= '<input type="text" id="extrastyle-' . $index . '-background-color" name="extra_styles[styles][' . $index . '][background_color]" value="' . \rex_escape($backgroundColor) . '" class="uk-input tb-color-input" autocomplete="off">';
+        $output .= '<label class="uk-form-label">Schrift</label>';
+        $output .= '<select name="extra_styles[styles][' . $index . '][color_mode]" class="uk-select uk-form-small" onchange="updatePreview(' . $index . ')">';
+        foreach (\UikitThemeBuilder\StyleLess::COLOR_MODES as $value => $label) {
+            $output .= '<option value="' . $value . '"' . ($colorMode === $value ? ' selected' : '') . '>' . \rex_escape($label) . '</option>';
+        }
+        $output .= '</select>';
+        $output .= '<input type="hidden" name="extra_styles[styles][' . $index . '][v]" value="2">';
         $output .= '</div>';
 
-        // Textfarbe
-        $output .= '<div>';
-        $output .= '<label class="uk-form-label">Textfarbe <small class="uk-text-meta">(optional)</small></label>';
-        $output .= '<input type="text" id="extrastyle-' . $index . '-text-color" name="extra_styles[styles][' . $index . '][text_color]" value="' . \rex_escape($textColor ?: '#333333') . '" class="uk-input tb-color-input" autocomplete="off">';
-        $output .= '</div>';
-
-        // Linkfarbe
-        $output .= '<div>';
-        $output .= '<label class="uk-form-label">Linkfarbe <small class="uk-text-meta">(optional)</small></label>';
-        $output .= '<input type="text" id="extrastyle-' . $index . '-link-color" name="extra_styles[styles][' . $index . '][link_color]" value="' . \rex_escape($linkColor ?: '#1e87f0') . '" class="uk-input tb-color-input" autocomplete="off">';
-        $output .= '</div>';
-
-        // Rahmenfarbe
-        $output .= '<div>';
-        $output .= '<label class="uk-form-label">Rahmenfarbe</label>';
-        $output .= '<input type="text" id="extrastyle-' . $index . '-border-color" name="extra_styles[styles][' . $index . '][border_color]" value="' . \rex_escape($borderColor) . '" class="uk-input tb-color-input" autocomplete="off">';
-        $output .= '</div>';
+        $output .= $this->renderColorField($index, 'background_color', 'background-color', 'Hintergrundfarbe', $backgroundColor);
+        $output .= $this->renderColorField($index, 'text_color', 'text-color', 'Textfarbe', $textColor);
+        $output .= $this->renderColorField($index, 'link_color', 'link-color', 'Linkfarbe', $linkColor);
+        $output .= $this->renderColorField($index, 'border_color', 'border-color', 'Rahmenfarbe', $borderColor);
         
         // Rahmenstärke
         $output .= '<div>';
@@ -237,6 +235,25 @@ class ExtraStylesWidget extends AbstractWidget
         return $output;
     }
 
+    /** Farbfeld (Pickit); leer = keine Angabe im CSS, „keine“ leert das Feld */
+    private function renderColorField(int $index, string $key, string $idPart, string $label, string $value): string
+    {
+        $id = 'extrastyle-' . $index . '-' . $idPart;
+
+        return '<div class="tb-color-field">'
+            . '<label class="uk-form-label" for="' . $id . '">' . $label . ' <small class="uk-text-meta">(optional)</small></label>'
+            . '<input type="text" id="' . $id . '" name="extra_styles[styles][' . $index . '][' . $key . ']" value="' . \rex_escape($value) . '" class="uk-input tb-color-input" autocomplete="off">'
+            . '</div>';
+    }
+
+    /** Asset-URL mit Dateizeit als Version – sonst lädt der Browser nach einem Update die alte Datei aus dem Cache */
+    private static function assetUrl(string $file): string
+    {
+        $path = \rex_path::addonAssets('uikit_theme_builder', $file);
+
+        return \rex_url::addonAssets('uikit_theme_builder', $file) . (is_file($path) ? '?v=' . filemtime($path) : '');
+    }
+
     private function renderJavaScript(): string
     {
         // Höchsten Index der existierenden Items finden
@@ -249,7 +266,7 @@ class ExtraStylesWidget extends AbstractWidget
         }
         
         // JavaScript aus separater Datei laden
-        $jsFile = \rex_url::addonAssets('uikit_theme_builder', 'js/extra-styles-widget.js');
+        $jsFile = self::assetUrl('js/extra-styles-widget.js');
         
         return '<script src="' . $jsFile . '"></script>' .
                '<script>extraStyleIndex = ' . $maxIndex . ';</script>';
@@ -262,6 +279,7 @@ class ExtraStylesWidget extends AbstractWidget
             'card' => 'Card',
             'section' => 'Section',
             'button' => 'Button',
+            'text' => 'Text',
             default => ucfirst($type)
         };
     }
@@ -316,7 +334,7 @@ class ExtraStylesWidget extends AbstractWidget
             
             if ($hasSlug && ($enabled || $hasRelevantValues)) {
                 // Slug sanitizen
-                $style['slug'] = preg_replace('/[^a-z0-9-]/', '', strtolower($style['slug']));
+                $style['slug'] = preg_replace('/[^a-z0-9_-]/', '', strtolower($style['slug']));
                 
                 // Enabled explizit setzen
                 $style['enabled'] = $enabled;
@@ -324,10 +342,12 @@ class ExtraStylesWidget extends AbstractWidget
                 // Leere Werte mit Defaults füllen
                 $style['name'] = $style['name'] ?? '';
                 $style['type'] = $style['type'] ?? 'background';
-                $style['background_color'] = $style['background_color'] ?? '#ffffff';
+                $style['background_color'] = $style['background_color'] ?? '';
                 $style['text_color'] = $style['text_color'] ?? '';
                 $style['link_color'] = $style['link_color'] ?? '';
-                $style['border_color'] = $style['border_color'] ?? '#e5e5e5';
+                $style['border_color'] = $style['border_color'] ?? '';
+                $style['color_mode'] = isset(\UikitThemeBuilder\StyleLess::COLOR_MODES[$style['color_mode'] ?? '']) ? (string) $style['color_mode'] : '';
+                $style['v'] = (int) ($style['v'] ?? 0);
                 $style['border_width'] = $style['border_width'] ?? '0';
                 $style['border_radius'] = $style['border_radius'] ?? '0';
                 $style['backdrop_blur'] = $style['backdrop_blur'] ?? '0';
@@ -386,8 +406,8 @@ class ExtraStylesWidget extends AbstractWidget
             
             if (empty($style['slug'])) {
                 $errors["styles.{$index}.slug"] = 'Slug ist erforderlich';
-            } elseif (!preg_match('/^[a-z0-9-]+$/', $style['slug'])) {
-                $errors["styles.{$index}.slug"] = 'Slug darf nur Kleinbuchstaben, Zahlen und Bindestriche enthalten';
+            } elseif (!preg_match('/^[a-z0-9_-]+$/', $style['slug'])) {
+                $errors["styles.{$index}.slug"] = 'Slug darf nur Kleinbuchstaben, Zahlen, Bindestriche und Unterstriche enthalten';
             }
             
             // Farbvalidierung
@@ -415,71 +435,9 @@ class ExtraStylesWidget extends AbstractWidget
         
         \rex_logger::factory()->info('ExtraStylesWidget generateLess - processing ' . count($styles) . ' styles');
         
-        foreach ($styles as $index => $style) {
-            // Style ist gültig wenn Slug vorhanden ist (enabled wird bereits in processFormData geprüft)
-            if (empty($style['slug'])) {
-                \rex_logger::factory()->info('ExtraStylesWidget skipping style ' . $index . ' - no slug');
-                continue;
-            }
-            
-            // Style explizit disabled
-            if (isset($style['enabled']) && $style['enabled'] === false) {
-                \rex_logger::factory()->info('ExtraStylesWidget skipping style ' . $index . ' - disabled');
-                continue;
-            }
-            
-            $className = '.uk-' . ($style['type'] ?? 'background') . '-' . $style['slug'];
-            $less .= "\n// Extra Style: " . ($style['name'] ?: 'Unnamed') . "\n";
-            $less .= $className . " {\n";
-            
-            // CSS-Properties generieren
-            $hasProperties = false;
-            
-            if (!empty($style['background_color']) && $style['background_color'] !== '#ffffff') {
-                $less .= "    background-color: " . $style['background_color'] . ";\n";
-                $hasProperties = true;
-            }
-            
-            if (!empty($style['text_color'])) {
-                $less .= "    color: " . $style['text_color'] . ";\n";
-                $hasProperties = true;
-            }
-            
-            if (!empty($style['border_width']) && (int)$style['border_width'] > 0) {
-                $borderColor = !empty($style['border_color']) ? $style['border_color'] : '#e5e5e5';
-                $less .= "    border: " . $style['border_width'] . "px solid " . $borderColor . ";\n";
-                $hasProperties = true;
-            }
-            
-            if (!empty($style['border_radius']) && $style['border_radius'] !== '0' && $style['border_radius'] !== '0px') {
-                $less .= "    border-radius: " . $style['border_radius'] . ";\n";
-                $hasProperties = true;
-            }
-            
-            if (!empty($style['backdrop_blur']) && (int)$style['backdrop_blur'] > 0) {
-                $less .= "    backdrop-filter: blur(" . $style['backdrop_blur'] . "px);\n";
-                $less .= "    -webkit-backdrop-filter: blur(" . $style['backdrop_blur'] . "px);\n";
-                $hasProperties = true;
-            }
-            
-            $less .= "}\n";
-            
-            // Link-Styles falls Linkfarbe gesetzt ist
-            if (!empty($style['link_color'])) {
-                $less .= "\n" . $className . " a,\n" . $className . " .uk-link {\n";
-                $less .= "    color: " . $style['link_color'] . ";\n";
-                $less .= "}\n";
-                
-                $less .= "\n" . $className . " a:hover,\n" . $className . " .uk-link:hover {\n";
-                $less .= "    color: darken(" . $style['link_color'] . ", 10%);\n";
-                $less .= "}\n";
-                $hasProperties = true;
-            }
-            
-            if ($hasProperties) {
-                \rex_logger::factory()->info('ExtraStylesWidget generated CSS for: ' . $style['slug'] . ' (' . $className . ')');
-            } else {
-                \rex_logger::factory()->warning('ExtraStylesWidget style has no properties: ' . $style['slug']);
+        foreach ($styles as $style) {
+            if (is_array($style)) {
+                $less .= \UikitThemeBuilder\StyleLess::forStyle($style);
             }
         }
         

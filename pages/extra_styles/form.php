@@ -29,16 +29,18 @@ if (rex_post('save', 'boolean')) {
             $hasSlug = !empty($style['slug']);
             
             if ($hasSlug && ($enabled || !empty($style['background_color']))) {
-                $style['slug'] = preg_replace('/[^a-z0-9-]/', '', strtolower($style['slug']));
+                $style['slug'] = preg_replace('/[^a-z0-9_-]/', '', strtolower($style['slug']));
                 $style['enabled'] = $enabled;
                 
                 // Defaults setzen
                 $style['name'] = $style['name'] ?? '';
                 $style['type'] = $style['type'] ?? 'background';
-                $style['background_color'] = $style['background_color'] ?? '#ffffff';
+                $style['background_color'] = $style['background_color'] ?? '';
                 $style['text_color'] = $style['text_color'] ?? '';
                 $style['link_color'] = $style['link_color'] ?? '';
-                $style['border_color'] = $style['border_color'] ?? '#e5e5e5';
+                $style['border_color'] = $style['border_color'] ?? '';
+                $style['color_mode'] = isset(\UikitThemeBuilder\StyleLess::COLOR_MODES[$style['color_mode'] ?? '']) ? (string) $style['color_mode'] : '';
+                $style['v'] = (int) ($style['v'] ?? 0);
                 $style['border_width'] = $style['border_width'] ?? '0';
                 $style['border_radius'] = $style['border_radius'] ?? '0';
                 $style['backdrop_blur'] = $style['backdrop_blur'] ?? '0';
@@ -61,6 +63,14 @@ if (rex_post('save', 'boolean')) {
                 ]);
                 if ($result) {
                     echo rex_view::success('Style-Set wurde erfolgreich aktualisiert.');
+                    // Themes mit diesem Style-Set gleich neu kompilieren, damit die Farben sofort wirken
+                    $recompiled = $styleSetManager->recompileThemesUsing($styleSetId);
+                    if ([] !== $recompiled['compiled']) {
+                        echo rex_view::info('Neu kompiliert: ' . rex_escape(implode(', ', $recompiled['compiled'])));
+                    }
+                    if ([] !== $recompiled['failed']) {
+                        echo rex_view::error('Kompilieren fehlgeschlagen: ' . rex_escape(implode(', ', $recompiled['failed'])) . ' – bitte im Theme Editor prüfen.');
+                    }
                     // Daten neu laden
                     $styleSet = $styleSetManager->getStyleSetById($styleSetId);
                 } else {

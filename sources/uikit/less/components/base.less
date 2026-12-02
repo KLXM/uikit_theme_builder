@@ -42,13 +42,6 @@
 @base-heading-color:                            @global-emphasis-color;
 @base-heading-text-transform:                   none;
 @base-heading-margin-top:                       @global-medium-margin;
-// Individual heading colors - default to base-heading-color
-@base-h1-color:                                 @base-heading-color;
-@base-h2-color:                                 @base-heading-color;
-@base-h3-color:                                 @base-heading-color;
-@base-h4-color:                                 @base-heading-color;
-@base-h5-color:                                 @base-heading-color;
-@base-h6-color:                                 @base-heading-color;
 @base-h1-font-size-m:                           @global-2xlarge-font-size;
 @base-h1-font-size:                             @base-h1-font-size-m * 0.85;
 @base-h1-line-height:                           1.2;
@@ -146,21 +139,23 @@ a:hover,
     .hook-base-link-hover();
 }
 
+/*
+ * Fix text underline offset if `vertical-align`is set to `middle`
+ */
+
+a:has(.uk-text-middle),
+.uk-link:has(.uk-text-middle),
+.uk-link-toggle:hover .uk-link:has(.uk-text-middle) { text-underline-offset: 0.1875em; }
+
 
 /* Text-level semantics
  ========================================================================== */
 
 /*
- * 1. Add the correct text decoration in Edge.
- * 2. The shorthand declaration `underline dotted` is not supported in Safari.
+ * Add the correct text decoration.
  */
 
-abbr[title] {
-    /* 1 */
-    text-decoration: underline dotted;
-    /* 2 */
-    -webkit-text-decoration-style: dotted;
-}
+abbr[title] { text-decoration: underline dotted; }
 
 /*
  * Add the correct font weight in Chrome, Edge, and Safari.
@@ -257,8 +252,11 @@ video { vertical-align: middle; }
 
 /*
  * 1. Constrain the element to its parent width.
- * 2. Preserve the intrinsic aspect ratio and auto-scale the height of an image if the `height` attribute is present.
- * 3. Take border and padding into account.
+ * 2. Take border and padding into account.
+ * 3. Reset `height` attribute if present to scale the height based on the intrinsic aspect ratio.
+ * 4. Scale height based on the extrinsic aspect ratio. Works only in Chrome yet.
+ * 5. Size image to fill the element's content box.
+ * Note: Add `iframe` as soon as `attr` is supported in all browsers and remove `uk-responsive`.
  */
 
 canvas,
@@ -268,9 +266,13 @@ video {
     /* 1 */
     max-width: 100%;
     /* 2 */
-    height: auto;
-    /* 3 */
     box-sizing: border-box;
+    /* 3 */
+    height: auto;
+    /* 4 */
+    aspect-ratio: ~'attr(width type(<number>)) / attr(height type(<number>))';
+    /* 5 */
+    object-fit: cover;
 }
 
 /*
@@ -500,7 +502,6 @@ blockquote footer {
 pre {
     font: @base-pre-font-size e("/") @base-pre-line-height @base-pre-font-family;
     color: @base-pre-color;
-    -moz-tab-size: 4;
     tab-size: 4;
     /* 1 */
     overflow: auto;
@@ -526,32 +527,6 @@ pre code { font-family: @base-pre-font-family; }
     color: @base-selection-color;
     text-shadow: none;
 }
-
-
-/* HTML5 elements
- ========================================================================== */
-
-/*
- * 1. Add the correct display in Edge, IE 10+, and Firefox.
- * 2. Add the correct display in IE.
- */
-
-details, /* 1 */
-main { /* 2 */
-    display: block;
-}
-
-/*
- * Add the correct display in all browsers.
- */
-
-summary { display: list-item; }
-
-/*
- * Add the correct display in IE.
- */
-
-template { display: none; }
 
 
 /* Pass media breakpoints to JS

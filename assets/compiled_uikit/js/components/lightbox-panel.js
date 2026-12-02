@@ -1,4 +1,4 @@
-/*! UIkit 3.25.15 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
+/*! UIkit 3.25.31 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
 
 (function (global, factory) {
     typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory(require('uikit-util')) :
@@ -13,22 +13,23 @@
       if (!instance._updates.length) {
         return;
       }
-      if (!instance._updateCount) {
-        instance._updateCount = 0;
-        requestAnimationFrame(() => instance._updateCount = 0);
-      }
       if (!instance._queued) {
         instance._queued = /* @__PURE__ */ new Set();
         util.fastdom.read(() => {
           if (instance._connected) {
-            runUpdates(instance, instance._queued);
+            if (!instance._updateCount) {
+              instance._updateCount = 0;
+              requestAnimationFrame(() => instance._updateCount = 0);
+            }
+            if (instance._updateCount < 10) {
+              instance._updateCount++;
+              runUpdates(instance, instance._queued);
+            }
           }
           instance._queued = null;
         });
       }
-      if (instance._updateCount++ < 20) {
-        instance._queued.add(e.type || e);
-      }
+      instance._queued.add(e.type || e);
     }
     function runUpdates(instance, types) {
       for (const { read, write, events = [] } of instance._updates) {
@@ -117,17 +118,14 @@
       } else {
         sources = parseOptions(sources);
       }
-      if (!util.isArray(sources)) {
-        sources = [sources];
-      }
-      return sources.filter((source) => !util.isEmpty(source));
+      return (util.isArray(sources) ? sources : [sources]).filter((source) => !util.isEmpty(source));
     }
 
     function awaitFrame() {
       return new Promise((resolve) => requestAnimationFrame(resolve));
     }
 
-    let prevented;
+    let scrollLocks = 0;
     function preventBackgroundScroll(el) {
       const off = util.on(
         el,
@@ -162,27 +160,37 @@
         },
         { passive: true }
       );
-      if (prevented) {
-        return off;
-      }
-      prevented = true;
       const { scrollingElement } = document;
       const props = {
         overflowY: CSS.supports("overflow", "clip") ? "clip" : "hidden",
         touchAction: "none",
         scrollbarGutter: util.width(window) - scrollingElement.clientWidth ? "stable" : ""
       };
-      util.css(scrollingElement, props);
+      if (!scrollLocks++) {
+        util.css(scrollingElement, props);
+      }
+      let released = false;
       return () => {
-        prevented = false;
+        if (released) {
+          return;
+        }
+        released = true;
         off();
-        util.resetProps(scrollingElement, props);
+        if (!--scrollLocks) {
+          util.resetProps(scrollingElement, props);
+        }
       };
     }
 
     var Class = {
       connected() {
+        this._cmpCls = util.hasClass(this.$el, this.$options.id);
         util.addClass(this.$el, this.$options.id);
+      },
+      disconnected() {
+        if (!this._cmpCls) {
+          util.removeClass(this.$el, this.$options.id);
+        }
       }
     };
 
@@ -200,10 +208,326 @@
       }
     };
 
+    const inBrowser = typeof window !== "undefined";
+    const hasTouch = inBrowser && "ontouchstart" in window;
+    const hasPointerEvents = inBrowser && window.PointerEvent;
+    const pointerDown$1 = hasPointerEvents ? "pointerdown" : hasTouch ? "touchstart" : "mousedown";
+    const pointerUp$1 = hasPointerEvents ? "pointerup" : hasTouch ? "touchend" : "mouseup";
+    const pointerCancel = hasPointerEvents ? "pointercancel" : "touchcancel";
+
+    const { isArray, from: toArray } = Array;
+    function isFunction(obj) {
+      return typeof obj === "function";
+    }
+    function isObject(obj) {
+      return obj !== null && typeof obj === "object";
+    }
+    function isWindow(obj) {
+      return isObject(obj) && obj === obj.window;
+    }
+    function isDocument(obj) {
+      return nodeType(obj) === 9;
+    }
+    function isNode(obj) {
+      return nodeType(obj) >= 1;
+    }
+    function nodeType(obj) {
+      return !isWindow(obj) && isObject(obj) && obj.nodeType;
+    }
+    function isString(value) {
+      return typeof value === "string";
+    }
+    function isUndefined(value) {
+      return value === void 0;
+    }
+    function toNode(element) {
+      return element && toNodes(element)[0];
+    }
+    function toNodes(element) {
+      return isNode(element) ? [element] : Array.from(element || []).filter(isNode);
+    }
+    function memoize(fn) {
+      const cache = /* @__PURE__ */ Object.create(null);
+      return (key, ...args) => cache[key] || (cache[key] = fn(key, ...args));
+    }
+
+    function attr(element, name, value) {
+      var _a;
+      if (isObject(name)) {
+        for (const key in name) {
+          attr(element, key, name[key]);
+        }
+        return;
+      }
+      if (isUndefined(value)) {
+        return (_a = toNode(element)) == null ? void 0 : _a.getAttribute(name);
+      } else {
+        for (const el of toNodes(element)) {
+          if (value === null) {
+            removeAttr(el, name);
+          } else {
+            el.setAttribute(name, value);
+          }
+        }
+      }
+    }
+    function removeAttr(element, name) {
+      toNodes(element).forEach((element2) => element2.removeAttribute(name));
+    }
+
+    function parent(element) {
+      var _a;
+      return (_a = toNode(element)) == null ? void 0 : _a.parentElement;
+    }
+    function filter(element, selector) {
+      return toNodes(element).filter((element2) => matches(element2, selector));
+    }
+    function matches(element, selector) {
+      return toNodes(element).some((element2) => element2.matches(selector));
+    }
+    function children(element, selector) {
+      element = toNode(element);
+      const children2 = element ? toArray(element.children) : [];
+      return selector ? filter(children2, selector) : children2;
+    }
+    function index(element, ref) {
+      return children(parent(element)).indexOf(element);
+    }
+
+    function findAll(selector, context) {
+      return toNodes(_query(selector, toNode(context), "querySelectorAll"));
+    }
+    const addStarRe = /([!>+~-])(?=\s+[!>+~-]|\s*$)/g;
+    const splitSelectorRe = /(\([^)]*\)|[^,])+/g;
+    const parseSelector = memoize((selector) => {
+      let isContextSelector = false;
+      if (!selector || !isString(selector)) {
+        return {};
+      }
+      const selectors = [];
+      for (let sel of selector.match(splitSelectorRe)) {
+        sel = sel.trim().replace(addStarRe, "$1 *");
+        isContextSelector || (isContextSelector = ["!", "+", "~", "-", ">"].includes(sel[0]));
+        selectors.push(sel);
+      }
+      return {
+        selector: selectors.join(","),
+        selectors,
+        isContextSelector
+      };
+    });
+    const positionRe = /(\([^)]*\)|\S)*/;
+    const parsePositionSelector = memoize((selector) => {
+      selector = selector.slice(1).trim();
+      const [position] = selector.match(positionRe);
+      return [position, selector.slice(position.length + 1)];
+    });
+    function _query(selector, context = document, queryFn) {
+      var _a;
+      const parsed = parseSelector(selector);
+      if (!parsed.isContextSelector) {
+        return parsed.selector ? _doQuery(context, queryFn, parsed.selector) : selector;
+      }
+      selector = "";
+      const isSingle = parsed.selectors.length === 1;
+      for (let sel of parsed.selectors) {
+        let positionSel;
+        let ctx = context;
+        if (sel[0] === "!") {
+          [positionSel, sel] = parsePositionSelector(sel);
+          ctx = (_a = context.parentElement) == null ? void 0 : _a.closest(positionSel);
+          if (!sel && isSingle) {
+            return ctx;
+          }
+        }
+        if (ctx && sel[0] === "-") {
+          [positionSel, sel] = parsePositionSelector(sel);
+          ctx = ctx.previousElementSibling;
+          ctx = matches(ctx, positionSel) ? ctx : null;
+          if (!sel && isSingle) {
+            return ctx;
+          }
+        }
+        if (!ctx) {
+          continue;
+        }
+        if (isSingle) {
+          if (sel[0] === "~" || sel[0] === "+") {
+            sel = `:scope > :nth-child(${index(ctx) + 1}) ${sel}`;
+            ctx = ctx.parentElement;
+          } else if (sel[0] === ">") {
+            sel = `:scope ${sel}`;
+          }
+          return _doQuery(ctx, queryFn, sel);
+        }
+        selector += `${selector ? "," : ""}${domPath(ctx)} ${sel}`;
+      }
+      if (!isDocument(context)) {
+        context = context.ownerDocument;
+      }
+      return _doQuery(context, queryFn, selector);
+    }
+    function _doQuery(context, queryFn, selector) {
+      try {
+        return context[queryFn](selector);
+      } catch {
+        return null;
+      }
+    }
+    function domPath(element) {
+      const names = [];
+      while (element.parentNode) {
+        const id = attr(element, "id");
+        if (id) {
+          names.unshift(`#${escape(id)}`);
+          break;
+        } else {
+          let { tagName } = element;
+          if (tagName !== "HTML") {
+            tagName += `:nth-child(${index(element) + 1})`;
+          }
+          names.unshift(tagName);
+          element = element.parentNode;
+        }
+      }
+      return names.join(" > ");
+    }
+    function escape(css) {
+      return isString(css) ? CSS.escape(css) : "";
+    }
+
+    function on(...args) {
+      let [targets, types, selector, listener, useCapture = false] = getArgs(args);
+      if (listener.length > 1) {
+        listener = detail(listener);
+      }
+      if (useCapture == null ? void 0 : useCapture.self) {
+        listener = selfFilter(listener);
+      }
+      if (selector) {
+        listener = delegate(selector, listener);
+      }
+      for (const type of types) {
+        for (const target of targets) {
+          target.addEventListener(type, listener, useCapture);
+        }
+      }
+      return () => off(targets, types, listener, useCapture);
+    }
+    function off(...args) {
+      let [targets, types, , listener, useCapture = false] = getArgs(args);
+      for (const type of types) {
+        for (const target of targets) {
+          target.removeEventListener(type, listener, useCapture);
+        }
+      }
+    }
+    function once(...args) {
+      const [element, types, selector, listener, useCapture = false, condition] = getArgs(args);
+      const off2 = on(
+        element,
+        types,
+        selector,
+        (e) => {
+          const result = !condition || condition(e);
+          if (result) {
+            off2();
+            listener(e, result);
+          }
+        },
+        useCapture
+      );
+      return off2;
+    }
+    function getArgs(args) {
+      args[0] = toEventTargets(args[0]);
+      if (isString(args[1])) {
+        args[1] = args[1].split(" ");
+      }
+      if (isFunction(args[2])) {
+        args.splice(2, 0, false);
+      }
+      return args;
+    }
+    function delegate(selector, listener) {
+      return (e) => {
+        const current = selector[0] === ">" ? findAll(selector, e.currentTarget).reverse().find((element) => element.contains(e.target)) : e.target.closest(selector);
+        if (current) {
+          e.current = current;
+          listener.call(this, e);
+          delete e.current;
+        }
+      };
+    }
+    function detail(listener) {
+      return (e) => isArray(e.detail) ? listener(e, ...e.detail) : listener(e);
+    }
+    function selfFilter(listener) {
+      return function(e) {
+        if (e.target === e.currentTarget || e.target === e.current) {
+          return listener.call(null, e);
+        }
+      };
+    }
+    function isEventTarget(target) {
+      return target && "addEventListener" in target;
+    }
+    function toEventTarget(target) {
+      return isEventTarget(target) ? target : toNode(target);
+    }
+    function toEventTargets(target) {
+      return isArray(target) ? target.map(toEventTarget).filter(Boolean) : isString(target) ? findAll(target) : isEventTarget(target) ? [target] : toNodes(target);
+    }
+
+    const keyMap = {
+      ESC: 27,
+      SPACE: 32,
+      END: 35,
+      HOME: 36,
+      LEFT: 37,
+      RIGHT: 39};
+    function getNavigationIndex(keyCode, previousKey = keyMap.LEFT, nextKey = keyMap.RIGHT) {
+      switch (keyCode) {
+        case keyMap.HOME:
+          return 0;
+        case keyMap.END:
+          return "last";
+        case previousKey:
+          return "previous";
+        case nextKey:
+          return "next";
+      }
+      return -1;
+    }
+
     function maybeDefaultPreventClick(e) {
-      if (e.target.closest('a[href="#"],a[href=""]')) {
+      if (e.type === "keydown" && e.keyCode === keyMap.SPACE || e.target.closest('a[href="#"],a[href=""]')) {
         e.preventDefault();
       }
+    }
+    function onEscape(handler, isEligible = () => true) {
+      return on(document, "keydown", (e) => {
+        if (e.keyCode === keyMap.ESC && isEligible()) {
+          handler(e);
+        }
+      });
+    }
+    function onOutsidePointer(handler, isOutside, isEligible) {
+      return on(document, pointerDown$1, ({ target }) => {
+        if (!isOutside(target) || isEligible && !isEligible()) {
+          return;
+        }
+        once(
+          document,
+          `${pointerUp$1} ${pointerCancel} scroll`,
+          ({ defaultPrevented, type, target: newTarget }) => {
+            if (!defaultPrevented && type === pointerUp$1 && target === newTarget) {
+              handler(target);
+            }
+          },
+          true
+        );
+      });
     }
 
     var Togglable = {
@@ -231,35 +555,31 @@
       },
       methods: {
         async toggleElement(targets, toggle, animate) {
-          try {
-            await Promise.all(
-              util.toNodes(targets).map((el) => {
-                const show = util.isBoolean(toggle) ? toggle : !this.isToggled(el);
-                if (!util.trigger(el, `before${show ? "show" : "hide"}`, [this])) {
-                  return Promise.reject();
+          const CANCELLED = {};
+          return (await Promise.all(
+            util.toNodes(targets).map((el) => {
+              const show = util.isBoolean(toggle) ? toggle : !this.isToggled(el);
+              if (!util.trigger(el, `before${show ? "show" : "hide"}`, [this])) {
+                return CANCELLED;
+              }
+              const promise = (util.isFunction(animate) ? animate : animate === false || !this.hasAnimation ? toggleInstant : this.hasTransition ? toggleTransition : toggleAnimation)(el, show, this);
+              const cls = show ? this.clsEnter : this.clsLeave;
+              util.addClass(el, cls);
+              util.trigger(el, show ? "show" : "hide", [this]);
+              const done = () => {
+                var _a;
+                util.removeClass(el, cls);
+                util.trigger(el, show ? "shown" : "hidden", [this]);
+                if (show) {
+                  (_a = util.$$("[autofocus]", el).find(util.isVisible)) == null ? void 0 : _a.focus({ preventScroll: true });
                 }
-                const promise = (util.isFunction(animate) ? animate : animate === false || !this.hasAnimation ? toggleInstant : this.hasTransition ? toggleTransition : toggleAnimation)(el, show, this);
-                const cls = show ? this.clsEnter : this.clsLeave;
-                util.addClass(el, cls);
-                util.trigger(el, show ? "show" : "hide", [this]);
-                const done = () => {
-                  var _a;
-                  util.removeClass(el, cls);
-                  util.trigger(el, show ? "shown" : "hidden", [this]);
-                  if (show) {
-                    (_a = util.$$("[autofocus]", el).find(util.isVisible)) == null ? void 0 : _a.focus({ preventScroll: true });
-                  }
-                };
-                return promise ? promise.then(done, () => {
-                  util.removeClass(el, cls);
-                  return Promise.reject();
-                }) : done();
-              })
-            );
-            return true;
-          } catch {
-            return false;
-          }
+              };
+              return promise ? promise.then(done, () => {
+                util.removeClass(el, cls);
+                return CANCELLED;
+              }) : done();
+            })
+          )).every((r) => r !== CANCELLED);
         },
         isToggled(el = this.$el) {
           el = util.toNode(el);
@@ -377,18 +697,18 @@
         }
       }
     }
-    function toggleAnimation(el, show, cmp) {
+    async function toggleAnimation(el, show, cmp) {
       const { animation, duration, _toggle } = cmp;
       if (show) {
         _toggle(el, true);
         return util.Animation.in(el, animation[0], duration, cmp.origin);
       }
-      return util.Animation.out(el, animation[1] || animation[0], duration, cmp.origin).then(
-        () => _toggle(el, false)
-      );
+      await util.Animation.out(el, animation[1] || animation[0], duration, cmp.origin);
+      _toggle(el, false);
     }
 
     const active = [];
+    const pendingReject = /* @__PURE__ */ new WeakMap();
     var Modal = {
       mixins: [Class, Container, Togglable],
       props: {
@@ -543,66 +863,49 @@
       }
     };
     function animate(el, show, { transitionElement, _toggle }) {
+      let rejectAnimation;
       return new Promise(
         (resolve, reject) => util.once(el, "show hide", () => {
-          var _a;
-          (_a = el._reject) == null ? void 0 : _a.call(el);
-          el._reject = reject;
+          var _a, _b;
+          (_a = pendingReject.get(el)) == null ? void 0 : _a();
+          rejectAnimation = reject;
+          pendingReject.set(el, reject);
           _toggle(el, show);
-          const off = util.once(
-            transitionElement,
-            "transitionstart",
-            () => {
-              util.once(transitionElement, "transitionend transitioncancel", resolve, {
-                self: true
-              });
-              clearTimeout(timer);
-            },
-            { self: true }
-          );
-          const timer = setTimeout(
-            () => {
-              off();
-              resolve();
-            },
-            toMs(util.css(transitionElement, "transitionDuration"))
-          );
+          Promise.all(
+            (((_b = transitionElement == null ? void 0 : transitionElement.getAnimations) == null ? void 0 : _b.call(transitionElement)) || []).map(({ finished }) => finished)
+          ).then(resolve, reject);
         })
-      ).then(() => delete el._reject);
-    }
-    function toMs(time) {
-      return time ? util.endsWith(time, "ms") ? util.toFloat(time) : util.toFloat(time) * 1e3 : 0;
+      ).then(() => {
+        if (pendingReject.get(el) === rejectAnimation) {
+          pendingReject.delete(el);
+        }
+      });
     }
     function preventBackgroundFocus(modal) {
       return util.on(document, "focusin", (e) => {
-        if (util.last(active) === modal && !modal.$el.contains(e.target)) {
-          modal.$el.focus();
+        if (util.last(active) !== modal || modal.$el.contains(e.target)) {
+          return;
         }
+        const { left, top, width, height } = util.dimensions(e.target);
+        const topEl = document.elementFromPoint(left + width / 2, top + height / 2);
+        if (topEl && (e.target.contains(topEl) || topEl.contains(e.target))) {
+          return;
+        }
+        modal.$el.focus();
       });
     }
     function listenForBackgroundClose(modal) {
-      return util.on(document, util.pointerDown, ({ target }) => {
-        if (util.last(active) !== modal || modal.overlay && !modal.$el.contains(target) || !modal.panel || modal.panel.contains(target)) {
-          return;
-        }
-        util.once(
-          document,
-          `${util.pointerUp} ${util.pointerCancel} scroll`,
-          ({ defaultPrevented, type, target: newTarget }) => {
-            if (!defaultPrevented && type === util.pointerUp && target === newTarget) {
-              modal.hide();
-            }
-          },
-          true
-        );
-      });
+      return onOutsidePointer(
+        () => modal.hide(),
+        (target) => (!modal.overlay || modal.$el.contains(target)) && Boolean(modal.panel) && !modal.panel.contains(target),
+        () => util.last(active) === modal
+      );
     }
     function listenForEscClose(modal) {
-      return util.on(document, "keydown", (e) => {
-        if (e.keyCode === 27 && util.last(active) === modal) {
-          modal.hide();
-        }
-      });
+      return onEscape(
+        () => modal.hide(),
+        () => util.last(active) === modal
+      );
     }
     function setAriaExpanded(el, toggled) {
       if (el == null ? void 0 : el.ariaExpanded) {
@@ -804,6 +1107,7 @@
         },
         {
           // iOS workaround for slider stopping if swiping fast
+          // https://bugs.webkit.org/show_bug.cgi?id=184251
           name: pointerMove,
           el: ({ list }) => list,
           handler: util.noop,
@@ -853,7 +1157,7 @@
           const edge = prevIndex === nextIndex;
           let itemShown;
           for (const i of [this.index, this.prevIndex]) {
-            if (!util.includes([nextIndex, prevIndex], i)) {
+            if (i !== nextIndex && i !== prevIndex) {
               util.trigger(slides[i], "itemhidden", [this]);
               if (edge) {
                 itemShown = true;
@@ -918,7 +1222,7 @@
 
     util.memoize((id, props) => {
       const attributes = Object.keys(props);
-      const filter = attributes.concat(id).map((key) => [util.hyphenate(key), `data-${util.hyphenate(key)}`]).flat();
+      const filter = attributes.concat(id).flatMap((key) => [util.hyphenate(key), `data-${util.hyphenate(key)}`]);
       return { attributes, filter };
     });
 
@@ -926,13 +1230,6 @@
     function generateId(instance, el = null) {
       return (el == null ? void 0 : el.id) || `${instance.$options.id}-${id++}`;
     }
-
-    const keyMap = {
-      SPACE: 32,
-      END: 35,
-      HOME: 36,
-      LEFT: 37,
-      RIGHT: 39};
 
     var SliderNav = {
       i18n: {
@@ -948,7 +1245,7 @@
       computed: {
         nav: ({ selNav }, $el) => util.$$(selNav, $el),
         navChildren() {
-          return this.nav.map((nav) => util.children(nav)).flat();
+          return this.nav.flatMap((nav) => util.children(nav));
         },
         selNavItem: ({ attrItem }) => `[${attrItem}],[data-${attrItem}]`,
         navItems(_, $el) {
@@ -974,6 +1271,7 @@
           this.updateNav();
         },
         navItems(items) {
+          var _a;
           for (const el of items) {
             const cmd = util.data(el, this.attrItem);
             const button = util.$("a,button", el) || el;
@@ -983,24 +1281,18 @@
               const item = util.toNumber(cmd);
               const slide = this.slides[item];
               if (slide) {
-                if (!slide.id) {
-                  slide.id = generateId(this, slide);
-                }
-                ariaControls = slide.id;
+                ariaControls = slide.id || (slide.id = generateId(this, slide));
               }
               ariaLabel = this.t("slideX", util.toFloat(cmd) + 1);
               button.role = "tab";
             } else {
               if (this.list) {
-                if (!this.list.id) {
-                  this.list.id = generateId(this, this.list);
-                }
-                ariaControls = this.list.id;
+                ariaControls = (_a = this.list).id || (_a.id = generateId(this, this.list));
               }
               ariaLabel = this.t(cmd);
             }
-            button.ariaControls = ariaControls;
-            button.ariaLabel = button.ariaLabel || ariaLabel;
+            util.attr(button, "aria-controls", ariaControls);
+            button.ariaLabel || (button.ariaLabel = ariaLabel);
           }
         },
         slides(slides) {
@@ -1021,7 +1313,7 @@
       update: [
         {
           write() {
-            this.navItems.concat(this.nav).forEach((el) => el && (el.hidden = !this.maxIndex));
+            this.navItems.concat(this.nav).forEach((el) => el && (el.hidden = this.maxIndex < 1));
             this.updateNav();
           },
           events: ["resize"]
@@ -1055,7 +1347,7 @@
             if (!util.isNumeric(cmd)) {
               return;
             }
-            let i = keyCode === keyMap.HOME ? 0 : keyCode === keyMap.END ? "last" : keyCode === keyMap.LEFT ? "previous" : keyCode === keyMap.RIGHT ? "next" : -1;
+            const i = getNavigationIndex(keyCode);
             if (~i) {
               e.preventDefault();
               this.show(i);
@@ -1215,9 +1507,9 @@
           await this._show(prev, next, force);
           prev && util.trigger(prev, "itemhidden", [this]);
           util.trigger(next, "itemshown", [this]);
-          stack.shift();
           this._transitioner = null;
           await awaitFrame();
+          stack.shift();
           if (stack.length) {
             this.show(stack.shift(), true);
           }
@@ -1468,16 +1760,7 @@
             if (!this.isToggled() || !this.draggable) {
               return;
             }
-            let i = -1;
-            if (keyCode === keyMap.LEFT) {
-              i = "previous";
-            } else if (keyCode === keyMap.RIGHT) {
-              i = "next";
-            } else if (keyCode === keyMap.HOME) {
-              i = 0;
-            } else if (keyCode === keyMap.END) {
-              i = "last";
-            }
+            const i = getNavigationIndex(keyCode);
             if (~i) {
               this.show(i);
             }
@@ -1576,7 +1859,7 @@
             } else if (matches2 = src.match(/\/\/.*?vimeo\.[a-z]+\/(\d+)[&?]?(.*)?/)) {
               try {
                 const { height, width } = await (await fetch(
-                  `https://vimeo.com/api/oembed.json?maxwidth=1920&url=${encodeURI(
+                  `https://vimeo.com/api/oembed.json?maxwidth=1920&url=${encodeURIComponent(
                 src
               )}`,
                   { credentials: "omit" }
@@ -1667,10 +1950,10 @@
       return el;
     }
     function isImage(src) {
-      return src == null ? void 0 : src.match(/\.(avif|jpe?g|jfif|a?png|gif|svg|webp)($|\?)/i);
+      return src == null ? void 0 : src.match(/\.(avif|jpe?g|jfif|a?png|gif|svg|webp)($|[?#])/i);
     }
     function isVideo(src) {
-      return src == null ? void 0 : src.match(/\.(mp4|webm|ogv)($|\?)/i);
+      return src == null ? void 0 : src.match(/\.(mp4|webm|ogv)($|[?#])/i);
     }
 
     var name = 'lightboxPanel';

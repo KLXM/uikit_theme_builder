@@ -1,4 +1,4 @@
-/*! UIkit 3.25.15 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
+/*! UIkit 3.25.31 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */
 
 (function (global, factory) {
     typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory(require('uikit-util')) :
@@ -13,22 +13,23 @@
       if (!instance._updates.length) {
         return;
       }
-      if (!instance._updateCount) {
-        instance._updateCount = 0;
-        requestAnimationFrame(() => instance._updateCount = 0);
-      }
       if (!instance._queued) {
         instance._queued = /* @__PURE__ */ new Set();
         util.fastdom.read(() => {
           if (instance._connected) {
-            runUpdates(instance, instance._queued);
+            if (!instance._updateCount) {
+              instance._updateCount = 0;
+              requestAnimationFrame(() => instance._updateCount = 0);
+            }
+            if (instance._updateCount < 10) {
+              instance._updateCount++;
+              runUpdates(instance, instance._queued);
+            }
           }
           instance._queued = null;
         });
       }
-      if (instance._updateCount++ < 20) {
-        instance._queued.add(e.type || e);
-      }
+      instance._queued.add(e.type || e);
     }
     function runUpdates(instance, types) {
       for (const { read, write, events = [] } of instance._updates) {
@@ -65,8 +66,8 @@
           for (const el of util.toNodes(util.isFunction(targets) ? targets(this) : targets)) {
             util.$$('[loading="lazy"]', el).slice(0, preload - 1).forEach((el2) => util.removeAttr(el2, "loading"));
           }
-          for (const el of entries.filter(({ isIntersecting }) => isIntersecting).map(({ target }) => target)) {
-            observer.unobserve(el);
+          for (const { isIntersecting, target } of entries) {
+            isIntersecting && observer.unobserve(target);
           }
         },
         ...options
@@ -100,7 +101,13 @@
 
     var Class = {
       connected() {
+        this._cmpCls = util.hasClass(this.$el, this.$options.id);
         util.addClass(this.$el, this.$options.id);
+      },
+      disconnected() {
+        if (!this._cmpCls) {
+          util.removeClass(this.$el, this.$options.id);
+        }
       }
     };
 
@@ -224,6 +231,7 @@
         },
         {
           // iOS workaround for slider stopping if swiping fast
+          // https://bugs.webkit.org/show_bug.cgi?id=184251
           name: pointerMove,
           el: ({ list }) => list,
           handler: util.noop,
@@ -273,7 +281,7 @@
           const edge = prevIndex === nextIndex;
           let itemShown;
           for (const i of [this.index, this.prevIndex]) {
-            if (!util.includes([nextIndex, prevIndex], i)) {
+            if (i !== nextIndex && i !== prevIndex) {
               util.trigger(slides[i], "itemhidden", [this]);
               if (edge) {
                 itemShown = true;
@@ -338,7 +346,7 @@
 
     util.memoize((id, props) => {
       const attributes = Object.keys(props);
-      const filter = attributes.concat(id).map((key) => [util.hyphenate(key), `data-${util.hyphenate(key)}`]).flat();
+      const filter = attributes.concat(id).flatMap((key) => [util.hyphenate(key), `data-${util.hyphenate(key)}`]);
       return { attributes, filter };
     });
 
@@ -353,9 +361,204 @@
       HOME: 36,
       LEFT: 37,
       RIGHT: 39};
+    function getNavigationIndex(keyCode, previousKey = keyMap.LEFT, nextKey = keyMap.RIGHT) {
+      switch (keyCode) {
+        case keyMap.HOME:
+          return 0;
+        case keyMap.END:
+          return "last";
+        case previousKey:
+          return "previous";
+        case nextKey:
+          return "next";
+      }
+      return -1;
+    }
+
+    function startsWith(str, search) {
+      var _a;
+      return (_a = str == null ? void 0 : str.startsWith) == null ? void 0 : _a.call(str, search);
+    }
+    const { from: toArray } = Array;
+    function isObject(obj) {
+      return obj !== null && typeof obj === "object";
+    }
+    function isWindow(obj) {
+      return isObject(obj) && obj === obj.window;
+    }
+    function isDocument(obj) {
+      return nodeType(obj) === 9;
+    }
+    function isNode(obj) {
+      return nodeType(obj) >= 1;
+    }
+    function nodeType(obj) {
+      return !isWindow(obj) && isObject(obj) && obj.nodeType;
+    }
+    function isString(value) {
+      return typeof value === "string";
+    }
+    function isUndefined(value) {
+      return value === void 0;
+    }
+    function toNode(element) {
+      return element && toNodes(element)[0];
+    }
+    function toNodes(element) {
+      return isNode(element) ? [element] : Array.from(element || []).filter(isNode);
+    }
+    function memoize(fn) {
+      const cache = /* @__PURE__ */ Object.create(null);
+      return (key, ...args) => cache[key] || (cache[key] = fn(key, ...args));
+    }
+
+    function attr(element, name, value) {
+      var _a;
+      if (isObject(name)) {
+        for (const key in name) {
+          attr(element, key, name[key]);
+        }
+        return;
+      }
+      if (isUndefined(value)) {
+        return (_a = toNode(element)) == null ? void 0 : _a.getAttribute(name);
+      } else {
+        for (const el of toNodes(element)) {
+          if (value === null) {
+            removeAttr(el, name);
+          } else {
+            el.setAttribute(name, value);
+          }
+        }
+      }
+    }
+    function removeAttr(element, name) {
+      toNodes(element).forEach((element2) => element2.removeAttribute(name));
+    }
+
+    function parent(element) {
+      var _a;
+      return (_a = toNode(element)) == null ? void 0 : _a.parentElement;
+    }
+    function filter(element, selector) {
+      return toNodes(element).filter((element2) => matches(element2, selector));
+    }
+    function matches(element, selector) {
+      return toNodes(element).some((element2) => element2.matches(selector));
+    }
+    function children(element, selector) {
+      element = toNode(element);
+      const children2 = element ? toArray(element.children) : [];
+      return selector ? filter(children2, selector) : children2;
+    }
+    function index(element, ref) {
+      return children(parent(element)).indexOf(element);
+    }
+
+    function findAll(selector, context) {
+      return toNodes(_query(selector, toNode(context), "querySelectorAll"));
+    }
+    const addStarRe = /([!>+~-])(?=\s+[!>+~-]|\s*$)/g;
+    const splitSelectorRe = /(\([^)]*\)|[^,])+/g;
+    const parseSelector = memoize((selector) => {
+      let isContextSelector = false;
+      if (!selector || !isString(selector)) {
+        return {};
+      }
+      const selectors = [];
+      for (let sel of selector.match(splitSelectorRe)) {
+        sel = sel.trim().replace(addStarRe, "$1 *");
+        isContextSelector || (isContextSelector = ["!", "+", "~", "-", ">"].includes(sel[0]));
+        selectors.push(sel);
+      }
+      return {
+        selector: selectors.join(","),
+        selectors,
+        isContextSelector
+      };
+    });
+    const positionRe = /(\([^)]*\)|\S)*/;
+    const parsePositionSelector = memoize((selector) => {
+      selector = selector.slice(1).trim();
+      const [position] = selector.match(positionRe);
+      return [position, selector.slice(position.length + 1)];
+    });
+    function _query(selector, context = document, queryFn) {
+      var _a;
+      const parsed = parseSelector(selector);
+      if (!parsed.isContextSelector) {
+        return parsed.selector ? _doQuery(context, queryFn, parsed.selector) : selector;
+      }
+      selector = "";
+      const isSingle = parsed.selectors.length === 1;
+      for (let sel of parsed.selectors) {
+        let positionSel;
+        let ctx = context;
+        if (sel[0] === "!") {
+          [positionSel, sel] = parsePositionSelector(sel);
+          ctx = (_a = context.parentElement) == null ? void 0 : _a.closest(positionSel);
+          if (!sel && isSingle) {
+            return ctx;
+          }
+        }
+        if (ctx && sel[0] === "-") {
+          [positionSel, sel] = parsePositionSelector(sel);
+          ctx = ctx.previousElementSibling;
+          ctx = matches(ctx, positionSel) ? ctx : null;
+          if (!sel && isSingle) {
+            return ctx;
+          }
+        }
+        if (!ctx) {
+          continue;
+        }
+        if (isSingle) {
+          if (sel[0] === "~" || sel[0] === "+") {
+            sel = `:scope > :nth-child(${index(ctx) + 1}) ${sel}`;
+            ctx = ctx.parentElement;
+          } else if (sel[0] === ">") {
+            sel = `:scope ${sel}`;
+          }
+          return _doQuery(ctx, queryFn, sel);
+        }
+        selector += `${selector ? "," : ""}${domPath(ctx)} ${sel}`;
+      }
+      if (!isDocument(context)) {
+        context = context.ownerDocument;
+      }
+      return _doQuery(context, queryFn, selector);
+    }
+    function _doQuery(context, queryFn, selector) {
+      try {
+        return context[queryFn](selector);
+      } catch {
+        return null;
+      }
+    }
+    function domPath(element) {
+      const names = [];
+      while (element.parentNode) {
+        const id = attr(element, "id");
+        if (id) {
+          names.unshift(`#${escape(id)}`);
+          break;
+        } else {
+          let { tagName } = element;
+          if (tagName !== "HTML") {
+            tagName += `:nth-child(${index(element) + 1})`;
+          }
+          names.unshift(tagName);
+          element = element.parentNode;
+        }
+      }
+      return names.join(" > ");
+    }
+    function escape(css) {
+      return isString(css) ? CSS.escape(css) : "";
+    }
 
     function maybeDefaultPreventClick(e) {
-      if (e.target.closest('a[href="#"],a[href=""]')) {
+      if (e.type === "keydown" && e.keyCode === keyMap.SPACE || e.target.closest('a[href="#"],a[href=""]')) {
         e.preventDefault();
       }
     }
@@ -374,7 +577,7 @@
       computed: {
         nav: ({ selNav }, $el) => util.$$(selNav, $el),
         navChildren() {
-          return this.nav.map((nav) => util.children(nav)).flat();
+          return this.nav.flatMap((nav) => util.children(nav));
         },
         selNavItem: ({ attrItem }) => `[${attrItem}],[data-${attrItem}]`,
         navItems(_, $el) {
@@ -400,6 +603,7 @@
           this.updateNav();
         },
         navItems(items) {
+          var _a;
           for (const el of items) {
             const cmd = util.data(el, this.attrItem);
             const button = util.$("a,button", el) || el;
@@ -409,24 +613,18 @@
               const item = util.toNumber(cmd);
               const slide = this.slides[item];
               if (slide) {
-                if (!slide.id) {
-                  slide.id = generateId(this, slide);
-                }
-                ariaControls = slide.id;
+                ariaControls = slide.id || (slide.id = generateId(this, slide));
               }
               ariaLabel = this.t("slideX", util.toFloat(cmd) + 1);
               button.role = "tab";
             } else {
               if (this.list) {
-                if (!this.list.id) {
-                  this.list.id = generateId(this, this.list);
-                }
-                ariaControls = this.list.id;
+                ariaControls = (_a = this.list).id || (_a.id = generateId(this, this.list));
               }
               ariaLabel = this.t(cmd);
             }
-            button.ariaControls = ariaControls;
-            button.ariaLabel = button.ariaLabel || ariaLabel;
+            util.attr(button, "aria-controls", ariaControls);
+            button.ariaLabel || (button.ariaLabel = ariaLabel);
           }
         },
         slides(slides) {
@@ -447,7 +645,7 @@
       update: [
         {
           write() {
-            this.navItems.concat(this.nav).forEach((el) => el && (el.hidden = !this.maxIndex));
+            this.navItems.concat(this.nav).forEach((el) => el && (el.hidden = this.maxIndex < 1));
             this.updateNav();
           },
           events: ["resize"]
@@ -481,7 +679,7 @@
             if (!util.isNumeric(cmd)) {
               return;
             }
-            let i = keyCode === keyMap.HOME ? 0 : keyCode === keyMap.END ? "last" : keyCode === keyMap.LEFT ? "previous" : keyCode === keyMap.RIGHT ? "next" : -1;
+            const i = getNavigationIndex(keyCode);
             if (~i) {
               e.preventDefault();
               this.show(i);
@@ -641,9 +839,9 @@
           await this._show(prev, next, force);
           prev && util.trigger(prev, "itemhidden", [this]);
           util.trigger(next, "itemshown", [this]);
-          stack.shift();
           this._transitioner = null;
           await awaitFrame();
+          stack.shift();
           if (stack.length) {
             this.show(stack.shift(), true);
           }
@@ -695,196 +893,6 @@
       return 0.5 * x + 300;
     }
 
-    function startsWith(str, search) {
-      var _a;
-      return (_a = str == null ? void 0 : str.startsWith) == null ? void 0 : _a.call(str, search);
-    }
-    const { from: toArray } = Array;
-    function isObject(obj) {
-      return obj !== null && typeof obj === "object";
-    }
-    function isWindow(obj) {
-      return isObject(obj) && obj === obj.window;
-    }
-    function isDocument(obj) {
-      return nodeType(obj) === 9;
-    }
-    function isNode(obj) {
-      return nodeType(obj) >= 1;
-    }
-    function nodeType(obj) {
-      return !isWindow(obj) && isObject(obj) && obj.nodeType;
-    }
-    function isString(value) {
-      return typeof value === "string";
-    }
-    function isUndefined(value) {
-      return value === void 0;
-    }
-    function toNode(element) {
-      return element && toNodes(element)[0];
-    }
-    function toNodes(element) {
-      return isNode(element) ? [element] : Array.from(element || []).filter(isNode);
-    }
-    function memoize(fn) {
-      const cache = /* @__PURE__ */ Object.create(null);
-      return (key, ...args) => cache[key] || (cache[key] = fn(key, ...args));
-    }
-
-    function attr(element, name, value) {
-      var _a;
-      if (isObject(name)) {
-        for (const key in name) {
-          attr(element, key, name[key]);
-        }
-        return;
-      }
-      if (isUndefined(value)) {
-        return (_a = toNode(element)) == null ? void 0 : _a.getAttribute(name);
-      } else {
-        for (const el of toNodes(element)) {
-          if (value === null) {
-            removeAttr(el, name);
-          } else {
-            el.setAttribute(name, value);
-          }
-        }
-      }
-    }
-    function removeAttr(element, name) {
-      toNodes(element).forEach((element2) => element2.removeAttribute(name));
-    }
-
-    const inBrowser = typeof window !== "undefined";
-
-    const isVisibleFn = inBrowser && Element.prototype.checkVisibility || function() {
-      return this.offsetWidth || this.offsetHeight || this.getClientRects().length;
-    };
-    function isVisible(element) {
-      return toNodes(element).some((element2) => isVisibleFn.call(element2));
-    }
-    function parent(element) {
-      var _a;
-      return (_a = toNode(element)) == null ? void 0 : _a.parentElement;
-    }
-    function filter(element, selector) {
-      return toNodes(element).filter((element2) => matches(element2, selector));
-    }
-    function matches(element, selector) {
-      return toNodes(element).some((element2) => element2.matches(selector));
-    }
-    function children(element, selector) {
-      element = toNode(element);
-      const children2 = element ? toArray(element.children) : [];
-      return selector ? filter(children2, selector) : children2;
-    }
-    function index(element, ref) {
-      return children(parent(element)).indexOf(element);
-    }
-
-    function findAll(selector, context) {
-      return toNodes(_query(selector, toNode(context), "querySelectorAll"));
-    }
-    const addStarRe = /([!>+~-])(?=\s+[!>+~-]|\s*$)/g;
-    const splitSelectorRe = /(\([^)]*\)|[^,])+/g;
-    const parseSelector = memoize((selector) => {
-      let isContextSelector = false;
-      if (!selector || !isString(selector)) {
-        return {};
-      }
-      const selectors = [];
-      for (let sel of selector.match(splitSelectorRe)) {
-        sel = sel.trim().replace(addStarRe, "$1 *");
-        isContextSelector || (isContextSelector = ["!", "+", "~", "-", ">"].includes(sel[0]));
-        selectors.push(sel);
-      }
-      return {
-        selector: selectors.join(","),
-        selectors,
-        isContextSelector
-      };
-    });
-    const positionRe = /(\([^)]*\)|\S)*/;
-    const parsePositionSelector = memoize((selector) => {
-      selector = selector.slice(1).trim();
-      const [position] = selector.match(positionRe);
-      return [position, selector.slice(position.length + 1)];
-    });
-    function _query(selector, context = document, queryFn) {
-      var _a;
-      const parsed = parseSelector(selector);
-      if (!parsed.isContextSelector) {
-        return parsed.selector ? _doQuery(context, queryFn, parsed.selector) : selector;
-      }
-      selector = "";
-      const isSingle = parsed.selectors.length === 1;
-      for (let sel of parsed.selectors) {
-        let positionSel;
-        let ctx = context;
-        if (sel[0] === "!") {
-          [positionSel, sel] = parsePositionSelector(sel);
-          ctx = (_a = context.parentElement) == null ? void 0 : _a.closest(positionSel);
-          if (!sel && isSingle) {
-            return ctx;
-          }
-        }
-        if (ctx && sel[0] === "-") {
-          [positionSel, sel] = parsePositionSelector(sel);
-          ctx = ctx.previousElementSibling;
-          ctx = matches(ctx, positionSel) ? ctx : null;
-          if (!sel && isSingle) {
-            return ctx;
-          }
-        }
-        if (!ctx) {
-          continue;
-        }
-        if (isSingle) {
-          if (sel[0] === "~" || sel[0] === "+") {
-            sel = `:scope > :nth-child(${index(ctx) + 1}) ${sel}`;
-            ctx = ctx.parentElement;
-          } else if (sel[0] === ">") {
-            sel = `:scope ${sel}`;
-          }
-          return _doQuery(ctx, queryFn, sel);
-        }
-        selector += `${selector ? "," : ""}${domPath(ctx)} ${sel}`;
-      }
-      if (!isDocument(context)) {
-        context = context.ownerDocument;
-      }
-      return _doQuery(context, queryFn, selector);
-    }
-    function _doQuery(context, queryFn, selector) {
-      try {
-        return context[queryFn](selector);
-      } catch {
-        return null;
-      }
-    }
-    function domPath(element) {
-      const names = [];
-      while (element.parentNode) {
-        const id = attr(element, "id");
-        if (id) {
-          names.unshift(`#${escape(id)}`);
-          break;
-        } else {
-          let { tagName } = element;
-          if (tagName !== "HTML") {
-            tagName += `:nth-child(${index(element) + 1})`;
-          }
-          names.unshift(tagName);
-          element = element.parentNode;
-        }
-      }
-      return names.join(" > ");
-    }
-    function escape(css) {
-      return isString(css) ? CSS.escape(css) : "";
-    }
-
     const singleTagRe = /^<(\w+)\s*\/?>(?:<\/\1>)?$/;
     function fragment(html2) {
       const matches = singleTagRe.exec(html2);
@@ -906,12 +914,16 @@
     }
 
     function getMaxPathLength(el) {
-      return isVisible(el) ? Math.ceil(
-        Math.max(0, ...$$("[stroke]", el).map((stroke) => {
-          var _a;
-          return ((_a = stroke.getTotalLength) == null ? void 0 : _a.call(stroke)) || 0;
-        }))
-      ) : 0;
+      try {
+        return Math.ceil(
+          Math.max(0, ...$$("[stroke]", el).map((stroke) => {
+            var _a;
+            return ((_a = stroke.getTotalLength) == null ? void 0 : _a.call(stroke)) || 0;
+          }))
+        );
+      } catch {
+        return 0;
+      }
     }
 
     const props = {
@@ -1374,22 +1386,21 @@
           return this.show(duration, percent, true);
         },
         translate(percent) {
-          if (percent === this.percent()) {
-            return;
+          if (percent !== this.percent()) {
+            const distance = this.getDistance() * dir * (util.isRtl ? -1 : 1);
+            util.css(
+              list,
+              "transform",
+              translate(
+                util.clamp(
+                  -to + (distance - distance * percent),
+                  -getWidth(list),
+                  util.dimensions(list).width
+                ) * (util.isRtl ? -1 : 1),
+                "px"
+              )
+            );
           }
-          const distance = this.getDistance() * dir * (util.isRtl ? -1 : 1);
-          util.css(
-            list,
-            "transform",
-            translate(
-              util.clamp(
-                -to + (distance - distance * percent),
-                -getWidth(list),
-                util.dimensions(list).width
-              ) * (util.isRtl ? -1 : 1),
-              "px"
-            )
-          );
           const actives = this.getActives();
           const itemIn = this.getItemIn();
           const itemOut = this.getItemIn(true);
@@ -1534,7 +1545,7 @@
       },
       observe: [
         resize({
-          target: ({ slides, $el }) => [$el, ...slides]
+          target: ({ list, $el }) => [$el, ...util.children(list)]
         }),
         intersection({
           handler(entries) {
@@ -1542,7 +1553,7 @@
               target.ariaHidden = target.inert = !isIntersecting;
             }
           },
-          target: ({ slides }) => slides,
+          target: ({ list }) => util.children(list),
           args: { intersecting: false },
           options: ({ $el }) => ({ root: $el, rootMargin: "0px -10px" })
         })
@@ -1664,7 +1675,7 @@
               slides.add(slide);
             } while (this.length > j && currentLeft > left && currentLeft < right);
           }
-          return Array.from(slides);
+          return [...slides];
         },
         getIndexAt(percent) {
           let index = -1;
