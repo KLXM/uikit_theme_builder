@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.8.1] – 2026-12-02
+
+### Fixed
+
+- **Akkordeon (Verhalten wie 3.23):** Plus/Minus wechselt auch, wenn der Titel in einer Überschrift steht
+  (`<h3><a class="uk-accordion-title">`, sinnvoll für Screenreader). Verschachtelte Akkordeons im Inhalt bleiben unberührt.
+
 ## [2.8.0] – 2026-12-02
 
 ### Changed
