@@ -68,7 +68,8 @@
     :where(.uk-accordion:not(.uk-accordion-default)) .uk-accordion-title { color: @inverse-accordion-title-color; }
     :where(.uk-accordion:not(.uk-accordion-default)) .uk-accordion-title:hover { color: @inverse-accordion-title-hover-color; }
     :where(.uk-accordion:not(.uk-accordion-default)) .uk-accordion-title::before { .svg-fill(@internal-accordion-close-image, "#000", @inverse-global-color); }
-    :where(.uk-accordion:not(.uk-accordion-default) > .uk-open) > .uk-accordion-title::before { .svg-fill(@internal-accordion-open-image, "#000", @inverse-global-color); }
+    :where(.uk-accordion:not(.uk-accordion-default) > .uk-open) > .uk-accordion-title::before,
+    :where(.uk-accordion:not(.uk-accordion-default) > .uk-open) > :not(.uk-accordion-content) > .uk-accordion-title::before { .svg-fill(@internal-accordion-open-image, "#000", @inverse-global-color); }
 }
 
 & when (@uikit-compat-3-23 = true) {
@@ -105,7 +106,9 @@
         background-position: 50% 50%;
     }
 
-    :where(.uk-accordion:not(.uk-accordion-default) > .uk-open) > .uk-accordion-title::before { .svg-fill(@internal-accordion-open-image, "#000", @accordion-icon-color); }
+    // geöffnet – auch wenn der Titel in einer Überschrift steht (h3 > a.uk-accordion-title); verschachtelte Akkordeons im Inhalt nicht
+    :where(.uk-accordion:not(.uk-accordion-default) > .uk-open) > .uk-accordion-title::before,
+    :where(.uk-accordion:not(.uk-accordion-default) > .uk-open) > :not(.uk-accordion-content) > .uk-accordion-title::before { .svg-fill(@internal-accordion-open-image, "#000", @accordion-icon-color); }
 
     :where(.uk-accordion:not(.uk-accordion-default)) .uk-accordion-title:hover {
         color: @accordion-title-hover-color;
