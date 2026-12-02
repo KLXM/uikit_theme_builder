@@ -15,6 +15,15 @@
 - **`LessCompat`** – setzt die less.php-Korrekturen automatisch in `vendor/` ein (auch nach `composer update`):
   verschachtelte `:is()`/`:where()`/`:has()` (UIkit ab 3.24, wikimedia/less.php#136) sowie die bisherigen
   Null-Prüfungen in `data-uri()`/`image-size()`. Ergebnis identisch mit lessc 4.2. `LessCompat::selfTest()`.
+- **`sources/builder.less`** – Ergänzungen des Builders liegen jetzt außerhalb der UIkit-Quellen und überstehen
+  `update-uikit.sh`: Variablen `@base-h1-color` … `@base-h6-color` (Typografie-Widget) und
+  `@modal-dialog-border-radius` samt Hook (Komponenten-Widget). Bisher waren sie in `components/base.less`,
+  `components/modal.less` und `theme/modal.less` eingetragen und gingen beim UIkit-Update verloren.
+- **Verhalten wie UIkit 3.23** (Vorgabe an, abschaltbar mit `@uikit-compat-3-23: false;`): UIkit 3.25 setzt bei
+  `img`, `svg`, `video`, `canvas` `object-fit: cover` und das Seitenverhältnis aus `width`/`height` – Bilder, deren
+  Box nicht genau passt (z. B. Logo mit fester Höhe und `max-width`), wurden beschnitten. Außerdem richtet 3.25
+  `.uk-navbar-left/-right/-center` mit `align-items: stretch` aus, einzelne Links ohne `uk-navbar-item` wurden auf
+  Navbar-Höhe gezogen. Bestehende Themes sehen damit nach dem Update aus wie vorher.
 
 ## [2.7.1] – 2026-10-13
 

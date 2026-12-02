@@ -1,0 +1,57 @@
+//
+// UIkit Theme Builder – Ergänzungen zu UIkit
+//
+// Wird nach UIkit und vor den Theme-Variablen eingebunden. So bleiben die UIkit-Quellen
+// unverändert und können mit update-uikit.sh ersetzt werden.
+//
+
+//
+// Variablen der Widgets, die UIkit nicht kennt (Vorgaben; das Theme überschreibt sie)
+//
+
+@base-h1-color:                                 @base-heading-color;
+@base-h2-color:                                 @base-heading-color;
+@base-h3-color:                                 @base-heading-color;
+@base-h4-color:                                 @base-heading-color;
+@base-h5-color:                                 @base-heading-color;
+@base-h6-color:                                 @base-heading-color;
+
+@modal-dialog-border-radius:                    0;
+
+// Zusätzlich zu den Hooks des UIkit-Themes (Less ruft alle gleichnamigen Mixins auf)
+.hook-modal-dialog() {
+    border-radius: @modal-dialog-border-radius;
+}
+
+//
+// Verhalten wie UIkit 3.23 (Vorgabe: an)
+//
+// UIkit 3.25 ändert zwei Dinge, die bestehende Seiten sichtbar verändern:
+// 1. Bilder, Videos, SVG und Canvas: `object-fit: cover` und Seitenverhältnis aus width/height.
+//    Bilder, deren Box nicht genau zum Seitenverhältnis passt (z. B. Logo mit fester Höhe und
+//    max-width), werden beschnitten statt eingepasst.
+//    Zurück: `object-fit: fill`; Seitenverhältnis wie die Browser-Vorgabe für width/height
+//    (`auto` + Attribute, d. h. nach dem Laden gilt das echte Seitenverhältnis der Datei).
+// 2. Navbar: `.uk-navbar-left/-right/-center` mit `align-items: stretch` statt `center`.
+//    Einzelne Links ohne `uk-navbar-item` werden so auf Navbar-Höhe gezogen.
+//
+// Abschalten im Theme (Eigene Styles → Variablen): @uikit-compat-3-23: false;
+//
+
+@uikit-compat-3-23:                             true;
+
+& when (@uikit-compat-3-23 = true) {
+
+    canvas,
+    img,
+    svg,
+    video {
+        aspect-ratio: ~'auto attr(width type(<number>)) / attr(height type(<number>))';
+        object-fit: fill;
+    }
+
+    .uk-navbar-left,
+    .uk-navbar-right,
+    [class*="uk-navbar-center"] { align-items: center; }
+
+}

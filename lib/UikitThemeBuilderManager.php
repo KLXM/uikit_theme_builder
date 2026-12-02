@@ -350,6 +350,9 @@ class UikitThemeBuilderManager
             $lessContent .= '@import "' . $this->uikitLessPath . '/theme/_import.less";' . "\n\n";
         }
         
+        // Ergänzungen des Builders (Widget-Variablen, Verhalten wie UIkit 3.23) – UIkit-Quellen bleiben unverändert
+        $lessContent .= '@import "' . \rex_path::addon('uikit_theme_builder', 'sources/builder.less') . '";' . "\n\n";
+
         // DANN: Theme-Variablen definieren (überschreibt UIKit-Defaults)
         // In Less werden später definierte Variablen bevorzugt
         $lessContent .= "// Step 2: Override Variables with Theme Settings\n";
