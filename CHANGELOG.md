@@ -1,6 +1,6 @@
 # Changelog
 
-## [2.8.0] – unveröffentlicht
+## [2.8.0] – 2026-12-02
 
 ### Changed
 
