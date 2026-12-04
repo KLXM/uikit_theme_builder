@@ -321,17 +321,121 @@ class ThemeImporter
             throw new \Exception('Upload-Fehler: ' . $file['error']);
         }
 
-        if ($file['type'] !== 'application/json') {
-            throw new \Exception('Nur JSON-Dateien erlaubt');
+        $extension = strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION));
+        if (!in_array($extension, ['json', 'less'], true)) {
+            throw new \Exception('Nur JSON-Exporte (.json) oder UIkit-LESS-Themes (.less) erlaubt');
         }
 
         // Datei lesen
-        $json = file_get_contents($file['tmp_name']);
-        
-        if ($json === false) {
+        $content = file_get_contents($file['tmp_name']);
+
+        if ($content === false) {
             throw new \Exception('Datei konnte nicht gelesen werden');
         }
 
-        return $this->importTheme($json, $options);
+        if ('less' === $extension) {
+            $name = (string) ($options['theme_name'] ?? '') ?: pathinfo((string) $file['name'], PATHINFO_FILENAME);
+
+            return $this->importLessTheme($content, $name, $options);
+        }
+
+        return $this->importTheme($content, $options);
+    }
+
+    /**
+     * Bestehendes UIkit-LESS-Theme importieren (z. B. custom/mytheme.less aus dem UIkit-Build).
+     *
+     * Der Import von UIkit selbst (`@import "../src/less/uikit.theme.less";` o. ä.) wird entfernt – UIkit bringt der
+     * Theme Builder mit. Alles Übrige (Variablen, Hooks, eigene Regeln) wird unverändert als „Eigene Styles“ übernommen
+     * und nach UIkit kompiliert: Variablen überschreiben die UIkit-Werte, Hooks ergänzen die Komponenten – wie im UIkit-Build.
+     *
+     * @param array{auto_rename?: bool, compile?: bool} $options
+     * @return array{success: bool, theme_name: ?string, log: array, warnings: array, errors: array}
+     */
+    public function importLessTheme(string $less, string $themeName, array $options = []): array
+    {
+        $this->importLog = [];
+        $this->warnings = [];
+        $this->errors = [];
+        $options = array_merge(['auto_rename' => true, 'compile' => true], $options);
+
+        try {
+            $themeName = self::sanitizeThemeName($themeName);
+            if ('' === $themeName || 'new_theme' === $themeName) {
+                throw new \Exception('Ungültiger Theme-Name');
+            }
+            if ($options['auto_rename']) {
+                $themeName = $this->ensureUniqueThemeName($themeName);
+            }
+            $this->log("Starte LESS-Import von Theme: {$themeName}");
+
+            // UIkit-Import entfernen, andere Imports melden (relative Pfade lassen sich hier nicht auflösen)
+            $code = preg_replace('/^[ \t]*@import\s+(\([^)]*\)\s*)?["\'][^"\']*uikit[^"\']*\.less["\']\s*;[ \t]*\r?$\n?/mi', '', $less, -1, $removed) ?? $less;
+            if ($removed > 0) {
+                $this->log("UIkit-Import entfernt ({$removed}×) – UIkit kommt aus dem Theme Builder");
+            }
+            if (preg_match_all('/^[ \t]*@import\s+[^;]+;/mi', $code, $m)) {
+                foreach ($m[0] as $import) {
+                    $this->warning('Import wird nicht aufgelöst, bitte Inhalt einfügen: ' . trim($import));
+                }
+            }
+            $code = trim($code);
+            if (substr_count($code, '{') !== substr_count($code, '}')) {
+                throw new \Exception('Anzahl der öffnenden und schließenden Klammern stimmt nicht überein');
+            }
+
+            $themeData = [
+                'custom_styles' => [
+                    'custom_less_code' => $code,
+                    'custom_variables' => '',
+                    'custom_mixins' => '',
+                ],
+                '_meta' => [
+                    'imported_from' => 'less',
+                    'imported_at' => date('Y-m-d H:i:s'),
+                ],
+            ];
+
+            if (!$this->themeManager->saveTheme($themeName, $themeData)) {
+                throw new \Exception('Fehler beim Speichern des Themes');
+            }
+            $this->log("Theme gespeichert: {$themeName}");
+
+            if ($options['compile']) {
+                $result = $this->themeManager->compileTheme($themeName, $themeData);
+                if ($result['success']) {
+                    $this->log('Theme kompiliert (' . round($result['compilation_info']['size'] / 1024) . ' KB)');
+                } else {
+                    $this->warning('Theme konnte nicht kompiliert werden');
+                }
+            }
+
+            return [
+                'success' => true,
+                'theme_name' => $themeName,
+                'log' => $this->importLog,
+                'warnings' => $this->warnings,
+                'errors' => $this->errors,
+            ];
+        } catch (\Throwable $e) {
+            $this->error($e->getMessage());
+
+            return [
+                'success' => false,
+                'theme_name' => null,
+                'log' => $this->importLog,
+                'warnings' => $this->warnings,
+                'errors' => $this->errors,
+            ];
+        }
+    }
+
+    /** Theme-Namen wie im Theme Builder üblich: Kleinbuchstaben, Ziffern, Unterstrich. */
+    public static function sanitizeThemeName(string $name): string
+    {
+        $name = strtolower(trim($name));
+        $name = preg_replace('/[^a-z0-9_]/', '_', $name) ?? '';
+
+        return trim(preg_replace('/_+/', '_', $name) ?? '', '_');
     }
 }
