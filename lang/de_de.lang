@@ -104,3 +104,14 @@ cancel = Abbrechen
 template_manager_integration = Template Manager Integration
 template_manager_integration_help = Installierte Templates können jetzt im Template Manager konfiguriert werden.
 configure_templates = Zu den Template-Einstellungen
+
+# Farbauswahl in Modulen (DomainContext)
+uikit_theme_builder_color_default = Default (Weiß)
+uikit_theme_builder_color_muted = Muted (Grau)
+uikit_theme_builder_color_primary = Primary
+uikit_theme_builder_color_secondary = Secondary
+uikit_theme_builder_color_white = Weiß
+uikit_theme_builder_color_transparent = Transparent
+uikit_theme_builder_color_inherit = Standard (erben)
+uikit_theme_builder_color_light = Hell (auf dunklem Hintergrund)
+uikit_theme_builder_color_dark = Dunkel (auf hellem Hintergrund)
