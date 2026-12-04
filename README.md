@@ -390,12 +390,41 @@ $options = UikitThemeBuilder\DomainContext::getBackgroundOptions(): array
 // Text-Color-Optionen für aktuelle Domain
 $options = UikitThemeBuilder\DomainContext::getTextColorOptions(): array
 
+// Gespeicherten Farbwert absichern / alte Werte übersetzen (siehe „Farbauswahl in Modulen“)
+$class = UikitThemeBuilder\DomainContext::resolveColorClass($value, 'background', $legacy): string
+
 // Extra Styles für aktuelle Domain
 $extraStyles = UikitThemeBuilder\DomainContext::getExtraStyles(): array
 
 // Cache zurücksetzen
 UikitThemeBuilder\DomainContext::clearCache(): void
 ```
+
+### Farbauswahl in Modulen (MForm)
+
+Die Farben pflegt man nur im Theme: Grundfarben im Farben-Widget, weitere Farbflächen und Textfarben als
+**Extra Styles → Style-Sets** (Typ *Background*/*Section* → `uk-background-<slug>`, Typ *Card* → `uk-card-<slug>`,
+Typ *Text* → `uk-text-<slug>`). Module bieten sie über `DomainContext` an – neue Farben erscheinen dann ohne
+Moduländerung in allen Auswahlfeldern. Gespeichert werden Klassen, keine Farbwerte.
+
+```php
+use UikitThemeBuilder\DomainContext;
+
+// Eingabe: Optionen im Format Klasse => ['color' => …, 'label' => …]
+$mform->addRadioColorField('3.0.background', DomainContext::getBackgroundOptions(), ['label' => 'Background']);
+$mform->addRadioColorField('ukColor', DomainContext::getCardStyleOptions(), ['label' => 'Card colour']);
+$mform->addRadioColorField('textColor', DomainContext::getTextColorOptions(), ['label' => 'Text colour']);
+
+// Ausgabe: gespeicherten Wert absichern bzw. alte Werte übernehmen
+$class = DomainContext::resolveColorClass($value, 'background', [
+    'uk-card-ocean' => 'uk-background-ocean', // alte Projektklasse => neue Klasse
+]);
+// Hex-Farben aus älteren Inhalten werden zur nächstliegenden Farbe der Auswahl:
+DomainContext::resolveColorClass('#22a091', 'background'); // z. B. 'uk-background-primary'
+```
+
+`resolveColorClass()` lässt Werte der Auswahl unverändert, bildet `$legacy` ab, übersetzt Hex-Farben
+(`nearestColorClass()`) und verwirft alles, was kein Klassenname ist.
 
 ### UikitThemeBuilderManager Klasse
 

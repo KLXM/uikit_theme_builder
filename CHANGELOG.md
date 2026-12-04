@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.10.0] – 2026-12-04
+
+### Added
+
+- **`DomainContext::resolveColorClass($value, $kind, $legacy)`**: gespeicherten Farbwert eines Moduls in eine Klasse der
+  aktuellen Auswahl übersetzen – Werte der Auswahl bleiben, alte Projektklassen über `$legacy`, Hex-Farben zur
+  nächstliegenden Farbe (`nearestColorClass()`), unsichere Werte werden verworfen. Für die Umstellung von Modulen mit
+  fest eingetragenen Farben auf die Farben des Themes.
+- README: Abschnitt „Farbauswahl in Modulen (MForm)“ (Style-Sets, `getCardStyleOptions()`, `getBackgroundOptions()`,
+  `getTextColorOptions()`, `resolveColorClass()`).
+
 ## [2.9.0] – 2026-12-04
 
 ### Security
