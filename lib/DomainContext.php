@@ -325,6 +325,78 @@ class DomainContext
     }
     
     /**
+     * Gespeicherten Farbwert eines Moduls in eine Klasse der aktuellen Auswahl übersetzen.
+     *
+     * Für Module, deren Inhalte noch alte Werte enthalten (eigene Klassen früherer Projekte, Hex-Farben):
+     *  - Werte, die in der Auswahl vorkommen, bleiben unverändert;
+     *  - $legacy bildet alte Werte auf neue Klassen ab (z. B. 'uk-card-ocean' => 'uk-background-ocean');
+     *  - Hex-Farben (#rgb, #rrggbb) werden zur nächstliegenden Farbe der Auswahl;
+     *  - andere Klassennamen bleiben stehen (die Ausgabe funktioniert weiter wie bisher), unsichere Werte werden verworfen.
+     *
+     * @param string $kind card | background | text – welche Auswahl gilt (getCardStyleOptions(), getBackgroundOptions(), getTextColorOptions())
+     * @param array<string, string> $legacy alter Wert => Klasse
+     */
+    public static function resolveColorClass(string $value, string $kind = 'background', array $legacy = []): string
+    {
+        $value = trim($value);
+        if ('' === $value) {
+            return '';
+        }
+        $options = match ($kind) {
+            'card' => self::getCardStyleOptions(),
+            'text' => self::getTextColorOptions(),
+            default => self::getBackgroundOptions(),
+        };
+        if (isset($options[$value])) {
+            return $value;
+        }
+        if (isset($legacy[$value])) {
+            return $legacy[$value];
+        }
+        if (preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $value)) {
+            return self::nearestColorClass($value, $options);
+        }
+
+        return preg_match('/^[\w -]+$/', $value) ? $value : '';
+    }
+
+    /**
+     * Klasse der Auswahl, deren Farbe einer Hex-Farbe am nächsten liegt (RGB-Abstand); '' wenn keine vergleichbare Farbe.
+     *
+     * @param array<string, array{color?: string}> $options Klasse => ['color' => '#…', 'label' => …]
+     */
+    public static function nearestColorClass(string $hex, array $options): string
+    {
+        $rgb = self::hexToRgb($hex);
+        $best = '';
+        $bestDistance = PHP_INT_MAX;
+        foreach ($options as $class => $option) {
+            $candidate = self::hexToRgb((string) ($option['color'] ?? ''));
+            if (null === $rgb || null === $candidate || '' === (string) $class) {
+                continue;
+            }
+            $distance = ($rgb[0] - $candidate[0]) ** 2 + ($rgb[1] - $candidate[1]) ** 2 + ($rgb[2] - $candidate[2]) ** 2;
+            if ($distance < $bestDistance) {
+                $bestDistance = $distance;
+                $best = (string) $class;
+            }
+        }
+
+        return $best;
+    }
+
+    /** @return array{0: int, 1: int, 2: int}|null */
+    private static function hexToRgb(string $hex): ?array
+    {
+        if (!preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', trim($hex), $m)) {
+            return null;
+        }
+        $h = 3 === strlen($m[1]) ? (string) preg_replace('/(.)/', '$1$1', $m[1]) : $m[1];
+
+        return [(int) hexdec(substr($h, 0, 2)), (int) hexdec(substr($h, 2, 2)), (int) hexdec(substr($h, 4, 2))];
+    }
+
+    /**
      * Lädt alle Farben für das aktuelle Theme
      * Versucht zuerst aus der Datenbank, dann aus der Theme-JSON
      */
