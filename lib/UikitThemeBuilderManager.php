@@ -1100,6 +1100,16 @@ class UikitThemeBuilderManager
     }
     
     /**
+     * Farbtyp ohne Variablen-Präfix: global-primary-background → primary, global-background → default.
+     */
+    private static function colorKind(string $type): string
+    {
+        $kind = (string) preg_replace('/^(global|card)-|-background$/', '', $type);
+
+        return 'background' === $kind ? 'default' : $kind;
+    }
+
+    /**
      * Theme-Farben in Datenbank cachen
      * Speichert alle wichtigen Farben aus dem Theme für schnellen Zugriff durch DomainContext
      */
@@ -1120,9 +1130,11 @@ class UikitThemeBuilderManager
         
         // Eigene Bezeichnungen (z. B. per Konsole/SQL gepflegt) je CSS-Klasse merken, damit Speichern sie nicht überschreibt
         $customLabels = [];
-        foreach (\rex_sql::factory()->getArray('SELECT ui_class, color_label FROM ' . \rex::getTable('uikit_theme_colors') . ' WHERE theme_name = ?', [$themeName]) as $row) {
+        foreach (\rex_sql::factory()->getArray('SELECT ui_class, color_type, color_label FROM ' . \rex::getTable('uikit_theme_colors') . ' WHERE theme_name = ?', [$themeName]) as $row) {
             if (!DomainContext::isGenericLabel((string) $row['color_label'])) {
                 $customLabels[(string) $row['ui_class']] = (string) $row['color_label'];
+                // auch je Farbtyp (primary, muted, default …), falls die Klasse abweicht
+                $customLabels['type:' . self::colorKind((string) $row['color_type'])] ??= (string) $row['color_label'];
             }
         }
 
@@ -1140,7 +1152,7 @@ class UikitThemeBuilderManager
                 $sql->setValue('theme_name', $themeName);
                 $sql->setValue('color_type', $colorType);
                 $sql->setValue('color_value', $colorValue);
-                $sql->setValue('color_label', $customLabels[$info[0]] ?? $info[1]);
+                $sql->setValue('color_label', $customLabels[$info[0]] ?? $customLabels['type:' . self::colorKind($colorType)] ?? $info[1]);
                 $sql->setValue('ui_class', $info[0]);
                 
                 try {
