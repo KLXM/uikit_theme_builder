@@ -147,6 +147,18 @@ public/assets/addons/uikit_theme_builder/
 4. **Live-Preview**: Änderungen werden sofort angezeigt
 5. **Theme speichern**: "Speichern" Button
 
+### Bestehendes UIkit-LESS-Theme übernehmen
+
+Ein Theme aus einem eigenen UIkit-Build (z. B. `custom/mytheme.less` mit `@import "../src/less/uikit.theme.less";`)
+lässt sich direkt importieren – im Backend über **Themes → Importieren** (Datei `.less`) oder auf der Konsole:
+
+```bash
+php redaxo/bin/console uikit_theme_builder:import custom/mytheme.less --name=mytheme --activate
+```
+
+Der UIkit-Import wird entfernt, der restliche Code landet als Custom LESS im Theme und wird mit der UIkit-Version des
+AddOns kompiliert. Bei einem Versionssprung von UIkit (z. B. 3.21 → 3.25) die Darstellung danach prüfen.
+
 ### Domain-Theme-Zuordnung
 
 1. **Backend aufrufen**: `AddOns → UIkit Theme Builder → Domain-Theme-Zuordnung`

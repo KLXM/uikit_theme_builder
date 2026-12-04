@@ -1,5 +1,28 @@
 # Changelog
 
+## [2.9.0] – 2026-12-04
+
+### Security
+
+- **API-Funktionen nur noch für angemeldete Backend-Benutzer mit passendem Recht.** Alle `rex_api`-Funktionen des
+  AddOns (Theme speichern/löschen/kopieren/kompilieren, Import/Export, Icons, Fonts) waren als `published` markiert und
+  prüften keine Anmeldung – sie ließen sich auch über das Frontend aufrufen. Jetzt `published = false` und
+  `ApiGuard::check()` (Admin oder `uikit_theme_builder[]` plus das jeweilige Teilrecht). **Update empfohlen.**
+- Das Google-Fonts-Widget ruft seine API über den Backend-Controller auf.
+
+### Added
+
+- **Import bestehender UIkit-LESS-Themes** (`.less`): Der `@import` der UIkit-Quellen wird entfernt, der Rest als
+  Custom LESS übernommen und mit der UIkit-Version des AddOns kompiliert. So lassen sich ältere, mit dem UIkit-Build
+  erstellte Themes (`custom/<name>.less`) ohne Node-Build weiterpflegen. Andere `@import`s werden gemeldet.
+- **Konsolenbefehl** `uikit_theme_builder:import <datei> [--name=…] [--replace] [--activate]` für JSON-Exporte und
+  LESS-Themes.
+- Import-Dialog: `.json` oder `.less`, optionaler Theme-Name für LESS.
+
+### Fixed
+
+- Upload-Import erkennt den Dateityp an der Endung statt am vom Browser gemeldeten MIME-Typ.
+
 ## [2.8.1] – 2026-12-02
 
 ### Fixed

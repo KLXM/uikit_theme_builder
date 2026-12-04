@@ -5,7 +5,7 @@
  */
 class rex_api_uikit_theme_builder_fonts extends rex_api_function
 {
-    protected $published = true;
+    protected $published = false;
 
     /**
      * Zentrale Methode für das Senden von JSON-Antworten
@@ -23,6 +23,7 @@ class rex_api_uikit_theme_builder_fonts extends rex_api_function
 
     public function execute()
     {
+        \UikitThemeBuilder\ApiGuard::check(['fonts', 'editor']);
         try {
             // Cache-Konfiguration
             $cacheFile = rex_path::addonCache('uikit_theme_builder', 'google-fonts.json');

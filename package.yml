@@ -1,5 +1,5 @@
 package: uikit_theme_builder
-version: '2.8.1'
+version: '2.9.0'
 author: KLXM Crossmedia GmbH
 license: MIT
 supportpage: https://github.com/klxm/
@@ -8,6 +8,9 @@ autoload:
         UikitThemeBuilder\: lib/
     files:
         - lib/rex_api_uikit_theme_builder_fonts.php
+
+console_commands:
+    uikit_theme_builder:import: UikitThemeBuilder\Command\ImportCommand
 
 page:
     title: translate:uikit_theme_builder_title

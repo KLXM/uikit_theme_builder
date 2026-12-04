@@ -5,10 +5,13 @@
  */
 class rex_api_uikit_theme_icons extends rex_api_function
 {
-    protected $published = true;
+    protected $published = false;
 
     public function execute()
     {
+        if (null === rex::getUser()) {
+            throw new rex_api_exception('Not authorized');
+        }
         rex_response::cleanOutputBuffers();
 
         try {

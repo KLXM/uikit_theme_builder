@@ -5,10 +5,11 @@
  */
 class rex_api_uikit_icons_import extends rex_api_function
 {
-    protected $published = true;
+    protected $published = false;
 
     public function execute()
     {
+        \UikitThemeBuilder\ApiGuard::check(['icons']);
         try {
             $importer = new UikitThemeBuilder\IconImporter();
             $result = null;

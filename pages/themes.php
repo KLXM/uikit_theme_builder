@@ -332,6 +332,7 @@ if ($func === 'import' && isset($_FILES['theme_file'])) {
             'import_style_sets' => rex_request('import_style_sets', 'bool', true),
             'overwrite_style_sets' => rex_request('overwrite_style_sets', 'bool', false),
             'auto_rename' => true,
+            'theme_name' => rex_request('theme_name', 'string', ''),
         ]);
         
         if ($result['success']) {
@@ -771,15 +772,21 @@ $content .= '
         <div class="uk-modal-body">
             <form method="post" enctype="multipart/form-data" action="' . rex_url::currentBackendPage(['func' => 'import']) . '">
                 <div class="uk-margin">
-                    <label class="uk-form-label" for="theme_file">Theme-Datei (JSON)</label>
-                    <div uk-form-custom>
-                        <input type="file" name="theme_file" id="theme_file" accept=".json" required>
+                    <label class="uk-form-label" for="theme_file">Theme-Datei (JSON-Export oder UIkit-LESS-Theme)</label>
+                    <div uk-form-custom="target: true">
+                        <input type="file" name="theme_file" id="theme_file" accept=".json,.less" required>
                         <button class="uk-button uk-button-default uk-width-1-1" type="button" tabindex="-1">
                             <span uk-icon="icon: cloud-upload"></span> Datei auswählen
                         </button>
                     </div>
                 </div>
                 
+                <div class="uk-margin">
+                    <label class="uk-form-label" for="theme_name">Theme-Name (nur LESS, optional)</label>
+                    <input class="uk-input" type="text" name="theme_name" id="theme_name" placeholder="Standard: Dateiname" pattern="[A-Za-z0-9_-]*">
+                    <div class="uk-text-meta uk-margin-small-top">Ein LESS-Theme (z. B. aus einem UIkit-Build mit <code>@import &quot;…/uikit.theme.less&quot;</code>) wird als Custom LESS übernommen und mit der UIkit-Version des AddOns kompiliert.</div>
+                </div>
+
                 <div class="uk-margin">
                     <label><input class="uk-checkbox" type="checkbox" name="download_fonts" value="1" checked> Google Fonts automatisch herunterladen</label>
                 </div>

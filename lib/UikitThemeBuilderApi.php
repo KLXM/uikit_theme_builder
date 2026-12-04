@@ -8,10 +8,11 @@ namespace UikitThemeBuilder;
  */
 class UikitThemeBuilderApi extends \rex_api_function
 {
-    protected $published = true;
+    protected $published = false;
     
     public function execute()
     {
+        ApiGuard::check(['themes', 'editor']);
         $action = \rex_request('action', 'string');
         $themeManager = new UikitThemeBuilderManager();
         

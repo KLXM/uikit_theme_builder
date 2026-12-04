@@ -5,10 +5,11 @@
  */
 class rex_api_uikit_theme_import extends rex_api_function
 {
-    protected $published = true;
+    protected $published = false;
 
     public function execute()
     {
+        \UikitThemeBuilder\ApiGuard::check(['themes']);
         try {
             // Datei-Upload prüfen
             if (!isset($_FILES['theme_file'])) {

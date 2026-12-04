@@ -5,10 +5,11 @@
  */
 class rex_api_uikit_theme_export extends rex_api_function
 {
-    protected $published = true;
+    protected $published = false;
 
     public function execute()
     {
+        \UikitThemeBuilder\ApiGuard::check(['themes']);
         try {
             $themeName = rex_request('theme', 'string');
             $includeStyleSets = rex_request('include_style_sets', 'bool', true);

@@ -221,7 +221,7 @@ class GoogleFontsWidget extends AbstractWidget
     private function renderJavaScript(): string
     {
         // API Endpoint URL für rex_api_function
-        $apiUrl = \rex_url::frontendController([
+        $apiUrl = \rex_url::backendController([
             'rex-api-call' => 'uikit_theme_builder_fonts'
         ]);
         
