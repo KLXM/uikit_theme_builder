@@ -1118,6 +1118,14 @@ class UikitThemeBuilderManager
             'global-inverse-color' => ['uk-light', 'Hell (auf dunklem Hintergrund)'],
         ];
         
+        // Eigene Bezeichnungen (z. B. per Konsole/SQL gepflegt) je CSS-Klasse merken, damit Speichern sie nicht überschreibt
+        $customLabels = [];
+        foreach (\rex_sql::factory()->getArray('SELECT ui_class, color_label FROM ' . \rex::getTable('uikit_theme_colors') . ' WHERE theme_name = ?', [$themeName]) as $row) {
+            if (!DomainContext::isGenericLabel((string) $row['color_label'])) {
+                $customLabels[(string) $row['ui_class']] = (string) $row['color_label'];
+            }
+        }
+
         // Alte Einträge für dieses Theme löschen
         $sql = \rex_sql::factory();
         $sql->setQuery('DELETE FROM ' . \rex::getTable('uikit_theme_colors') . ' WHERE theme_name = ?', [$themeName]);
@@ -1132,7 +1140,7 @@ class UikitThemeBuilderManager
                 $sql->setValue('theme_name', $themeName);
                 $sql->setValue('color_type', $colorType);
                 $sql->setValue('color_value', $colorValue);
-                $sql->setValue('color_label', $info[1]);
+                $sql->setValue('color_label', $customLabels[$info[0]] ?? $info[1]);
                 $sql->setValue('ui_class', $info[0]);
                 
                 try {

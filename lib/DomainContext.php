@@ -142,9 +142,9 @@ class DomainContext
         if (empty($colors)) {
             // Fallback wenn kein Theme zugeordnet
             return [
-                'uk-card-default' => ['color' => '#ffffff', 'label' => 'Default (Weiß)'],
-                'uk-card-primary' => ['color' => '#1e87f0', 'label' => 'Primary'],
-                'uk-card-secondary' => ['color' => '#222222', 'label' => 'Secondary']
+                'uk-card-default' => ['color' => '#ffffff', 'label' => self::msg('default')],
+                'uk-card-primary' => ['color' => '#1e87f0', 'label' => self::msg('primary')],
+                'uk-card-secondary' => ['color' => '#222222', 'label' => self::msg('secondary')]
             ];
         }
         
@@ -180,7 +180,7 @@ class DomainContext
         if ($context['enable_transparent']) {
             $options['uk-card-transparent'] = [
                 'color' => 'rgba(255,255,255,0.1)', 
-                'label' => 'Transparent'
+                'label' => self::msg('transparent')
             ];
         }
         
@@ -227,10 +227,10 @@ class DomainContext
 
         // UIkit-Hintergründe immer anbieten (bestehende Inhalte nutzen sie), Farben aus dem Theme
         $options = [
-            'uk-background-default' => ['color' => self::themeVariable('global-background', '#ffffff'), 'label' => 'Default (Weiß)'],
-            'uk-background-muted' => ['color' => self::themeVariable('global-muted-background', '#f8f8f8'), 'label' => 'Muted (Grau)'],
-            'uk-background-primary' => ['color' => self::themeVariable('global-primary-background', '#1e87f0'), 'label' => 'Primary'],
-            'uk-background-secondary' => ['color' => self::themeVariable('global-secondary-background', '#222222'), 'label' => 'Secondary'],
+            'uk-background-default' => ['color' => self::themeVariable('global-background', '#ffffff'), 'label' => self::themeLabel('default')],
+            'uk-background-muted' => ['color' => self::themeVariable('global-muted-background', '#f8f8f8'), 'label' => self::themeLabel('muted')],
+            'uk-background-primary' => ['color' => self::themeVariable('global-primary-background', '#1e87f0'), 'label' => self::themeLabel('primary')],
+            'uk-background-secondary' => ['color' => self::themeVariable('global-secondary-background', '#222222'), 'label' => self::themeLabel('secondary')],
         ];
 
         // weitere Theme-Farben, nur echte Hintergrund-/Card-Klassen
@@ -268,11 +268,11 @@ class DomainContext
         if ($context['enable_bg_utilities']) {
             $options['uk-background-transparent'] = [
                 'color' => 'rgba(255,255,255,0.1)', 
-                'label' => 'Transparent'
+                'label' => self::msg('transparent')
             ];
             $options['uk-background-white'] = [
                 'color' => '#ffffff', 
-                'label' => 'Weiß'
+                'label' => self::msg('white')
             ];
         }
         
@@ -288,8 +288,8 @@ class DomainContext
         $context = self::getContext();
         
         $options = [
-            '' => ['color' => 'inherit', 'label' => 'Standard (Inherit)'],
-            'uk-text-muted' => ['color' => '#999999', 'label' => 'Muted (Grau)']
+            '' => ['color' => 'inherit', 'label' => self::msg('inherit')],
+            'uk-text-muted' => ['color' => '#999999', 'label' => self::themeLabel('muted')]
         ];
         
         foreach ($colors as $color) {
@@ -313,11 +313,11 @@ class DomainContext
         if ($context['enable_light_dark']) {
             $options['uk-light'] = [
                 'color' => '#ffffff', 
-                'label' => 'Hell (auf dunklem Hintergrund)'
+                'label' => self::msg('light')
             ];
             $options['uk-dark'] = [
                 'color' => '#333333', 
-                'label' => 'Dunkel (auf hellem Hintergrund)'
+                'label' => self::msg('dark')
             ];
         }
         
@@ -397,6 +397,43 @@ class DomainContext
     }
 
     /**
+     * Bezeichnung einer Standardfarbe in der Backend-Sprache (lang: uikit_theme_builder_color_*).
+     */
+    private static function msg(string $key): string
+    {
+        return \rex_i18n::msg('uikit_theme_builder_color_' . $key);
+    }
+
+    /**
+     * Bezeichnung für Default/Muted/Primary/Secondary: der im Theme gepflegte Name der Farbe (z. B. „Brand Green“),
+     * sonst die übersetzte Standardbezeichnung.
+     */
+    private static function themeLabel(string $type): string
+    {
+        // color_type: kurz (primary …) oder als Variable (global-primary-background, card-default-background)
+        $types = [$type, 'global-' . $type . '-background', 'card-' . $type . '-background'];
+        foreach (self::getThemeColors() as $color) {
+            $label = trim((string) ($color['color_label'] ?? ''));
+            if (in_array($color['color_type'] ?? '', $types, true) && !self::isGenericLabel($label)) {
+                return $label;
+            }
+        }
+
+        return self::msg($type);
+    }
+
+    /**
+     * Vom AddOn selbst vergebene Standardbezeichnungen (alte Versionen, beide Sprachen) – kein eigener Name.
+     */
+    public static function isGenericLabel(string $label): bool
+    {
+        return '' === trim($label) || in_array(trim($label), [
+            'Default', 'Default (Weiß)', 'Muted', 'Muted (Grau)', 'Primary', 'Secondary', 'Standard Hintergrund',
+            'Hell (auf dunklem Hintergrund)', 'Dunkel (auf hellem Hintergrund)', 'Weiß', 'Transparent', 'Standard (Inherit)',
+        ], true);
+    }
+
+    /**
      * Lädt alle Farben für das aktuelle Theme
      * Versucht zuerst aus der Datenbank, dann aus der Theme-JSON
      */
@@ -452,9 +489,9 @@ class DomainContext
         // Nur die relevanten Card/Section-Farben (primary, secondary, default)
         // Keine success, warning, danger, muted - diese sind für Cards nicht vorgesehen
         $colorMapping = [
-            'global-background' => ['type' => 'default', 'class' => 'uk-card-default', 'label' => 'Default (Weiß)'],
-            'global-primary-background' => ['type' => 'primary', 'class' => 'uk-card-primary', 'label' => 'Primary'],
-            'global-secondary-background' => ['type' => 'secondary', 'class' => 'uk-card-secondary', 'label' => 'Secondary'],
+            'global-background' => ['type' => 'default', 'class' => 'uk-card-default', 'label' => self::msg('default')],
+            'global-primary-background' => ['type' => 'primary', 'class' => 'uk-card-primary', 'label' => self::msg('primary')],
+            'global-secondary-background' => ['type' => 'secondary', 'class' => 'uk-card-secondary', 'label' => self::msg('secondary')],
         ];
         
         foreach ($colorMapping as $jsonKey => $mapping) {

@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.11.0] – 2026-12-05
+
+### Changed
+
+- **Farbauswahl in Modulen in der Backend-Sprache:** `getCardStyleOptions()`, `getBackgroundOptions()` und
+  `getTextColorOptions()` liefern die Standardbezeichnungen (Default, Muted, Transparent, Hell/Dunkel …) über
+  `rex_i18n` (de_de, en_gb) statt fester deutscher Texte.
+- Default, Muted, Primary und Secondary tragen den im Theme gepflegten Namen der Farbe (`color_label`), wenn es einen
+  eigenen gibt (z. B. „Brand Green“), sonst die übersetzte Standardbezeichnung.
+
+### Fixed
+
+- Beim Speichern eines Themes bleiben eigene Farbbezeichnungen in `rex_uikit_theme_colors` erhalten (bisher wurden sie
+  durch die Standardtexte ersetzt).
+
 ## [2.10.0] – 2026-12-04
 
 ### Added
