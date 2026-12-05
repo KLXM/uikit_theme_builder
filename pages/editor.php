@@ -61,11 +61,11 @@ if ($func === 'compile' && rex_post('compile', 'boolean')) {
     if (!$csrfToken->isValid()) {
         echo rex_view::error(rex_i18n::msg('csrf_token_invalid'));
     } elseif (!preg_match('/^[a-z0-9_]+$/', $newThemeKey)) {
-        echo rex_view::error('Ungültiger Theme Key! Verwende nur Kleinbuchstaben, Zahlen und Unterstriche (z.B. "mein_theme").');
+        echo rex_view::error(rex_i18n::msg('uikit_theme_builder_editor_error_key_invalid'));
     } elseif (strtolower($newThemeKey) === 'new_theme') {
-        echo rex_view::error('Der Theme Key "new_theme" ist reserviert. Bitte wähle einen anderen Namen.');
+        echo rex_view::error(rex_i18n::msg('uikit_theme_builder_editor_error_key_reserved'));
     } elseif (!$isExistingTheme && null !== $themeManager->loadTheme($newThemeKey)) {
-        echo rex_view::error('Es gibt schon ein Theme mit dem Key „' . rex_escape($newThemeKey) . '“. Wähle einen anderen Key – oder öffne das vorhandene Theme in der Theme-Übersicht.');
+        echo rex_view::error(rex_i18n::msg('uikit_theme_builder_editor_error_key_exists', $newThemeKey));
     } else {
         // Erst Theme speichern
         try {
@@ -82,24 +82,23 @@ if ($func === 'compile' && rex_post('compile', 'boolean')) {
                 if ($result['success']) {
                     $savedSuccessfully = true;
                     $cssSize = round(strlen((string) ($result['css'] ?? '')) / 1024, 1);
-                    $successMessage = 'Theme „' . rex_escape($themeName) . '“ gespeichert und veröffentlicht. '
-                        . 'Das neue CSS ist jetzt auf der Website aktiv (' . rex_escape((string) $cssSize) . ' KB).';
+                    $successMessage = rex_i18n::msg('uikit_theme_builder_editor_saved', $themeName, rex_formatter::number($cssSize, [1]));
                     if (!empty($result['debug_output'])) {
-                        $successMessage .= '<details class="utb-editor-debug"><summary>Debug-Informationen anzeigen</summary>'
+                        $successMessage .= '<details class="utb-editor-debug"><summary>' . rex_i18n::msg('uikit_theme_builder_editor_debug_show') . '</summary>'
                             . '<div class="utb-editor-debug-body">' . $result['debug_output'] . '</div></details>';
                     }
                     echo rex_view::success($successMessage);
                 } else {
-                    echo rex_view::error('Theme gespeichert, aber das Kompilieren ist fehlgeschlagen – auf der Website ist noch das alte CSS aktiv: ' . rex_escape((string) ($result['message'] ?? '')));
+                    echo rex_view::error(rex_i18n::msg('uikit_theme_builder_editor_compile_failed', (string) ($result['message'] ?? '')));
                 }
             } catch (Exception $e) {
-                echo rex_view::error('Theme gespeichert, aber das Kompilieren ist fehlgeschlagen – auf der Website ist noch das alte CSS aktiv: ' . rex_escape($e->getMessage()));
+                echo rex_view::error(rex_i18n::msg('uikit_theme_builder_editor_compile_failed', $e->getMessage()));
             }
         } catch (\InvalidArgumentException $e) {
             // Validierungsfehler (z.B. reservierter Theme-Name)
             echo rex_view::error(rex_escape($e->getMessage()));
         } catch (Exception $e) {
-            echo rex_view::error('Theme konnte nicht gespeichert werden: ' . rex_escape($e->getMessage()));
+            echo rex_view::error(rex_i18n::msg('uikit_theme_builder_editor_save_failed', $e->getMessage()));
         }
     }
 
@@ -125,6 +124,7 @@ if (null !== $postedThemeData) {
     }
 }
 
+
 $themeListUrl = rex_url::backendPage('uikit_theme_builder/themes');
 $editorUrl = $isExistingTheme
     ? rex_url::backendPage('uikit_theme_builder/editor', ['theme' => $themeName], false)
@@ -140,549 +140,225 @@ $editorAsset = static function (string $file) use ($editorAddon): string {
     $version = is_file($path) ? (string) filemtime($path) : '';
     return $editorAddon->getAssetsUrl($file) . ('' !== $version ? '?v=' . $version : '');
 };
+echo '<link rel="stylesheet" href="' . rex_escape($editorAsset('css/backend-sidebar.css')) . '">';
 echo '<link rel="stylesheet" href="' . rex_escape($editorAsset('css/theme-editor-actions.css')) . '">';
 
-// Icon-Liste für Icon Picker bereitstellen
-$iconBuilder = new UikitThemeBuilder\CustomIconBuilder();
-$availableIcons = $iconBuilder->getAllAvailableIcons();
-echo '<script>window.uikitAvailableIcons = ' . json_encode($availableIcons) . ';</script>';
+$t = static fn (string $key, string ...$args): string => rex_i18n::msg('uikit_theme_builder_editor_' . $key, ...$args);
+$raw = static fn (string $key, string ...$args): string => rex_i18n::rawMsg('uikit_theme_builder_editor_' . $key, ...$args);
 
-$content .= '<div class="utb-editor uk-container uk-container-large uk-margin-top">';
-
-// Zurück zur Übersicht
-$content .= '<p class="utb-editor-back"><a href="' . $themeListUrl . '"><span uk-icon="arrow-left" aria-hidden="true"></span> Zurück zur Theme-Übersicht</a></p>';
-
-// Main Card
-$content .= '<div class="uk-card uk-card-default utb-editor-card">';
-$content .= '<div class="uk-card-header">';
-$content .= '<h3 class="uk-card-title uk-margin-remove-bottom"><span uk-icon="icon: settings; ratio: 1.2" aria-hidden="true"></span> Theme Editor</h3>';
-if ($isExistingTheme) {
-    $content .= '<p class="uk-text-meta uk-margin-remove-top">Bearbeite Theme: <strong>' . rex_escape($currentThemeTitle !== '' ? $currentThemeTitle : $themeName) . '</strong>';
-    if ($currentThemeTitle !== '') {
-        $content .= ' <code>' . rex_escape($themeName) . '</code>';
-    }
-    $content .= '</p>';
-} else {
-    $content .= '<p class="uk-text-meta uk-margin-remove-top">Erstelle ein neues UIkit Theme</p>';
+// Bereiche der Seitenleiste: Gruppen, getrennt durch Linien (wie Systemeinstellungen)
+$sectionGroups = [
+    'basics' => ['colors', 'typography'],
+    'components' => ['form', 'card', 'search', 'navbar', 'components'],
+    'layout' => ['breakpoints', 'container', 'borders', 'shadows'],
+    'advanced' => ['component_selection', 'custom_styles', 'style_sets'],
+];
+$sectionIcons = [
+    'general' => 'file-edit',
+    'colors' => 'paint-bucket',
+    'typography' => 'italic',
+    'form' => 'pencil',
+    'card' => 'credit-card',
+    'search' => 'search',
+    'breakpoints' => 'laptop',
+    'borders' => 'expand',
+    'shadows' => 'copy',
+    'container' => 'grid',
+    'navbar' => 'menu',
+    'components' => 'thumbnails',
+    'component_selection' => 'list',
+    'custom_styles' => 'code',
+    'style_sets' => 'star',
+];
+$groupColors = ['general' => 'gray', 'basics' => 'blue', 'components' => 'green', 'layout' => 'orange', 'advanced' => 'purple'];
+$widgetsByKey = [];
+foreach ($widgets as $widget) {
+    $widgetsByKey[$widget->getKey()] = $widget;
 }
+// Widgets, die in keiner Gruppe stehen (Erweiterungen), kommen in „Erweitert“
+foreach (array_keys($widgetsByKey) as $widgetKey) {
+    $inGroup = false;
+    foreach ($sectionGroups as $keys) {
+        $inGroup = $inGroup || in_array($widgetKey, $keys, true);
+    }
+    if (!$inGroup) {
+        $sectionGroups['advanced'][] = $widgetKey;
+    }
+}
+
+$displayName = '' !== $currentThemeTitle ? $currentThemeTitle : ($isExistingTheme ? $themeName : '');
+
+$content = '<div class="utb-editor utb-studio-page">';
+
+// Kopf: zurück, Titel, Schlüssel
+$content .= '<div class="utb-studio-head">';
+$content .= '<a class="utb-studio-back" href="' . $themeListUrl . '"><span uk-icon="icon: arrow-left" aria-hidden="true"></span> ' . $t('back') . '</a>';
+$content .= '<div class="utb-studio-title">';
+$content .= '<span class="utb-side-icon utb-c-blue utb-side-icon--large" aria-hidden="true"><span uk-icon="icon: paint-bucket"></span></span>';
+$content .= '<div><h2>' . ($isExistingTheme ? rex_escape($displayName) : $t('new_theme')) . '</h2>';
+$content .= '<p>' . ($isExistingTheme ? $t('lead_existing') . ' <code>' . rex_escape($themeName) . '</code>' : $t('lead_new')) . '</p></div>';
+$content .= '</div>';
 $content .= '</div>';
 
-// Form Start (umschließt Inhalt und Aktionsleiste)
+$content .= '<div class="utb-studio" data-utb-studio>';
+
+// Seitenleiste
+$content .= '<nav class="utb-sidebar" aria-label="' . $t('sections') . '">';
+$content .= '<button type="button" class="utb-sidebar-item is-active" data-utb-nav="general" aria-current="true">'
+    . '<span class="utb-side-icon utb-c-' . $groupColors['general'] . '" aria-hidden="true"><span uk-icon="icon: ' . $sectionIcons['general'] . '; ratio: 0.8"></span></span>'
+    . '<span class="utb-sidebar-label">' . $t('section_general') . '</span></button>';
+foreach ($sectionGroups as $groupKey => $keys) {
+    $keys = array_values(array_filter($keys, static fn ($key) => isset($widgetsByKey[$key])));
+    if ([] === $keys) {
+        continue;
+    }
+    $content .= '<div class="utb-sidebar-sep" role="presentation"></div>';
+    $content .= '<div class="utb-sidebar-group">' . $t('group_' . $groupKey) . '</div>';
+    foreach ($keys as $key) {
+        $widget = $widgetsByKey[$key];
+        $content .= '<button type="button" class="utb-sidebar-item" data-utb-nav="' . rex_escape($key) . '">'
+            . '<span class="utb-side-icon utb-c-' . $groupColors[$groupKey] . '" aria-hidden="true"><span uk-icon="icon: ' . rex_escape($sectionIcons[$key] ?? 'cog') . '; ratio: 0.8"></span></span>'
+            . '<span class="utb-sidebar-label">' . rex_escape($widget->getName()) . '</span></button>';
+    }
+}
+$content .= '</nav>';
+
+// Formular mit den Bereichen
 $formAction = $isExistingTheme
     ? rex_url::currentBackendPage(['theme' => $themeName])
     : rex_url::currentBackendPage();
-$content .= '<form id="utb-theme-editor-form" action="' . $formAction . '" method="post" class="uk-form-horizontal"'
+$saveStateI18n = [
+    'saving' => $raw('status_saving'),
+    'dirty' => $raw('status_dirty'),
+    'clean' => $raw('status_clean'),
+    'icons' => [],
+];
+foreach (['close', 'trash', 'plus', 'minus', 'pencil', 'refresh', 'copy', 'search', 'paint-bucket', 'settings', 'cog', 'info', 'question', 'eye', 'move', 'image'] as $iconName) {
+    $saveStateI18n['icons'][$iconName] = $raw('icon_' . str_replace('-', '_', $iconName));
+}
+$content .= '<form id="utb-theme-editor-form" action="' . $formAction . '" method="post" class="utb-studio-settings"'
     . ' data-utb-theme-key="' . rex_escape($isExistingTheme ? $themeName : 'new_theme') . '"'
     . ' data-utb-editor-url="' . rex_escape($editorUrl) . '"'
     . ' data-utb-preview-url="' . rex_escape($previewBaseUrl) . '"'
+    . ' data-utb-i18n="' . rex_escape((string) json_encode($saveStateI18n)) . '"'
     . ($savedSuccessfully ? ' data-utb-saved="1"' : '')
     . '>';
 $content .= '<input type="hidden" name="func" value="compile">';
 $content .= $csrfToken->getHiddenField();
 
-$content .= '<div class="uk-card-body">';
-
-// Theme Key und Titel
-$content .= '<div class="utb-editor-meta uk-margin-medium-bottom">';
-
-// Theme Key
+// Bereich „Allgemein“: Theme Key und Titel
+$content .= '<section class="utb-panel is-active" data-utb-panel="general" aria-labelledby="utb-panel-title-general">';
+$content .= '<header class="utb-panel-head"><h3 id="utb-panel-title-general">' . $t('section_general') . '</h3><p>' . $t('section_general_desc') . '</p></header>';
+$content .= '<div class="utb-panel-body utb-editor-meta">';
 $content .= '<div class="utb-editor-field uk-margin">';
-$content .= '<label class="uk-form-label uk-text-bold" for="theme-name-input">Theme Key' . ($isExistingTheme ? '' : ' *') . ' <span class="uk-text-meta uk-text-normal">(technischer Name)</span></label>';
+$content .= '<label class="uk-form-label" for="theme-name-input">' . $t('key_label') . ($isExistingTheme ? '' : ' *') . ' <span class="uk-text-meta">' . $t('key_label_hint') . '</span></label>';
 $content .= '<div class="uk-form-controls">';
 if ($isExistingTheme) {
-    $content .= '<input type="text" id="theme-name-input" name="theme_name" value="' . rex_escape($themeName) . '" class="uk-input uk-form-width-large" readonly aria-describedby="theme-name-help">';
-    $content .= '<div id="theme-name-help" class="uk-text-small uk-text-muted uk-margin-small-top">';
-    $content .= '<span uk-icon="icon: lock; ratio: 0.8" aria-hidden="true"></span> ';
-    $content .= 'Der Key eines bestehenden Themes bleibt fest. Zum Umbenennen oder Kopieren: <a href="' . $themeListUrl . '">Themes</a> → Menü → Duplizieren.';
-    $content .= '</div>';
+    $content .= '<input type="text" id="theme-name-input" name="theme_name" value="' . rex_escape($themeName) . '" class="uk-input" readonly aria-describedby="theme-name-help">';
+    $content .= '<div id="theme-name-help" class="uk-text-meta uk-margin-small-top"><span uk-icon="icon: lock; ratio: 0.8" aria-hidden="true"></span> '
+        . $raw('key_help_existing', '<a href="' . $themeListUrl . '">' . rex_escape($raw('themes_link')) . '</a>') . '</div>';
 } else {
-    $content .= '<input type="text" id="theme-name-input" name="theme_name" value="' . rex_escape($keyInputValue) . '" class="uk-input uk-form-width-large" required pattern="[a-z0-9_]+" title="Nur Kleinbuchstaben, Zahlen und Unterstriche" placeholder="z.B. mein_theme" aria-describedby="theme-name-help">';
-    $content .= '<div id="theme-name-help" class="uk-text-small uk-text-muted uk-margin-small-top">';
-    $content .= '<span uk-icon="icon: info; ratio: 0.8" aria-hidden="true"></span> ';
-    $content .= 'Technischer Name für Dateien und URLs. Nur Kleinbuchstaben, Zahlen und Unterstriche (z.B. <code>mein_theme</code> oder <code>firma_2024</code>). Kann nach dem Speichern nicht mehr geändert werden.';
-    $content .= '</div>';
+    $content .= '<input type="text" id="theme-name-input" name="theme_name" value="' . rex_escape($keyInputValue) . '" class="uk-input" required pattern="[a-z0-9_]+" title="' . $t('key_pattern') . '" placeholder="' . $t('key_placeholder') . '" aria-describedby="theme-name-help">';
+    $content .= '<div id="theme-name-help" class="uk-text-meta uk-margin-small-top"><span uk-icon="icon: info; ratio: 0.8" aria-hidden="true"></span> ' . $t('key_help_new') . '</div>';
 }
-$content .= '</div>';
-$content .= '</div>';
-
-// Theme Titel
-$content .= '<div class="utb-editor-field">';
-$content .= '<label class="uk-form-label uk-text-bold" for="theme-title-input">Theme Titel <span class="uk-text-meta uk-text-normal">(optional)</span></label>';
+$content .= '</div></div>';
+$content .= '<div class="utb-editor-field uk-margin">';
+$content .= '<label class="uk-form-label" for="theme-title-input">' . $t('title_label') . ' <span class="uk-text-meta">' . $t('optional') . '</span></label>';
 $content .= '<div class="uk-form-controls">';
-$content .= '<input type="text" id="theme-title-input" name="theme_title" value="' . rex_escape($currentThemeTitle) . '" class="uk-input uk-form-width-large" placeholder="z.B. Mein tolles Theme 2024" aria-describedby="theme-title-help">';
-$content .= '<div id="theme-title-help" class="uk-text-small uk-text-muted uk-margin-small-top">';
-$content .= '<span uk-icon="icon: info; ratio: 0.8" aria-hidden="true"></span> ';
-$content .= 'Anzeigename für die Übersicht. Hier kannst du Großbuchstaben, Leerzeichen und Sonderzeichen verwenden.';
+$content .= '<input type="text" id="theme-title-input" name="theme_title" value="' . rex_escape($currentThemeTitle) . '" class="uk-input" placeholder="' . $t('title_placeholder') . '" aria-describedby="theme-title-help">';
+$content .= '<div id="theme-title-help" class="uk-text-meta uk-margin-small-top"><span uk-icon="icon: info; ratio: 0.8" aria-hidden="true"></span> ' . $t('title_help') . '</div>';
+$content .= '</div></div>';
+$content .= '<div class="utb-panel-tip"><span uk-icon="icon: bolt" aria-hidden="true"></span><p>' . $t('live_tip') . '</p></div>';
 $content .= '</div>';
-$content .= '</div>';
-$content .= '</div>';
+$content .= '</section>';
 
-$content .= '</div>';
-
-// Widgets in Accordion (geöffnete Bereiche merkt sich theme-editor-save-state.js je Theme)
-$content .= '<ul uk-accordion="multiple: true" class="utb-editor-sections" data-utb-sections>';
-
-foreach ($widgets as $key => $widget) {
-    $content .= '<li data-utb-section="' . rex_escape($widget->getKey()) . '">';
-    $content .= '<a class="uk-accordion-title" href="#">';
-    $content .= '<span class="utb-section-head">';
-
-    // Widget-spezifische Icons
-    $icon = 'cog';
-    switch ($widget->getKey()) {
-        case 'colors': $icon = 'paint-bucket'; break;
-        case 'typography': $icon = 'file-text'; break;
-        case 'form': $icon = 'file-edit'; break;
-        case 'card': $icon = 'credit-card'; break;
-        case 'search': $icon = 'search'; break;
-        case 'breakpoints': $icon = 'laptop'; break;
-        case 'borders': $icon = 'minus-circle'; break;
-        case 'shadows': $icon = 'copy'; break;
-        case 'container': $icon = 'grid'; break;
-        case 'navbar': $icon = 'menu'; break;
-        case 'components': $icon = 'cog'; break;
-        case 'component_selection': $icon = 'list'; break;
-        case 'extra_styles': $icon = 'star'; break;
-        case 'custom_styles': $icon = 'code'; break;
-        case 'google_fonts': $icon = 'font'; break;
-        case 'style_sets':
-        case 'style_set_selection': $icon = 'thumbnails'; break;
-    }
-
-    $content .= '<span uk-icon="icon: ' . $icon . '; ratio: 1.2" class="uk-text-primary utb-section-icon" aria-hidden="true"></span>';
-    $content .= '<span class="utb-section-text">';
-    $content .= '<span class="utb-section-title">' . rex_escape($widget->getName()) . '</span>';
-    $content .= '<span class="uk-text-meta utb-section-desc">' . rex_escape($widget->getDescription()) . '</span>';
-    $content .= '</span>';
-    $content .= '</span>';
-    $content .= '</a>';
-    $content .= '<div class="uk-accordion-content">';
-    $content .= '<div class="uk-card uk-card-default uk-card-body uk-margin-small utb-section-body">';
-
-    $widgetValues = $currentThemeData[$widget->getKey()] ?? [];
-    $content .= $widget->renderForm($widgetValues);
-
+// Bereiche der Widgets
+foreach ($widgets as $widget) {
+    $key = $widget->getKey();
+    $content .= '<section class="utb-panel" data-utb-panel="' . rex_escape($key) . '" aria-labelledby="utb-panel-title-' . rex_escape($key) . '" hidden>';
+    $content .= '<header class="utb-panel-head"><h3 id="utb-panel-title-' . rex_escape($key) . '">' . rex_escape($widget->getName()) . '</h3>'
+        . '<p>' . rex_escape($widget->getDescription()) . '</p></header>';
+    $content .= '<div class="utb-panel-body utb-section-body">';
+    $content .= $widget->renderForm($currentThemeData[$key] ?? []);
     $content .= '</div>';
-    $content .= '</div>';
-    $content .= '</li>';
+    $content .= '</section>';
 }
-
-$content .= '</ul>';
-
-$content .= '</div>'; // card-body
 
 // Aktionsleiste (sticky am unteren Rand)
-$content .= '<div class="uk-card-footer utb-editor-actions">';
+$content .= '<div class="utb-editor-actions">';
 $content .= '<div class="utb-editor-actions-inner">';
 $content .= '<div class="utb-editor-actions-info">';
 $content .= '<div class="utb-save-status" role="status" aria-live="polite">';
 $content .= '<span class="utb-save-dot" aria-hidden="true"></span>';
-$content .= '<span id="utb-save-status-text" class="uk-text-small">Alle Änderungen gespeichert</span>';
+$content .= '<span id="utb-save-status-text" class="uk-text-small">' . $t('status_clean') . '</span>';
 $content .= '</div>';
-$content .= '<div id="utb-save-hint" class="uk-text-small utb-save-hint">';
-$content .= 'Speichert das gesamte Theme. Das Theme ist danach sofort auf der Website aktiv.';
-$content .= '</div>';
+$content .= '<div id="utb-save-hint" class="uk-text-small utb-save-hint">' . $t('save_hint') . '</div>';
 $content .= '</div>';
 $content .= '<div class="utb-action-group">';
 $content .= '<button type="submit" name="compile" value="1" class="uk-button uk-button-primary utb-btn-save" data-utb-save-button="1" aria-describedby="utb-save-hint">';
-$content .= '<span uk-icon="icon: check; ratio: 0.9" class="uk-margin-small-right" aria-hidden="true"></span>Speichern &amp; veröffentlichen';
+$content .= '<span uk-icon="icon: check; ratio: 0.9" class="uk-margin-small-right" aria-hidden="true"></span>' . $t('save');
 $content .= '</button>';
-if ($isExistingTheme) {
-    $content .= '<button type="button" class="uk-button uk-button-default utb-btn-preview" data-utb-preview-theme="' . rex_escape($themeName) . '" onclick="openPreviewModal(this.getAttribute(\'data-utb-preview-theme\'))">';
-    $content .= '<span uk-icon="icon: tv; ratio: 0.9" class="uk-margin-small-right" aria-hidden="true"></span>Vorschau';
-    $content .= '</button>';
-}
-$content .= '<a href="' . $themeListUrl . '" class="uk-button uk-button-default utb-btn-cancel">Verwerfen</a>';
+$content .= '<a href="' . $themeListUrl . '" class="uk-button uk-button-default utb-btn-cancel">' . $t('discard') . '</a>';
 $content .= '</div>';
 $content .= '</div>';
 $content .= '</div>';
 
 $content .= '</form>';
 
-$content .= '</div>'; // card
-$content .= '</div>'; // container
-
-// Preview Modal
-$content .= '
-<!-- Preview Modal -->
-<div id="preview-modal" class="utb-preview-modal" uk-modal="bg-close: true; esc-close: true" aria-labelledby="utb-preview-title">
-    <div class="uk-modal-dialog uk-padding-remove utb-preview-dialog">
-
-        <div class="utb-preview-header">
-            <div class="utb-preview-titlebar">
-                <h2 id="utb-preview-title" class="uk-modal-title uk-margin-remove">
-                    <span uk-icon="icon: tv; ratio: 1.2" class="uk-margin-small-right" aria-hidden="true"></span>Vorschau
-                    <span id="preview-theme-name" class="utb-preview-theme-name"></span>
-                </h2>
-                <button class="uk-button uk-button-small uk-modal-close utb-preview-close" type="button">
-                    <span uk-icon="icon: close" aria-hidden="true"></span> Schließen
-                </button>
-            </div>
-            <div class="utb-preview-toolbar">
-                <div class="uk-button-group utb-preview-sizes" role="group" aria-label="Bildschirmgröße der Vorschau">
-                    <button type="button" class="uk-button uk-button-small" onclick="setPreviewSize(\'desktop\')" id="btn-desktop" aria-pressed="true">
-                        <span uk-icon="icon: desktop" aria-hidden="true"></span> Desktop
-                    </button>
-                    <button type="button" class="uk-button uk-button-small" onclick="setPreviewSize(\'tablet\')" id="btn-tablet" aria-pressed="false">
-                        <span uk-icon="icon: tablet" aria-hidden="true"></span> Tablet
-                    </button>
-                    <button type="button" class="uk-button uk-button-small" onclick="setPreviewSize(\'mobile\')" id="btn-mobile" aria-pressed="false">
-                        <span uk-icon="icon: phone" aria-hidden="true"></span> Mobile
-                    </button>
-                </div>
-                <span class="utb-preview-note">Zeigt den zuletzt gespeicherten Stand.</span>
-            </div>
-        </div>
-
-        <div class="utb-preview-body">
-            <div id="preview-container" class="utb-preview-container">
-                <div id="preview-frame-container" class="utb-preview-frame">
-                    <iframe id="preview-iframe" src="" title="Vorschau des Themes"></iframe>
-                </div>
-            </div>
-        </div>
-
-    </div>
-</div>
-
-<script>
-function openPreviewModal(themeName) {
-    document.getElementById("preview-theme-name").textContent = themeName;
-
-    // Vorschau-URL: Frontend-Basis aus PHP (rex_url::frontend, auch für Unterordner) + previewtheme
-    const form = document.getElementById("utb-theme-editor-form");
-    const base = (form && form.getAttribute("data-utb-preview-url")) || "/";
-    const url = new URL(base, window.location.href);
-    url.searchParams.set("previewtheme", themeName);
-    document.getElementById("preview-iframe").src = url.toString();
-
-    UIkit.modal("#preview-modal").show();
-    setPreviewSize("desktop");
+// Live-Vorschau
+$hasLinkmap = rex_addon::get('structure')->isAvailable() && class_exists(rex_var_link::class)
+    && rex::requireUser()->getComplexPerm('structure')->hasStructurePerm();
+$liveConfig = [
+    'api' => rex_url::backendController(['rex-api-call' => 'uikit_theme_preview', '_csrf_token' => rex_csrf_token::factory(rex_api_uikit_theme_preview::CSRF_KEY)->getValue()], false),
+    'sample' => $previewBaseUrl,
+    'theme' => $isExistingTheme ? $themeName : 'new_theme',
+    'compileOnLoad' => !$isExistingTheme || null !== $postedThemeData,
+    'i18n' => [
+        'live' => $raw('live_status_live'),
+        'published' => $raw('live_status_published'),
+        'updating' => $raw('live_status_updating'),
+        'error' => $raw('live_status_error'),
+        'noThemeCss' => $raw('live_notice_no_theme_css'),
+        'otherTheme' => $raw('live_notice_other_theme'),
+        'crossOrigin' => $raw('live_notice_cross_origin'),
+        'chooseArticle' => $raw('live_notice_choose_article'),
+        'loadError' => $raw('live_notice_load_error'),
+    ],
+];
+$content .= '<aside class="utb-live" id="utb-live" aria-label="' . $t('live_title') . '" data-utb-live="' . rex_escape((string) json_encode($liveConfig)) . '">';
+$content .= '<div class="utb-live-toolbar">';
+$content .= '<div class="utb-segmented" role="group" aria-label="' . $t('live_source') . '">';
+$content .= '<button type="button" class="is-active" data-utb-live-source="sample" aria-pressed="true">' . $t('live_source_sample') . '</button>';
+$content .= '<button type="button" data-utb-live-source="page" aria-pressed="false"' . ($hasLinkmap ? '' : ' disabled title="' . $t('live_source_page_unavailable') . '"') . '>' . $t('live_source_page') . '</button>';
+$content .= '</div>';
+$content .= '<div class="utb-segmented utb-live-sizes" role="group" aria-label="' . $t('live_sizes') . '">';
+foreach (['desktop' => 'desktop', 'tablet' => 'tablet', 'mobile' => 'phone'] as $size => $icon) {
+    $content .= '<button type="button" data-utb-live-size="' . $size . '"' . ('desktop' === $size ? ' class="is-active" aria-pressed="true"' : ' aria-pressed="false"')
+        . ' title="' . $t('live_size_' . $size) . '" aria-label="' . $t('live_size_' . $size) . '"><span uk-icon="icon: ' . $icon . '; ratio: 0.85" aria-hidden="true"></span></button>';
 }
-
-function setPreviewSize(size) {
-    const container = document.getElementById("preview-frame-container");
-    ["desktop", "tablet", "mobile"].forEach(function (name) {
-        const btn = document.getElementById("btn-" + name);
-        if (btn) {
-            btn.classList.toggle("is-active", name === size);
-            btn.setAttribute("aria-pressed", name === size ? "true" : "false");
-        }
-    });
-    container.classList.remove("is-desktop", "is-tablet", "is-mobile");
-    container.classList.add("is-" + size);
+$content .= '</div>';
+$content .= '<span class="utb-live-status" data-utb-live-status role="status" aria-live="polite"><span class="utb-live-dot" aria-hidden="true"></span><span data-utb-live-status-text>' . $t('live_status_published') . '</span></span>';
+$content .= '<a class="utb-live-open" href="#" data-utb-live-open target="_blank" rel="noopener" title="' . $t('live_open') . '" aria-label="' . $t('live_open') . '"><span uk-icon="icon: push; ratio: 0.85" aria-hidden="true"></span></a>';
+$content .= '</div>';
+if ($hasLinkmap) {
+    $content .= '<div class="utb-live-article" data-utb-live-article hidden>';
+    $content .= '<label class="utb-live-article-label" for="REX_LINK_utb_live_NAME">' . $t('live_article') . '</label>';
+    $content .= rex_var_link::getWidget('utb_live', 'utb_live_article', '');
+    $content .= '</div>';
 }
+$content .= '<p class="utb-live-notice" data-utb-live-notice hidden></p>';
+$content .= '<div class="utb-live-stage">';
+$content .= '<div class="utb-live-frame is-desktop" data-utb-live-frame>';
+$content .= '<iframe title="' . $t('live_title') . '" data-utb-live-iframe></iframe>';
+$content .= '</div>';
+$content .= '</div>';
+$content .= '<p class="utb-live-foot">' . $t('live_foot') . '</p>';
+$content .= '</aside>';
 
-UIkit.util.on("#preview-modal", "hidden", function () {
-    document.getElementById("preview-iframe").src = "";
-});
-</script>
-';
+$content .= '</div>'; // studio
+$content .= '</div>'; // page
 
 echo $content;
 echo '<script src="' . rex_escape($editorAsset('js/theme-editor-save-state.js')) . '"></script>';
-?>
-
-<script>
-// Icon-Picker nach Tab-Wechsel und initial re-initialisieren
-document.addEventListener('DOMContentLoaded', function() {
-    // Initial-Initialisierung mit Verzögerung
-    setTimeout(function() {
-        if (window.UikitIconPicker) {
-            console.log('Icon-Picker wird initialisiert...');
-            window.UikitIconPicker.init();
-        } else {
-            console.error('UikitIconPicker nicht gefunden!');
-        }
-    }, 500);
-});
-
-UIkit.util.on(document, 'shown', '.uk-switcher', function() {
-    if (window.UikitIconPicker) {
-        setTimeout(function() {
-            console.log('Icon-Picker re-initialisiert nach Tab-Wechsel');
-            window.UikitIconPicker.init();
-        }, 200);
-    }
-});
-</script>
-
-<script>
-// Shadow Designer Widget
-document.addEventListener('DOMContentLoaded', function() {
-    // Shadow Designer öffnen
-    document.addEventListener('click', function(e) {
-        if (e.target.closest('.shadow-designer-btn')) {
-            const btn = e.target.closest('.shadow-designer-btn');
-            const target = btn.getAttribute('data-target');
-            const modal = document.getElementById('shadow-designer-' + target);
-            
-            if (modal && typeof UIkit !== 'undefined') {
-                // UIKit Modal öffnen
-                const modalInstance = UIkit.modal(modal);
-                modalInstance.show();
-                
-                // Extremen z-index setzen nach dem Öffnen
-                setTimeout(() => {
-                    modal.style.zIndex = '999999';
-                    const backdrop = modal.querySelector('.uk-modal-page') || document.querySelector('.uk-modal-page');
-                    if (backdrop) {
-                        backdrop.style.zIndex = '999998';
-                    }
-                }, 10);
-                
-                // Aktuellen Shadow-Wert parsen und Slider setzen
-                updateDesignerFromInput(target);
-            }
-        }
-    });
-    
-    // Shadow Designer Controls
-    document.addEventListener('input', function(e) {
-        if (e.target.hasAttribute('data-control')) {
-            const control = e.target.getAttribute('data-control');
-            const target = e.target.getAttribute('data-target');
-            const value = e.target.value;
-            
-            // Wert-Anzeige aktualisieren (nur für Range-Inputs)
-            if (e.target.type === 'range') {
-                const valueSpan = e.target.parentElement.querySelector('.shadow-value-' + control);
-                if (valueSpan) {
-                    const unit = control === 'opacity' ? '' : 'px';
-                    valueSpan.textContent = value + unit;
-                }
-            }
-            
-            // Shadow aktualisieren
-            updateShadowFromControls(target);
-        }
-    });
-    
-    // Separate Event-Handler für Checkboxes
-    document.addEventListener('change', function(e) {
-        if (e.target.hasAttribute('data-control') && e.target.type === 'checkbox') {
-            const target = e.target.getAttribute('data-target');
-            updateShadowFromControls(target);
-        }
-    });
-    
-    // Neumorphismus Preset Handler
-    document.addEventListener('click', function(e) {
-        if (e.target.closest('.neumorph-preset')) {
-            const btn = e.target.closest('.neumorph-preset');
-            const target = btn.getAttribute('data-target');
-            const preset = btn.getAttribute('data-preset');
-            applyNeumorphismPreset(target, preset);
-        }
-    });
-    
-    function updateDesignerFromInput(target) {
-        const input = document.querySelector('input[name="' + target + '"]');
-        if (!input) return;
-        
-        const value = input.value;
-        const modal = document.getElementById('shadow-designer-' + target);
-        if (!modal) return;
-        
-        // Inset-Status prüfen
-        const isInset = value.includes('inset');
-        
-        // Inset aus String entfernen für Parsing
-        const cleanValue = value.replace('inset', '').trim();
-        
-        // Grundlegende Parsing für Shadow-Werte
-        const regex = /(-?\d+)px\s+(-?\d+)px\s+(\d+)px\s+rgba?\(([^)]+)\)/;
-        const matches = cleanValue.match(regex);
-        
-        if (matches) {
-            const x = matches[1];
-            const y = matches[2];
-            const blur = matches[3];
-            
-            // Slider setzen
-            const xSlider = modal.querySelector('[data-control="x"]');
-            const ySlider = modal.querySelector('[data-control="y"]');
-            const blurSlider = modal.querySelector('[data-control="blur"]');
-            const insetCheckbox = modal.querySelector('[data-control="inset"]');
-            
-            if (xSlider) xSlider.value = x;
-            if (ySlider) ySlider.value = y;
-            if (blurSlider) blurSlider.value = blur;
-            if (insetCheckbox) insetCheckbox.checked = isInset;
-            
-            // Wert-Anzeigen aktualisieren
-            modal.querySelectorAll('[class*="shadow-value-"]').forEach(span => {
-                const control = span.className.match(/shadow-value-(\w+)/)[1];
-                const slider = modal.querySelector('[data-control="' + control + '"]');
-                if (slider) {
-                    const unit = control === 'opacity' ? '' : 'px';
-                    span.textContent = slider.value + unit;
-                }
-            });
-        }
-        
-        // Preview aktualisieren
-        updateShadowFromControls(target);
-    }
-    
-    function updateShadowFromControls(target) {
-        const modal = document.getElementById('shadow-designer-' + target);
-        if (!modal) return;
-        
-        const isDropShadow = target.includes('drop_shadow');
-        
-        // Werte aus Controls sammeln
-        const x = modal.querySelector('[data-control="x"]')?.value || 0;
-        const y = modal.querySelector('[data-control="y"]')?.value || 2;
-        const blur = modal.querySelector('[data-control="blur"]')?.value || 8;
-        const color = modal.querySelector('[data-control="color"]')?.value || '#000000';
-        const opacity = modal.querySelector('[data-control="opacity"]')?.value || 0.08;
-        const inset = modal.querySelector('[data-control="inset"]')?.checked || false;
-        
-        // HEX zu RGB konvertieren
-        const rgb = hexToRgb(color);
-        
-        // Shadow-String erstellen
-        let shadowValue;
-        if (isDropShadow) {
-            shadowValue = `drop-shadow(${x}px ${y}px ${blur}px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${opacity}))`;
-        } else {
-            const insetText = inset ? 'inset ' : '';
-            shadowValue = `${insetText}${x}px ${y}px ${blur}px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${opacity})`;
-        }
-        
-        // Input aktualisieren
-        const input = document.querySelector('input[name="' + target + '"]');
-        if (input) {
-            input.value = shadowValue;
-        }
-        
-        // CSS Output aktualisieren
-        const cssOutput = modal.querySelector('.shadow-css-output');
-        if (cssOutput) {
-            if (isDropShadow) {
-                cssOutput.textContent = `filter: ${shadowValue};`;
-            } else {
-                cssOutput.textContent = `box-shadow: ${shadowValue};`;
-            }
-        }
-        
-        // Preview aktualisieren
-        const preview = document.querySelector('.shadow-preview[data-preview="' + target + '"]');
-        const designerPreview = modal.querySelector('.shadow-designer-preview');
-        
-        const previewStyle = isDropShadow ? 
-            'filter: ' + shadowValue + ';' : 
-            'box-shadow: ' + shadowValue + ';';
-            
-        if (preview) {
-            preview.style.cssText = 'width: 60px; height: 40px; background: white; border: 1px solid #ddd; ' + previewStyle;
-        }
-        if (designerPreview) {
-            designerPreview.style.cssText = 'width: 80px; height: 60px; background: white; border: 1px solid #ddd; margin: 20px auto; ' + previewStyle;
-        }
-    }
-    
-    function hexToRgb(hex) {
-        const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-        return result ? {
-            r: parseInt(result[1], 16),
-            g: parseInt(result[2], 16),
-            b: parseInt(result[3], 16)
-        } : {r: 0, g: 0, b: 0};
-    }
-    
-    function applyNeumorphismPreset(target, preset) {
-        const modal = document.getElementById('shadow-designer-' + target);
-        if (!modal) return;
-        
-        // Neumorphismus-Presets definieren
-        const presets = {
-            raised: {
-                x: 8,
-                y: 8,
-                blur: 16,
-                color: '#ffffff',
-                opacity: 0.6,
-                inset: false,
-                secondary: {
-                    x: -8,
-                    y: -8,
-                    blur: 16,
-                    color: '#000000',
-                    opacity: 0.1
-                }
-            },
-            pressed: {
-                x: 4,
-                y: 4,
-                blur: 8,
-                color: '#000000',
-                opacity: 0.15,
-                inset: true,
-                secondary: {
-                    x: -4,
-                    y: -4,
-                    blur: 8,
-                    color: '#ffffff',
-                    opacity: 0.8
-                }
-            },
-            flat: {
-                x: 0,
-                y: 0,
-                blur: 0,
-                color: '#000000',
-                opacity: 0,
-                inset: false
-            },
-            floating: {
-                x: 0,
-                y: 16,
-                blur: 32,
-                color: '#000000',
-                opacity: 0.15,
-                inset: false
-            }
-        };
-        
-        const config = presets[preset];
-        if (!config) return;
-        
-        // Controls setzen
-        const xSlider = modal.querySelector('[data-control="x"]');
-        const ySlider = modal.querySelector('[data-control="y"]');
-        const blurSlider = modal.querySelector('[data-control="blur"]');
-        const colorInput = modal.querySelector('[data-control="color"]');
-        const opacitySlider = modal.querySelector('[data-control="opacity"]');
-        const insetCheckbox = modal.querySelector('[data-control="inset"]');
-        
-        if (xSlider) xSlider.value = config.x;
-        if (ySlider) ySlider.value = config.y;
-        if (blurSlider) blurSlider.value = config.blur;
-        if (colorInput) colorInput.value = config.color;
-        if (opacitySlider) opacitySlider.value = config.opacity;
-        if (insetCheckbox) insetCheckbox.checked = config.inset;
-        
-        // Wert-Anzeigen aktualisieren
-        modal.querySelectorAll('[class*="shadow-value-"]').forEach(span => {
-            const control = span.className.match(/shadow-value-(\w+)/)[1];
-            const slider = modal.querySelector('[data-control="' + control + '"]');
-            if (slider) {
-                const unit = control === 'opacity' ? '' : 'px';
-                span.textContent = slider.value + unit;
-            }
-        });
-        
-        // Für erweiterte Neumorphismus-Effekte (Dual-Shadow)
-        // Erstmal nur primary Shadow generieren
-        updateShadowFromControls(target);
-        
-        // Hinweis für Benutzer bei Dual-Shadow Presets
-        if (config.secondary && (preset === 'raised' || preset === 'pressed')) {
-            // Optional: Benachrichtigung, dass für vollständigen Neumorphismus zwei Shadow-Felder kombiniert werden sollten
-            console.log('Neumorphismus-Tipp: Für perfekten ' + preset + '-Effekt verwenden Sie ein zweites Shadow-Feld mit:', config.secondary);
-        }
-    }
-});
-</script>
+echo '<script src="' . rex_escape($editorAsset('js/theme-editor-widgets.js')) . '"></script>';
+echo '<script src="' . rex_escape($editorAsset('js/theme-editor-studio.js')) . '"></script>';

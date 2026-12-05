@@ -129,6 +129,30 @@ if (rex::isBackend() && rex::getUser()) {
     }
 }
 
+// Backend: Namen der Unterseiten übersetzen (package.yml enthält feste Titel)
+if (rex::isBackend()) {
+    rex_extension::register('PAGES_PREPARED', static function () {
+        foreach (['themes', 'templates', 'editor', 'extra_styles', 'fonts', 'icons', 'custom-widgets', 'settings', 'debug'] as $subpage) {
+            $pageObject = rex_be_controller::getPageObject('uikit_theme_builder/' . $subpage);
+            if ($pageObject && rex_i18n::hasMsg('uikit_theme_builder_nav_' . $subpage)) {
+                $pageObject->setTitle(rex_i18n::msg('uikit_theme_builder_nav_' . $subpage));
+            }
+        }
+    });
+}
+
+// Live-Vorschau einer Seite der Website im Theme-Editor: nur für angemeldete Backend-Benutzer mit Editor-Recht.
+// Die Seite wird normal ausgeliefert; das ungespeicherte Theme-CSS setzt der Editor im Browser ein (gleiche Domain).
+// Hier nur: nicht zwischenspeichern, nicht indexieren, Einbettung im Backend erlauben.
+if (!rex::isBackend() && rex_get(rex_api_uikit_theme_preview::FRONTEND_PARAM, 'bool', false) && rex_backend_login::hasSession()) {
+    $livePreviewUser = rex_backend_login::createUser();
+    if ($livePreviewUser && ($livePreviewUser->isAdmin() || $livePreviewUser->hasPerm('uikit_theme_builder[editor]'))) {
+        rex_response::setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+        rex_response::setHeader('X-Robots-Tag', 'noindex, nofollow');
+        rex_response::setHeader('X-Frame-Options', 'SAMEORIGIN');
+    }
+}
+
 // Backend: UIkit und – je nach Einstellung – das Theme (nur in Vorschauen oder fürs ganze Backend), NACH allen Packages
 rex_extension::register('PACKAGES_INCLUDED', static function () {
     if (rex::isBackend() && rex::getUser()) {

@@ -56,6 +56,9 @@ class PreviewController
         $html = str_replace('{{UIKIT_ICONS_URL}}', $iconsUrl, $html);
         $html = str_replace('{{GOOGLE_FONTS}}', $googleFontsHtml, $html);
         $html = str_replace('{{CUSTOM_ICON_NAMES}}', $customIconsJson, $html);
+        // Skript der Vorschauseite (Abschnitte anspringen, Live-CSS, Style-Sets)
+        $previewJs = \rex_path::addonAssets('uikit_theme_builder', 'js/preview-frame.js');
+        $html = str_replace('{{PREVIEW_JS_URL}}', \rex_url::addonAssets('uikit_theme_builder', 'js/preview-frame.js') . (is_file($previewJs) ? '?v=' . filemtime($previewJs) : ''), $html);
         
         // Debug-Infos nur im Debug-Modus in einen HTML-Kommentar (keine Serverpfade im Normalbetrieb)
         if (\rex::isDebugMode()) {

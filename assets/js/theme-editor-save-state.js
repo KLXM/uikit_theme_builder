@@ -1,83 +1,23 @@
 (function () {
     'use strict';
 
-    var STORAGE_PREFIX = 'utb-editor-open-sections:';
+    // Texte kommen aus data-utb-i18n am Formular (lang/*.lang); deutsche Fassung nur als Rückfall
+    var I18N = {
+        saving: 'Wird gespeichert und veröffentlicht …',
+        dirty: 'Ungespeicherte Änderungen',
+        clean: 'Alle Änderungen gespeichert',
+        icons: {}
+    };
 
-    function storageGet(key) {
+    function loadI18n(form) {
         try {
-            return window.localStorage.getItem(key);
+            var data = JSON.parse(form.getAttribute('data-utb-i18n') || '{}');
+            Object.keys(data).forEach(function (key) {
+                I18N[key] = data[key];
+            });
         } catch (e) {
-            return null;
+            // Rückfall auf Standardtexte
         }
-    }
-
-    function storageSet(key, value) {
-        try {
-            window.localStorage.setItem(key, value);
-        } catch (e) {
-            // localStorage nicht verfügbar (privates Fenster o. ä.) – dann eben ohne Merken
-        }
-    }
-
-    /**
-     * Geöffnete Accordion-Bereiche je Theme merken und beim Laden wiederherstellen.
-     */
-    function initOpenSections(form) {
-        var list = form.querySelector('[data-utb-sections]');
-        if (!list) {
-            return;
-        }
-
-        var themeKey = form.getAttribute('data-utb-theme-key') || 'new_theme';
-        var items = Array.prototype.slice.call(list.querySelectorAll(':scope > li[data-utb-section]'));
-
-        function openKeys() {
-            return items.filter(function (li) {
-                return li.classList.contains('uk-open');
-            }).map(function (li) {
-                return li.getAttribute('data-utb-section');
-            });
-        }
-
-        function persist(key) {
-            storageSet(STORAGE_PREFIX + (key || themeKey), JSON.stringify(openKeys()));
-        }
-
-        // Wiederherstellen
-        var saved = [];
-        try {
-            saved = JSON.parse(storageGet(STORAGE_PREFIX + themeKey) || '[]') || [];
-        } catch (e) {
-            saved = [];
-        }
-
-        if (saved.length && window.UIkit && typeof window.UIkit.accordion === 'function') {
-            var accordion = window.UIkit.accordion(list);
-            items.forEach(function (li, index) {
-                if (saved.indexOf(li.getAttribute('data-utb-section')) !== -1 && !li.classList.contains('uk-open')) {
-                    accordion.toggle(index, false);
-                }
-            });
-        }
-
-        // Änderungen merken (UIkit setzt/entfernt die Klasse uk-open am li)
-        if (typeof MutationObserver === 'function') {
-            var observer = new MutationObserver(function () {
-                persist();
-            });
-            items.forEach(function (li) {
-                observer.observe(li, { attributes: true, attributeFilter: ['class'] });
-            });
-        }
-
-        // Neues Theme: nach dem Speichern heißt es so wie im Feld Theme Key
-        form.addEventListener('submit', function () {
-            persist();
-            var keyInput = form.querySelector('[name="theme_name"]');
-            if (keyInput && keyInput.value && keyInput.value !== themeKey) {
-                persist(keyInput.value);
-            }
-        });
     }
 
     /**
@@ -121,12 +61,7 @@
                 var iconHost = el.matches('[uk-icon]') ? el : el.querySelector('[uk-icon]');
                 var icon = iconHost ? (iconHost.getAttribute('uk-icon') || '') : '';
                 var iconMatch = icon.match(/icon:\s*([\w-]+)/) || icon.match(/^([\w-]+)$/);
-                var iconNames = {
-                    close: 'Schließen', trash: 'Löschen', plus: 'Hinzufügen', minus: 'Entfernen',
-                    pencil: 'Bearbeiten', refresh: 'Zurücksetzen', copy: 'Kopieren', search: 'Suchen',
-                    'paint-bucket': 'Farbe wählen', settings: 'Einstellungen', cog: 'Einstellungen',
-                    info: 'Info', question: 'Hilfe', eye: 'Anzeigen', move: 'Verschieben', image: 'Bild wählen'
-                };
+                var iconNames = I18N.icons || {};
                 if (iconMatch && iconNames[iconMatch[1]]) {
                     name = iconNames[iconMatch[1]];
                 }
@@ -179,6 +114,7 @@
             return;
         }
 
+        loadI18n(form);
         var footer = document.querySelector('.utb-editor-actions');
         var statusText = document.getElementById('utb-save-status-text');
         var saveButton = form.querySelector('[data-utb-save-button]');
@@ -199,16 +135,16 @@
             }
 
             if (saving) {
-                statusText.textContent = 'Wird gespeichert und veröffentlicht …';
+                statusText.textContent = I18N.saving;
                 return;
             }
 
             if (dirty) {
-                statusText.textContent = 'Ungespeicherte Änderungen';
+                statusText.textContent = I18N.dirty;
                 return;
             }
 
-            statusText.textContent = 'Alle Änderungen gespeichert';
+            statusText.textContent = I18N.clean;
         }
 
         function markDirty() {
@@ -250,7 +186,6 @@
 
         setState(false, false);
         initSavedUrl(form);
-        initOpenSections(form);
 
         // Widgets rendern teils nachträglich (Icon Picker, Colorpicker) – Namen danach ergänzen
         initAccessibleNames(form);
