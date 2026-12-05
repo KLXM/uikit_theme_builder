@@ -11,6 +11,8 @@ autoload:
 
 console_commands:
     uikit_theme_builder:import: UikitThemeBuilder\Command\ImportCommand
+    uikit_theme_builder:compile: UikitThemeBuilder\Command\CompileCommand
+    uikit_theme_builder:font-download: UikitThemeBuilder\Command\FontDownloadCommand
 
 page:
     title: translate:uikit_theme_builder_title
@@ -72,6 +74,7 @@ requires:
 
 default_config:
     google_fonts_api_key: ''
+    font_source: fontsource # fontsource (Standard, Rückfall Google) oder google
     backend_theme: ''
     backend_mode: scoped # scoped = Theme nur in Vorschauen, full = ganzes Backend
     backend_scope: '' # Vorschau-Bereiche (CSS-Selektoren je Zeile), leer = Standard

@@ -734,7 +734,9 @@ class UikitThemeBuilderManager
             // CSS-Links generieren
             $html = "<!-- UIKit Theme Builder - Google Fonts for theme: $themeName -->\n";
             foreach ($usedGoogleFonts as $fontFamily) {
-                $cssUrl = \rex_url::assets('addons/uikit_theme_builder/fonts/' . self::sanitizeFontName($fontFamily) . '.css');
+                $cssFile = 'addons/uikit_theme_builder/fonts/' . self::sanitizeFontName($fontFamily) . '.css';
+                $cssPath = \rex_path::assets($cssFile);
+                $cssUrl = \rex_url::assets($cssFile) . (is_file($cssPath) ? '?v=' . filemtime($cssPath) : '');
                 $html .= '<link rel="stylesheet" href="' . $cssUrl . '">' . "\n";
                 
                 // DEBUG-Log
