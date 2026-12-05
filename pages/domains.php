@@ -9,6 +9,9 @@ use UikitThemeBuilder\DomainContext;
 
 $addon = rex_addon::get('uikit_theme_builder');
 
+$utbPageCss = rex_path::addonAssets('uikit_theme_builder', 'css/backend-pages.css');
+echo '<link rel="stylesheet" href="' . rex_url::addonAssets('uikit_theme_builder', 'css/backend-pages.css') . (is_file($utbPageCss) ? '?v=' . filemtime($utbPageCss) : '') . '">';
+
 // Wenn YRewrite nicht installiert oder verfügbar ist, Hinweis anzeigen
 if (!rex_addon::exists('yrewrite') || !rex_addon::get('yrewrite')->isAvailable()) {
     echo rex_view::info($addon->i18n('domains_yrewrite_not_available'));
@@ -28,7 +31,10 @@ $themeManager = new UikitThemeBuilderManager();
 $themes = $themeManager->listThemes();
 
 // Formular abgesendet?
-if (rex_post('save', 'bool')) {
+$domainsToken = rex_csrf_token::factory('uikit-theme-domains');
+if (rex_post('save', 'bool') && !$domainsToken->isValid()) {
+    echo rex_view::error(rex_i18n::msg('csrf_token_invalid'));
+} elseif (rex_post('save', 'bool')) {
     $success = true;
     $debugInfo = []; // Debug-Informationen sammeln
     
@@ -108,7 +114,7 @@ if (rex_post('save', 'bool')) {
     if ($success) {
         $msg = $addon->i18n('domains_settings_saved');
         if (rex::isDebugMode() && !empty($debugInfo)) {
-            $msg .= '<br><small>Debug: ' . implode('<br>', $debugInfo) . '</small>';
+            $msg .= '<br><small>Debug: ' . implode('<br>', array_map('rex_escape', $debugInfo)) . '</small>';
         }
         echo rex_view::success($msg);
     } else {
@@ -131,7 +137,7 @@ foreach ($sql as $row) {
 }
 
 // Formular erstellen
-$content = '<form action="' . rex_url::currentBackendPage() . '" method="post">';
+$content = '<form action="' . rex_url::currentBackendPage() . '" method="post" class="utb-domains-form">' . $domainsToken->getHiddenField();
 
 $content .= '<div class="table-responsive">';
 $content .= '<table class="table table-striped table-hover">';
@@ -165,7 +171,9 @@ foreach ($domains as $domain) {
 
     foreach ($themes as $themeName => $themeInfo) {
         $selected = ($currentTheme === $themeName) ? ' selected' : '';
-        $content .= '<option value="' . rex_escape($themeName) . '"' . $selected . '>' . rex_escape($themeName) . '</option>';
+        $themeLabel = (string) ($themeInfo['data']['_meta']['title'] ?? '');
+        $themeLabel = '' !== $themeLabel && $themeLabel !== $themeName ? $themeLabel . ' (' . $themeName . ')' : (string) $themeName;
+        $content .= '<option value="' . rex_escape((string) $themeName) . '"' . $selected . '>' . rex_escape($themeLabel) . '</option>';
     }
 
     $content .= '</select>';
@@ -181,7 +189,7 @@ foreach ($domains as $domain) {
     $content .= '<fieldset>';
     $content .= '<legend class="sr-only">' . rex_escape($addon->i18n('domains_utilities_for', $domainName)) . '</legend>';
     foreach ($utilityOptions as $utilityValue => $utility) {
-        $content .= '<div class="checkbox" style="margin-top:0">';
+        $content .= '<div class="checkbox utb-domains-check">';
         $content .= '<label title="' . rex_escape($addon->i18n($utility['desc'])) . '">';
         $content .= '<input type="checkbox" name="utilities_' . $domainId . '[]" value="' . $utilityValue . '"' . ($utility['enabled'] ? ' checked' : '') . '> ';
         $content .= rex_escape($addon->i18n($utility['label']));
@@ -189,7 +197,7 @@ foreach ($domains as $domain) {
         $content .= '</div>';
     }
     $content .= '</fieldset>';
-    $content .= '<small class="help-block text-muted" style="white-space: normal;">' . $addon->i18n('domains_utility_help') . '</small>';
+    $content .= '<small class="help-block utb-domains-help">' . $addon->i18n('domains_utility_help') . '</small>';
     $content .= '</td>';
     $content .= '</tr>';
 }
@@ -214,14 +222,13 @@ $notice .= '</div>';
 $debugInfo = '';
 if (rex::isDebugMode()) {
     $context = DomainContext::getContext();
-    $debugInfo = '<style>.utb-domains-debug code { white-space: normal; overflow-wrap: anywhere; }</style>';
-    $debugInfo .= '<div class="alert alert-warning utb-domains-debug" style="overflow-wrap: anywhere;">';
-    $debugInfo .= '<h5><i class="rex-icon fa-bug"></i> Debug Information</h5>';
+    $debugInfo = '<div class="alert alert-warning utb-domains-debug">';
+    $debugInfo .= '<h5><i class="rex-icon fa-bug" aria-hidden="true"></i> ' . $addon->i18n('domains_debug_title') . '</h5>';
     $debugInfo .= '<dl class="dl-horizontal">';
-    $debugInfo .= '<dt>Aktuelle Domain:</dt><dd>' . rex_escape($context['domain_name'] ?? 'Keine') . '</dd>';
-    $debugInfo .= '<dt>Domain ID:</dt><dd>' . rex_escape($context['domain_id'] ?? 'Keine') . '</dd>';
-    $debugInfo .= '<dt>Zugeordnetes Theme:</dt><dd>' . rex_escape($context['theme'] ?? 'Kein Theme') . '</dd>';
-    $debugInfo .= '<dt>Theme CSS URL:</dt><dd><code>' . rex_escape($context['theme_css_url'] ?? 'Keine') . '</code></dd>';
+    $debugInfo .= '<dt>' . $addon->i18n('domains_debug_domain') . '</dt><dd>' . rex_escape($context['domain_name'] ?? '–') . '</dd>';
+    $debugInfo .= '<dt>' . $addon->i18n('domains_debug_domain_id') . '</dt><dd>' . rex_escape($context['domain_id'] ?? '–') . '</dd>';
+    $debugInfo .= '<dt>' . $addon->i18n('domains_debug_theme') . '</dt><dd>' . rex_escape($context['theme'] ?? '–') . '</dd>';
+    $debugInfo .= '<dt>' . $addon->i18n('domains_debug_css') . '</dt><dd><code>' . rex_escape($context['theme_css_url'] ?? '–') . '</code></dd>';
     $debugInfo .= '</dl>';
     $debugInfo .= '<h5>' . $addon->i18n('domains_dev_title') . '</h5>';
     $debugInfo .= '<ul>';

@@ -9,7 +9,7 @@ class SearchWidget extends AbstractWidget
 {
     public function getName(): string
     {
-        return 'Suche';
+        return self::t('search_name');
     }
 
     public function getKey(): string
@@ -19,7 +19,7 @@ class SearchWidget extends AbstractWidget
 
     public function getDescription(): string
     {
-        return 'Einstellungen für Suchfelder in Default-, Navbar- und Medium-Variante.';
+        return self::t('search_desc');
     }
 
     public function getDefaultValues(): array
@@ -46,88 +46,88 @@ class SearchWidget extends AbstractWidget
 
         return [
             'search-default-background' => [
-                'label' => 'Default Suche Hintergrund',
+                'label' => self::t('search_search_default_background_label'),
                 'type' => 'select',
                 'default' => '@global-background',
                 'options' => $colorOptions,
-                'help' => 'Hintergrund von normalen Suchfeldern.'
+                'help' => self::t('search_search_default_background_help')
             ],
             'search-default-border' => [
-                'label' => 'Default Suche Rahmenfarbe',
+                'label' => self::t('search_search_default_border_label'),
                 'type' => 'select',
                 'default' => '@global-border',
                 'options' => $colorOptions,
-                'help' => 'Rahmenfarbe für normale Suchfelder.'
+                'help' => self::t('search_search_default_border_help')
             ],
             'search-default-border-width' => [
-                'label' => 'Default Suche Rahmenstärke',
+                'label' => self::t('search_search_default_border_width_label'),
                 'type' => 'text',
                 'default' => '@global-border-width',
-                'placeholder' => 'z.B. 1px',
-                'help' => 'Dicke des Rahmens bei normaler Suche.'
+                'placeholder' => self::t('card_card_default_header_border_width_placeholder'),
+                'help' => self::t('search_search_default_border_width_help')
             ],
             'search-default-focus-border' => [
-                'label' => 'Default Suche Fokus-Rahmen',
+                'label' => self::t('search_search_default_focus_border_label'),
                 'type' => 'select',
                 'default' => '@global-primary-background',
                 'options' => $colorOptions,
-                'help' => 'Rahmenfarbe beim Fokus.'
+                'help' => self::t('search_search_default_focus_border_help')
             ],
             'search-medium-background' => [
-                'label' => 'Medium Suche Hintergrund',
+                'label' => self::t('search_search_medium_background_label'),
                 'type' => 'select',
                 'default' => '@global-background',
                 'options' => $colorOptions,
-                'help' => 'Hintergrund für mittelgroße Suche.'
+                'help' => self::t('search_search_medium_background_help')
             ],
             'search-medium-border' => [
-                'label' => 'Medium Suche Rahmenfarbe',
+                'label' => self::t('search_search_medium_border_label'),
                 'type' => 'select',
                 'default' => '@global-border',
                 'options' => $colorOptions,
-                'help' => 'Rahmenfarbe für mittelgroße Suche.'
+                'help' => self::t('search_search_medium_border_help')
             ],
             'search-medium-border-width' => [
-                'label' => 'Medium Suche Rahmenstärke',
+                'label' => self::t('search_search_medium_border_width_label'),
                 'type' => 'text',
                 'default' => '@global-border-width',
-                'placeholder' => 'z.B. 1px',
-                'help' => 'Dicke des Rahmens bei mittelgroßer Suche.'
+                'placeholder' => self::t('card_card_default_header_border_width_placeholder'),
+                'help' => self::t('search_search_medium_border_width_help')
             ],
             'search-medium-focus-border' => [
-                'label' => 'Medium Suche Fokus-Rahmen',
+                'label' => self::t('search_search_medium_focus_border_label'),
                 'type' => 'select',
                 'default' => '@global-primary-background',
                 'options' => $colorOptions,
-                'help' => 'Rahmenfarbe beim Fokus.'
+                'help' => self::t('search_search_default_focus_border_help')
             ],
             'search-navbar-border' => [
-                'label' => 'Navbar Suche Rahmenfarbe',
+                'label' => self::t('search_search_navbar_border_label'),
                 'type' => 'select',
                 'default' => '@global-border',
                 'options' => $colorOptions,
-                'help' => 'Rahmenfarbe für Suchfeld in der Navigation.'
+                'help' => self::t('search_search_navbar_border_help')
             ],
             'search-navbar-border-width' => [
-                'label' => 'Navbar Suche Rahmenstärke',
+                'label' => self::t('search_search_navbar_border_width_label'),
                 'type' => 'text',
                 'default' => '@global-border-width',
-                'placeholder' => 'z.B. 1px',
-                'help' => 'Dicke des Rahmens in der Navigation.'
+                'placeholder' => self::t('card_card_default_header_border_width_placeholder'),
+                'help' => self::t('search_search_navbar_border_width_help')
             ],
             'search-navbar-focus-background' => [
-                'label' => 'Navbar Suche Fokus-Hintergrund',
+                'label' => self::t('search_search_navbar_focus_background_label'),
                 'type' => 'select',
                 'default' => '@global-background',
                 'options' => $colorOptions,
-                'help' => 'Hintergrundfarbe beim Fokus in der Navigation.'
+                'help' => self::t('search_search_navbar_focus_background_help')
             ],
             'search-navbar-focus-border' => [
-                'label' => 'Navbar Suche Fokus-Rahmen',
+                'label' => self::t('search_search_navbar_focus_border_label'),
                 'type' => 'select',
                 'default' => '@global-primary-background',
                 'options' => $colorOptions,
-                'help' => 'Rahmenfarbe beim Fokus in der Navigation.'
+                'help' => self::t('search_search_navbar_focus_border_help')
             ],
         ];
     }
@@ -192,7 +192,7 @@ class SearchWidget extends AbstractWidget
     private function getColorOptions(): array
     {
         return [
-            '@global-background' => 'Background (Standard)',
+            '@global-background' => self::t('opt_background_default'),
             '@global-muted-background' => 'Muted Background',
             '@global-primary-background' => 'Primary',
             '@global-secondary-background' => 'Secondary',
@@ -204,8 +204,8 @@ class SearchWidget extends AbstractWidget
             '@global-muted-color' => 'Muted',
             '@global-inverse-color' => 'Inverse',
             '@global-border' => 'Border',
-            '#ffffff' => 'Weiss',
-            '#000000' => 'Schwarz',
+            '#ffffff' => self::t('opt_white'),
+            '#000000' => self::t('opt_black'),
         ];
     }
 }

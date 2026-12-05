@@ -28,7 +28,7 @@ class PickitColorPickerWidget
             'alpha' => false,
             'class' => 'uk-input',
             'id' => 'colorpicker_' . uniqid(),
-            'placeholder' => 'Farbe auswählen...',
+            'placeholder' => \rex_i18n::rawMsg('uikit_theme_builder_w_color_placeholder'),
         ];
 
         $options = array_merge($defaults, $options);

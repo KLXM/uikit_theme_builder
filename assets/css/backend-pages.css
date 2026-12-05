@@ -716,3 +716,253 @@ body.rex-theme-dark .utb-modal {
         padding-right: 10px;
     }
 }
+
+/* ---------- Seite „Google Fonts“ ---------- */
+
+#rex-js-page-main .utb-fonts-page .utb-filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+#rex-js-page-main .utb-fonts-page .utb-filter-buttons .uk-button.uk-active {
+    background-color: var(--utb-btn-bg);
+    border-color: transparent;
+    color: #ffffff !important;
+}
+
+#rex-js-page-main .utb-fonts-page .utb-font-results {
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+#rex-js-page-main .utb-fonts-page .utb-font-results .uk-table th {
+    color: var(--utb-muted);
+}
+
+#rex-js-page-main .utb-fonts-page .utb-font-results .uk-table td {
+    color: var(--utb-text);
+}
+
+#rex-js-page-main .utb-fonts-page .utb-font-result-name {
+    line-height: 1.2;
+    color: var(--utb-text);
+}
+
+#rex-js-page-main .utb-fonts-page .utb-font-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#rex-js-page-main .utb-fonts-page .utb-font-item-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 4px 6px;
+    margin: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--utb-text);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+
+#rex-js-page-main .utb-fonts-page .utb-font-item-main:hover,
+#rex-js-page-main .utb-fonts-page .utb-font-item-main:focus-visible {
+    background: var(--utb-surface-2);
+}
+
+#rex-js-page-main .utb-fonts-page .utb-font-item-main:focus-visible {
+    outline: 2px solid var(--utb-accent);
+    outline-offset: 1px;
+}
+
+#rex-js-page-main .utb-fonts-page .utb-font-item-name {
+    font-size: 16px;
+    font-weight: 400;
+}
+
+#rex-js-page-main .utb-fonts-page .utb-font-item-sample {
+    font-size: 12px;
+}
+
+#rex-js-page-main .utb-fonts-page .uk-list-divider > :nth-child(n+2) {
+    border-top-color: var(--utb-border);
+}
+
+#rex-js-page-main .utb-fonts-page .utb-font-stats {
+    margin: 0;
+}
+
+#rex-js-page-main .utb-fonts-page .utb-font-stats > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+}
+
+#rex-js-page-main .utb-fonts-page .utb-font-stats > div + div {
+    border-top: 1px solid var(--utb-border);
+}
+
+#rex-js-page-main .utb-fonts-page .utb-font-stats dt {
+    font-weight: 400;
+    color: var(--utb-text);
+}
+
+#rex-js-page-main .utb-fonts-page .utb-font-stats dd {
+    margin: 0;
+}
+
+/* Download-Dialog (UIkit-Dialog liegt außerhalb der Seite) */
+.uk-modal .utb-font-variants > div + div {
+    margin-top: 4px;
+}
+
+#rex-js-page-main .utb-fonts-page .utb-font-stats .utb-badge {
+    background: var(--utb-surface-2);
+    color: var(--utb-text);
+    border: 1px solid var(--utb-border);
+}
+/* ---------- Debug-Seite (fork B) ---------- */
+#rex-js-page-main .utb-debug-pre {
+    padding: 15px;
+    overflow-x: auto;
+    font-size: 12px;
+    background: #f5f7f9;
+    color: #1f2933;
+    border: 1px solid #d5dce4;
+    border-radius: 4px;
+}
+#rex-js-page-main .utb-debug-pre--code {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    border-color: #000;
+}
+#rex-js-page-main .utb-debug-pre--scroll { max-height: 500px; }
+#rex-js-page-main .utb-debug-varlist { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+body.rex-theme-dark #rex-js-page-main .utb-debug-pre:not(.utb-debug-pre--code) { background: #1e2832; color: #e8edf2; border-color: #3d4a5a; }
+@media (prefers-color-scheme: dark) {
+    body.rex-has-theme:not(.rex-theme-light) #rex-js-page-main .utb-debug-pre:not(.utb-debug-pre--code) { background: #1e2832; color: #e8edf2; border-color: #3d4a5a; }
+}
+
+/* ---------- Custom Widgets (fork B) ---------- */
+#rex-js-page-main .utb-cw-demo-title { margin-top: 0; font-size: 14px; font-weight: 600; }
+#rex-js-page-main .utb-cw-code { margin-top: 15px; }
+#rex-js-page-main .utb-cw-code > summary { cursor: pointer; }
+#rex-js-page-main .utb-cw-code > pre { margin-top: 8px; }
+#rex-js-page-main .utb-cw-docs { margin-bottom: 0; }
+
+/* ---------- Templates (fork B) ---------- */
+#rex-js-page-main .utb-inline-form { display: inline; margin: 0; }
+#rex-js-page-main .utb-tpl-intro { margin: 0; }
+
+/* ---------- Extra Styles (fork B) ---------- */
+#rex-js-page-main .utb-page .utb-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+#rex-js-page-main .utb-page .utb-card-inactive { opacity: .7; }
+#rex-js-page-main .utb-page .utb-badges-stacked { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+#rex-js-page-main .utb-page .utb-badge-inactive { background: var(--utb-surface-2); color: var(--utb-muted); border: 1px solid var(--utb-border); }
+#rex-js-page-main .utb-page a.utb-card-title-link { color: inherit; text-decoration: none; }
+#rex-js-page-main .utb-page a.utb-card-title-link:hover,
+#rex-js-page-main .utb-page a.utb-card-title-link:focus { color: var(--utb-accent); text-decoration: underline; }
+#rex-js-page-main .utb-page .utb-card-actions { display: flex; gap: 6px; align-items: center; }
+.utb-xs-swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.utb-xs-swatch {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 0, 0, .08);
+    font-size: 12px;
+    line-height: 1.3;
+    text-align: center;
+}
+.utb-xs-swatch--detail small { opacity: .8; font-size: 11px; }
+.utb-xs-delete-list { margin: 6px 0 0; padding-left: 20px; }
+#rex-js-page-main .utb-page .utb-xs-form-title { margin: 0 0 15px; font-size: 20px; }
+#rex-js-page-main .utb-page .utb-xs-help > summary { cursor: pointer; color: var(--utb-accent); }
+#rex-js-page-main .utb-page .utb-xs-help > ul { margin-top: 8px; }
+/* Aktionsleiste des Formulars: bleibt beim Scrollen unten sichtbar, innerhalb des Inhaltsbereichs */
+#rex-js-page-main .utb-page .utb-xs-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    padding: 12px 15px;
+    margin-top: 15px;
+    background: var(--utb-surface);
+    border: 1px solid var(--utb-border);
+    border-radius: 4px;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, .08);
+}
+
+/* ---------- Themes: Karten (Farbband, Verwendung, beschriftete Aktionen) ---------- */
+#rex-js-page-main .utb-page .utb-theme-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 10px; }
+#rex-js-page-main .utb-page .utb-theme-band { height: 8px; }
+#rex-js-page-main .utb-page .utb-theme-name a { color: var(--utb-text); }
+#rex-js-page-main .utb-page .utb-theme-name a:hover,
+#rex-js-page-main .utb-page .utb-theme-name a:focus { color: var(--utb-accent); text-decoration: none; }
+#rex-js-page-main .utb-page .utb-theme-body { flex: 1 1 auto; }
+#rex-js-page-main .utb-page .utb-theme-body .utb-swatches { justify-content: flex-start; margin-bottom: 14px; }
+#rex-js-page-main .utb-page .utb-badge-unused { background: var(--utb-surface-2); color: var(--utb-muted); border: 1px solid var(--utb-border); }
+#rex-js-page-main .utb-page .utb-theme-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 15px;
+    border-top: 1px solid var(--utb-border);
+    background: var(--utb-surface-2);
+}
+#rex-js-page-main .utb-page .utb-theme-actions .uk-button { display: inline-flex; align-items: center; gap: 4px; }
+#rex-js-page-main .utb-page .utb-theme-actions .utb-tool-menu { margin-left: auto; }
+#rex-js-page-main .utb-page .utb-theme-actions .utb-more { padding: 0 8px; }
+
+/* Schnellstart: Farbfelder der Vorlagen */
+.utb-modal .qs-swatch-1e87f0 { background: #1e87f0; }
+.utb-modal .qs-swatch-324050 { background: #324050; }
+.utb-modal .qs-swatch-2f8f66 { background: #2f8f66; }
+.utb-modal .qs-swatch-2f4a3f { background: #2f4a3f; }
+.utb-modal .qs-swatch-d86a36 { background: #d86a36; }
+.utb-modal .qs-swatch-4b3a34 { background: #4b3a34; }
+.utb-modal .uk-fieldset legend.uk-form-label { display: block; margin-bottom: 6px; }
+
+/* Vorschau-Dialog (veröffentlichter Stand) */
+body.rex-backend #preview-modal.utb-themes-preview { z-index: 99999; }
+.utb-themes-preview .utb-themes-preview-dialog { width: 92vw; max-width: none; height: 90vh; margin: 5vh auto; display: flex; flex-direction: column; }
+.utb-themes-preview .utb-themes-preview-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.utb-themes-preview .utb-themes-preview-body { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; padding: 12px; background: var(--utb-surface-2); overflow: auto; }
+.utb-themes-preview .utb-preview-frame { height: 100%; background: #fff; border-radius: 6px; overflow: hidden; box-shadow: var(--utb-shadow); }
+.utb-themes-preview .utb-preview-frame.is-desktop { width: 100%; }
+.utb-themes-preview .utb-preview-frame.is-tablet { width: 768px; }
+.utb-themes-preview .utb-preview-frame.is-mobile { width: 375px; }
+.utb-themes-preview #preview-iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* ---------- YRewrite-Domains ---------- */
+#rex-js-page-main .utb-domains-form .utb-domains-check { margin-top: 0; }
+#rex-js-page-main .utb-domains-form .utb-domains-help { white-space: normal; }
+#rex-js-page-main .utb-domains-debug { overflow-wrap: anywhere; }
+#rex-js-page-main .utb-domains-debug code { white-space: normal; overflow-wrap: anywhere; }
+
+/* Schriften: Herkunft, Version, Lizenz, Zeichensätze */
+#rex-js-page-main .utb-fonts-page .utb-font-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+#rex-js-page-main .utb-fonts-page .utb-badge-source { background: var(--utb-surface-2); color: var(--utb-muted); border: 1px solid var(--utb-border); margin: 0; }

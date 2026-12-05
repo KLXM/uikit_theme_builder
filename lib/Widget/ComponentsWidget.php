@@ -9,7 +9,7 @@ class ComponentsWidget extends AbstractWidget
 {
     public function getName(): string
     {
-        return 'Komponenten';
+        return self::t('components_name');
     }
 
     public function getKey(): string
@@ -19,7 +19,7 @@ class ComponentsWidget extends AbstractWidget
 
     public function getDescription(): string
     {
-        return 'Komponenten-Einstellungen für Modals, Offcanvas, etc.';
+        return self::t('components_desc');
     }
 
     public function getDefaultValues(): array
@@ -48,57 +48,57 @@ class ComponentsWidget extends AbstractWidget
         return [
             // Modal
             'modal-dialog-background' => [
-                'label' => 'Modal Hintergrund',
+                'label' => self::t('components_modal_dialog_background_label'),
                 'type' => 'select',
                 'default' => '@global-background',
                 'options' => $colorOptions
             ],
             'modal-dialog-border-radius' => [
-                'label' => 'Modal Border Radius',
+                'label' => self::t('components_modal_dialog_border_radius_label'),
                 'type' => 'text',
                 'default' => '0',
                 'placeholder' => '0, 8px, @border-rounded'
             ],
             'modal-header-background' => [
-                'label' => 'Modal Header Hintergrund',
+                'label' => self::t('components_modal_header_background_label'),
                 'type' => 'select',
                 'default' => '@global-muted-background',
                 'options' => $colorOptions
             ],
             'modal-footer-background' => [
-                'label' => 'Modal Footer Hintergrund',
+                'label' => self::t('components_modal_footer_background_label'),
                 'type' => 'select',
                 'default' => '@global-muted-background',
                 'options' => $colorOptions
             ],
             'modal-title-font-size' => [
-                'label' => 'Modal Titel Größe',
+                'label' => self::t('components_modal_title_font_size_label'),
                 'type' => 'text',
                 'default' => '@global-xlarge-font-size',
-                'placeholder' => '@global-xlarge-font-size oder 2rem'
+                'placeholder' => self::t('components_modal_title_font_size_placeholder')
             ],
             
             // Offcanvas
             'offcanvas-bar-width' => [
-                'label' => 'Offcanvas Breite',
+                'label' => self::t('components_offcanvas_bar_width_label'),
                 'type' => 'text',
                 'default' => '270px',
                 'placeholder' => '270px'
             ],
             'offcanvas-bar-width-s' => [
-                'label' => 'Offcanvas Breite (klein)',
+                'label' => self::t('components_offcanvas_bar_width_s_label'),
                 'type' => 'text',
                 'default' => '350px',
-                'placeholder' => '350px (bei kleineren Screens)'
+                'placeholder' => self::t('components_offcanvas_bar_width_s_placeholder')
             ],
             'offcanvas-bar-background' => [
-                'label' => 'Offcanvas Hintergrund',
+                'label' => self::t('components_offcanvas_bar_background_label'),
                 'type' => 'select',
                 'default' => '@global-secondary-background',
                 'options' => $colorOptions
             ],
             'offcanvas-bar-color' => [
-                'label' => 'Offcanvas Textfarbe',
+                'label' => self::t('components_offcanvas_bar_color_label'),
                 'type' => 'select',
                 'default' => '@global-inverse-color',
                 'options' => $colorOptions
@@ -235,7 +235,7 @@ class ComponentsWidget extends AbstractWidget
     private function getColorOptions(): array
     {
         $colorOptions = [
-            '@global-background' => 'Background (Standard)',
+            '@global-background' => self::t('opt_background_default'),
             '@global-muted-background' => 'Muted Background',
             '@global-primary-background' => 'Primary',
             '@global-secondary-background' => 'Secondary',
@@ -245,9 +245,9 @@ class ComponentsWidget extends AbstractWidget
             '@global-color' => 'Text',
             '@global-emphasis-color' => 'Emphasis',
             '@global-muted-color' => 'Muted',
-            '@global-inverse-color' => 'Inverse (Hell auf Dunkel)',
-            '#ffffff' => 'Weiß',
-            '#000000' => 'Schwarz'
+            '@global-inverse-color' => self::t('opt_inverse_light_on_dark'),
+            '#ffffff' => self::t('opt_white'),
+            '#000000' => self::t('opt_black')
         ];
 
         return $colorOptions;

@@ -1,157 +1,114 @@
 <?php
 
 /**
- * Extra Styles - Style-Set löschen
+ * Extra Styles - Style-Set löschen (Bestätigungsseite)
+ *
+ * @var int $styleSetId aus pages/extra_styles.php
+ * @var rex_csrf_token $styleSetToken aus pages/extra_styles.php
  */
 
+$addon = rex_addon::get('uikit_theme_builder');
 $styleSetManager = new UikitThemeBuilder\StyleSetManager();
 
 if ($styleSetId <= 0) {
-    echo rex_view::error('Ungültige Style-Set ID.');
+    echo rex_view::error($addon->i18n('xs_invalid_id'));
     return;
 }
 
 $styleSet = $styleSetManager->getStyleSetById($styleSetId);
 
 if (!$styleSet) {
-    echo rex_view::error('Style-Set nicht gefunden.');
+    echo rex_view::error($addon->i18n('xs_not_found'));
     return;
 }
 
-// Löschung bestätigen
-if (rex_post('delete', 'boolean')) {
+// Löschung bestätigt
+if (rex_post('delete', 'boolean') && !$styleSetToken->isValid()) {
+    echo rex_view::error(rex_i18n::msg('csrf_token_invalid'));
+} elseif (rex_post('delete', 'boolean')) {
     try {
-        $result = $styleSetManager->deleteStyleSet($styleSetId);
-        if ($result) {
-            echo rex_view::success('Style-Set wurde erfolgreich gelöscht.');
-            // Zurück zur Übersicht
-            rex_response::sendRedirect(rex_url::currentBackendPage());
+        if ($styleSetManager->deleteStyleSet($styleSetId)) {
+            // Zurück zur Übersicht (Erfolgsmeldung zeigt die Liste)
+            rex_response::sendRedirect(rex_url::currentBackendPage(['msg' => 'deleted'], false));
         } else {
-            echo rex_view::error('Fehler beim Löschen des Style-Sets.');
+            echo rex_view::error($addon->i18n('xs_delete_error'));
         }
     } catch (Exception $e) {
-        echo rex_view::error('Fehler: ' . $e->getMessage());
+        echo rex_view::error($addon->i18n('xs_error', $e->getMessage()));
     }
 }
 
-$content = '';
-
-$content .= '<div class="uk-margin">';
-
-// Hauptkarte
-$content .= '<div class="uk-card uk-card-default uk-card-large">';
-$content .= '<div class="uk-card-header uk-text-center">';
-$content .= '<div uk-icon="icon: warning; ratio: 3" class="uk-text-danger uk-margin"></div>';
-$content .= '<h1 class="uk-card-title uk-text-danger uk-margin-remove">Style-Set löschen</h1>';
-$content .= '<p class="uk-text-muted">Unwiderrufliche Entfernung bestätigen</p>';
-$content .= '</div>';
-
-$content .= '<div class="uk-card-body">';
-
-// Warnung
-$content .= '<div class="uk-alert uk-alert-warning">';
-$content .= '<h4><span uk-icon="icon: warning"></span> Achtung! Unwiderrufliche Aktion</h4>';
-$content .= '<p>Du bist dabei, das Style-Set <strong>"' . rex_escape($styleSet['name']) . '"</strong> zu löschen.</p>';
-$content .= '</div>';
-
-// Style-Set Details
-$content .= '<div class="uk-margin">';
-$content .= '<h3 class="uk-margin-remove">' . rex_escape($styleSet['name']) . '</h3>';
-if (!empty($styleSet['description'])) {
-    $content .= '<p class="uk-text-muted">' . rex_escape($styleSet['description']) . '</p>';
-}
-
-$content .= '<div class="uk-grid-small uk-text-small uk-margin-small-top" uk-grid>';
-$content .= '<div class="uk-width-auto">';
-$content .= '<span class="uk-text-muted">Erstellt:</span> ';
-if (!empty($styleSet['created_date'])) {
-    $content .= date('d.m.Y H:i', strtotime($styleSet['created_date']));
-} else {
-    $content .= '<span class="uk-text-muted">Unbekannt</span>';
-}
-$content .= '</div>';
-if (!empty($styleSet['slug'])) {
-    $content .= '<div class="uk-width-auto">';
-    $content .= '<span class="uk-text-muted">Slug:</span> <code>' . rex_escape($styleSet['slug']) . '</code>';
-    $content .= '</div>';
-}
-$content .= '</div>';
-$content .= '</div>';
-
-// Betroffene Styles
 // styles_data kann bereits ein Array sein oder ein JSON-String
-$stylesData = is_string($styleSet['styles_data']) 
-    ? json_decode($styleSet['styles_data'] ?: '[]', true) 
+$stylesData = is_string($styleSet['styles_data'])
+    ? json_decode($styleSet['styles_data'] ?: '[]', true)
     : ($styleSet['styles_data'] ?: []);
-$activeStyles = array_filter($stylesData, function($style) {
+$stylesData = is_array($stylesData) ? $stylesData : [];
+$activeStyles = array_filter($stylesData, static function ($style) {
     return !empty($style['enabled']) && !empty($style['slug']);
 });
+$createdTs = !empty($styleSet['created_date']) ? strtotime((string) $styleSet['created_date']) : false;
 
-if (!empty($activeStyles)) {
-    $content .= '<div class="uk-alert uk-alert-primary uk-margin">';
-    $content .= '<h5><span uk-icon="icon: info"></span> Betroffene Style-Definitionen (' . count($activeStyles) . ')</h5>';
-    $content .= '<div class="uk-grid-small uk-child-width-auto uk-margin-small-top" uk-grid>';
-    
-    foreach ($activeStyles as $style) {
-        $bgColor = rex_escape($style['background_color'] ?? '#f8f8f8');
-        $textColor = rex_escape($style['text_color'] ?? '#333');
-        
-        $content .= '<div>';
-        $content .= '<div class="uk-card uk-card-small uk-border-rounded uk-padding-small" 
-                     style="background-color: ' . $bgColor . '; color: ' . $textColor . ';">';
-        $content .= '<div class="uk-text-bold uk-text-small">' . rex_escape($style['name'] ?? 'Unnamed') . '</div>';
-        $content .= '<div class="uk-text-meta uk-text-small">.uk-' . rex_escape($style['type'] ?? 'card') . '-' . rex_escape($style['slug']) . '</div>';
-        $content .= '</div>';
-        $content .= '</div>';
-    }
-    
-    $content .= '</div>';
-    $content .= '</div>';
+// Seiten-Stile und -Skript direkt ausgeben (der Seitenkopf ist bereits ausgegeben)
+$utbAsset = static function (string $file) use ($addon): string {
+    $path = $addon->getAssetsPath($file);
+    return $addon->getAssetsUrl($file) . (is_file($path) ? '?v=' . filemtime($path) : '');
+};
+echo '<link rel="stylesheet" href="' . rex_escape($utbAsset('css/backend-pages.css')) . '">';
+
+// Inhalt: was gelöscht wird
+$body = '<p>' . $addon->i18n('xs_delete_intro', '<b>' . $styleSet['name'] . '</b>') . '</p>';
+if (!empty($styleSet['description'])) {
+    $body .= '<p class="text-muted">' . rex_escape($styleSet['description']) . '</p>';
 }
 
-// Finale Warnung
-$content .= '<div class="uk-alert uk-alert-danger uk-margin">';
-$content .= '<h5><span uk-icon="icon: ban"></span> Diese Aktion kann nicht rückgängig gemacht werden!</h5>';
-$content .= '<ul class="uk-margin-small-top uk-margin-remove-bottom">';
-$content .= '<li>Das Style-Set wird permanent aus der Datenbank entfernt</li>';
-$content .= '<li>Alle ' . count($stylesData ?: []) . ' Style-Definitionen gehen verloren</li>';
-$content .= '<li>Themes, die dieses Style-Set verwenden, funktionieren möglicherweise nicht mehr korrekt</li>';
-$content .= '</ul>';
-$content .= '</div>';
+$body .= '<dl class="dl-horizontal">';
+$body .= '<dt>' . $addon->i18n('xs_created') . '</dt><dd>'
+    . (false !== $createdTs ? rex_escape(rex_formatter::intlDateTime($createdTs, [IntlDateFormatter::MEDIUM, IntlDateFormatter::SHORT])) : $addon->i18n('xs_unknown'))
+    . '</dd>';
+if (!empty($styleSet['slug'])) {
+    $body .= '<dt>' . $addon->i18n('xs_slug') . '</dt><dd><code>' . rex_escape($styleSet['slug']) . '</code></dd>';
+}
+$body .= '<dt>' . $addon->i18n('xs_styles') . '</dt><dd>' . $addon->i18n(1 === count($stylesData) ? 'xs_style_count_one' : 'xs_style_count', (string) count($stylesData)) . '</dd>';
+$body .= '</dl>';
 
-$content .= '</div>';
+// Betroffene Style-Definitionen (Farben stammen aus den Daten, daher als style-Attribut)
+if ([] !== $activeStyles) {
+    $body .= '<h4>' . $addon->i18n('xs_delete_affected', (string) count($activeStyles)) . '</h4>';
+    $body .= '<div class="utb-xs-swatches">';
+    foreach ($activeStyles as $style) {
+        $body .= '<span class="utb-xs-swatch utb-xs-swatch--detail" style="background-color: ' . rex_escape($style['background_color'] ?? '#f8f8f8') . '; color: ' . rex_escape($style['text_color'] ?? '#333') . ';">'
+            . '<b>' . rex_escape($style['name'] ?? '') . '</b>'
+            . '<small>.uk-' . rex_escape($style['type'] ?? 'card') . '-' . rex_escape($style['slug']) . '</small>'
+            . '</span>';
+    }
+    $body .= '</div>';
+}
 
-// Card Footer mit Aktionen
-$content .= '<div class="uk-card-footer">';
-$content .= '<form action="" method="post" class="uk-margin-remove">';
-$content .= '<div class="uk-grid-small uk-flex-center" uk-grid>';
-$content .= '<div class="uk-width-auto">';
-$content .= '<button type="submit" name="delete" value="1" 
-             class="uk-button uk-button-danger uk-button-large"
-             onclick="return confirm(\'Bist du dir wirklich sicher? Diese Aktion kann nicht rückgängig gemacht werden!\')">';
-$content .= '<span uk-icon="icon: trash"></span> Endgültig löschen';
-$content .= '</button>';
-$content .= '</div>';
-$content .= '<div class="uk-width-auto">';
-$content .= '<a href="' . rex_url::currentBackendPage() . '" class="uk-button uk-button-default uk-button-large">';
-$content .= '<span uk-icon="icon: close"></span> Abbrechen';
-$content .= '</a>';
-$content .= '</div>';
-$content .= '</div>';
-$content .= '</form>';
-$content .= '</div>';
+// Warnung
+$body .= rex_view::warning(
+    '<b>' . $addon->i18n('xs_delete_warning_title') . '</b>'
+    . '<ul class="utb-xs-delete-list">'
+    . '<li>' . $addon->i18n('xs_delete_warning_db') . '</li>'
+    . '<li>' . $addon->i18n('xs_delete_warning_definitions', (string) count($stylesData)) . '</li>'
+    . '<li>' . $addon->i18n('xs_delete_warning_themes') . '</li>'
+    . '</ul>'
+);
+$body .= '<p class="help-block"><i class="rex-icon fa-lightbulb-o" aria-hidden="true"></i> ' . $addon->i18n('xs_delete_tip') . '</p>';
 
-$content .= '</div>';
+$buttons = '<div class="btn-toolbar">';
+$buttons .= '<a href="' . rex_url::currentBackendPage() . '" class="btn btn-abort">' . $addon->i18n('xs_cancel') . '</a>';
+$buttons .= '<button type="submit" name="delete" value="1" class="btn btn-delete" data-utb-confirm="' . rex_escape(rex_i18n::rawMsg('uikit_theme_builder_xs_delete_confirm')) . '">'
+    . '<i class="rex-icon rex-icon-delete" aria-hidden="true"></i> ' . $addon->i18n('xs_delete_final') . '</button>';
+$buttons .= '</div>';
 
-// Tipp
-$content .= '<div class="uk-card uk-card-muted uk-margin">';
-$content .= '<div class="uk-card-body uk-text-center">';
-$content .= '<p class="uk-text-small uk-text-muted uk-margin-remove">';
-$content .= '<span uk-icon="icon: info"></span> Tipp: Verwende die Funktion „Duplizieren“, um eine Sicherungskopie zu erstellen, bevor du ein Style-Set löschst.';
-$content .= '</p>';
-$content .= '</div>';
-$content .= '</div>';
+$fragment = new rex_fragment();
+$fragment->setVar('class', 'edit', false);
+$fragment->setVar('title', $addon->i18n('xs_delete_title'), false);
+$fragment->setVar('body', $body, false);
+$fragment->setVar('buttons', $buttons, false);
 
-$content .= '</div>';
-
-echo $content;
+echo '<form action="' . rex_url::currentBackendPage(['func' => 'delete', 'id' => $styleSetId]) . '" method="post">'
+    . $styleSetToken->getHiddenField()
+    . $fragment->parse('core/page/section.php')
+    . '</form>';
+echo '<script src="' . rex_escape($utbAsset('js/page-extra-styles.js')) . '"></script>';

@@ -1,208 +1,145 @@
 <?php
 
 /**
- * Custom Widgets Demo Seite
- * Zeigt Live-Demos der verfügbaren Backend-Widgets
+ * Custom Widgets – Demo-Seite
+ * Zeigt Live-Demos der verfügbaren Backend-Widgets (Farbwähler, Icon-Picker) mit Code-Beispielen.
  */
 
 // Widget-Klassen laden
 require_once rex_addon::get('uikit_theme_builder')->getPath('lib/CustomWidgets/PickitColorPickerWidget.php');
 
-$content = '';
+$addon = rex_addon::get('uikit_theme_builder');
 
-// Header
-$content .= '<header class="uk-section uk-section-small">
-    <div class="uk-container uk-container-large">
-        <h1 class="uk-heading-medium">
-            <span uk-icon="icon: palette; ratio: 1.2" class="uk-margin-small-right"></span>
-            Custom Widgets Demo
-        </h1>
-        <p class="uk-text-lead uk-text-muted">Live-Demos der Backend-Widgets für Entwickler</p>
-        
-        <div class="uk-alert uk-alert-primary">
-            <span uk-icon="icon: info" class="uk-margin-small-right"></span>
-            <strong>Dokumentation:</strong> Vollständige Anleitung und Code-Beispiele findest du in der 
-            <a href="' . rex_addon::get('uikit_theme_builder')->getAssetsUrl('') . '../lib/CustomWidgets/README.md" target="_blank">
-                README.md <span uk-icon="icon: external-link; ratio: 0.8"></span>
-            </a>
-        </div>
-    </div>
-</header>';
+// Seiten-Stile und -Skript direkt ausgeben (der Seitenkopf ist bereits ausgegeben)
+$utbAsset = static function (string $file) use ($addon): string {
+    $path = $addon->getAssetsPath($file);
+    return $addon->getAssetsUrl($file) . (is_file($path) ? '?v=' . filemtime($path) : '');
+};
+echo '<link rel="stylesheet" href="' . rex_escape($utbAsset('css/backend-pages.css')) . '">';
 
-// Live Demos
-$content .= '<section class="uk-section">
-    <div class="uk-container uk-container-large">
-        
-        <!-- Pickit Color Picker Demo -->
-        <div class="uk-card uk-card-default uk-card-body uk-margin-large">
-            <h2 class="uk-card-title">
-                🎨 Pickit Color Picker Widget
-                <span class="uk-badge uk-badge-success uk-margin-small-left">v3.0</span>
-            </h2>
-            
-            <div class="uk-grid uk-child-width-1-2@m" uk-grid>
-                <div>
-                    <h4>Basic Color Picker</h4>
-                    ' . PickitColorPickerWidget::render('demo_color1', '#1e87f0') . '
-                </div>
-                <div>
-                    <h4>Mit Alpha-Channel</h4>
-                    ' . PickitColorPickerWidget::render('demo_color2', '#f0506e', ['alpha' => true]) . '
-                </div>
-            </div>
-            
-            <details class="uk-margin-top">
-                <summary class="uk-text-primary" style="cursor: pointer;">
-                    <span uk-icon="icon: code; ratio: 0.8"></span> Code-Snippet anzeigen
-                </summary>
-                <pre class="uk-background-muted uk-padding-small uk-margin-small-top"><code>// Basic Usage
-echo PickitColorPickerWidget::render(\'field_name\', \'#1e87f0\');
+// Icon-Liste für den Icon-Picker (die Extended-Icons-Datei lädt boot.php bereits global)
+$iconBuilder = new UikitThemeBuilder\CustomIconBuilder();
+echo '<div hidden data-utb-available-icons="' . rex_escape(json_encode($iconBuilder->getAllAvailableIcons())) . '"></div>';
+echo '<script src="' . rex_escape($utbAsset('js/page-custom-widgets.js')) . '"></script>';
 
-// Mit Optionen  
-echo PickitColorPickerWidget::render(\'field_name\', \'#f0506e\', [
-    \'alpha\' => true,
-    \'format\' => \'rgb\'
-]);</code></pre>
-            </details>
-        </div>
+$codeSnippet = static function (string $code) use ($addon): string {
+    return '<details class="utb-cw-code">'
+        . '<summary><i class="rex-icon fa-code" aria-hidden="true"></i> ' . $addon->i18n('cw_show_code') . '</summary>'
+        . '<pre><code>' . rex_escape($code) . '</code></pre>'
+        . '</details>';
+};
 
-        <!-- UIkit Icon Picker Demo -->
-        <div class="uk-card uk-card-default uk-card-body uk-margin-large">
-            <h2 class="uk-card-title">
-                🎯 UIkit Icon Picker
-                <span class="uk-badge uk-badge-success uk-margin-small-left">CSS-Klasse</span>
-            </h2>
-            
-            <p class="uk-text-meta">
-                Einfach die Klasse <code>uk-iconpicker</code> verwenden - kein PHP nötig!<br>
-                Unterstützt alle UIkit Standard Icons + Custom Icons automatisch.
-            </p>
-            
-            <div class="uk-grid uk-child-width-1-3@m uk-grid-small" uk-grid>
-                <div>
-                    <label class="uk-form-label" for="utb-demo-nav_icon">Navigation Icon:</label>
-                    <input type="text" class="uk-iconpicker uk-input" id="utb-demo-nav_icon" name="nav_icon" value="menu" />
-                </div>
-                <div>
-                    <label class="uk-form-label" for="utb-demo-social_icon">Social Icon:</label>
-                    <input type="text" class="uk-iconpicker uk-input" id="utb-demo-social_icon" name="social_icon" value="github" />
-                </div>
-                <div>
-                    <label class="uk-form-label" for="utb-demo-custom_icon">Custom Icon:</label>
-                    <input type="text" class="uk-iconpicker uk-input" id="utb-demo-custom_icon" name="custom_icon" value="custom-person" />
-                </div>
-                <div>
-                    <label class="uk-form-label" for="utb-demo-empty_icon">Leer (kein Vorwert):</label>
-                    <input type="text" class="uk-iconpicker uk-input" id="utb-demo-empty_icon" name="empty_icon" value="" placeholder="Icon auswählen..." />
-                </div>
-                <div>
-                    <label class="uk-form-label" for="utb-demo-placeholder_icon">Mit Placeholder:</label>
-                    <input type="text" class="uk-iconpicker uk-input" id="utb-demo-placeholder_icon" name="placeholder_icon" value="" placeholder="Wähle ein Icon..." />
-                </div>
-                <div>
-                    <label class="uk-form-label" for="utb-demo-prefilled_icon">Vorausgefüllt:</label>
-                    <input type="text" class="uk-iconpicker uk-input" id="utb-demo-prefilled_icon" name="prefilled_icon" value="heart" />
-                </div>
-            </div>
-            
-            <details class="uk-margin-top">
-                <summary class="uk-text-primary" style="cursor: pointer;">
-                    <span uk-icon="icon: code; ratio: 0.8"></span> Code-Snippet anzeigen
-                </summary>
-                <pre class="uk-background-muted uk-padding-small uk-margin-small-top"><code>// Einfach die CSS-Klasse verwenden
-&lt;input type="text" class="uk-iconpicker uk-input" name="my_icon" value="heart" /&gt;
+// Einleitung
+$intro = '<p>' . $addon->i18n('cw_intro') . '</p>';
+$intro .= '<p class="utb-cw-docs"><i class="rex-icon fa-book" aria-hidden="true"></i> '
+    . '<a href="' . rex_url::backendPage('uikit_theme_builder/help') . '">' . $addon->i18n('cw_docs') . '</a>'
+    . '</p>';
 
-// Mit Placeholder
-&lt;input type="text" class="uk-iconpicker uk-input" name="my_icon" placeholder="Icon wählen..." /&gt;
+$fragment = new rex_fragment();
+$fragment->setVar('title', $addon->i18n('cw_title'), false);
+$fragment->setVar('body', $intro, false);
+echo $fragment->parse('core/page/section.php');
 
-// Custom Icons funktionieren automatisch
-&lt;input type="text" class="uk-iconpicker uk-input" name="my_icon" value="custom-person" /&gt;
+// --- Farbwähler ------------------------------------------------------------------------------------------------------
+$body = '<div class="row">';
+$body .= '<div class="col-md-6"><h4 class="utb-cw-demo-title">' . $addon->i18n('cw_color_basic') . '</h4>'
+    . PickitColorPickerWidget::render('demo_color1', '#1e87f0') . '</div>';
+$body .= '<div class="col-md-6"><h4 class="utb-cw-demo-title">' . $addon->i18n('cw_color_alpha') . '</h4>'
+    . PickitColorPickerWidget::render('demo_color2', '#f0506e', ['alpha' => true]) . '</div>';
+$body .= '</div>';
+$body .= $codeSnippet(<<<'CODE'
+// Basic usage
+echo PickitColorPickerWidget::render('field_name', '#1e87f0');
 
-// Automatische Initialisierung via JavaScript
-// Kein extra Code nötig - funktioniert out of the box!</code></pre>
-            </details>
-        </div>
+// With options
+echo PickitColorPickerWidget::render('field_name', '#f0506e', [
+    'alpha' => true,
+    'format' => 'rgb'
+]);
+CODE);
 
-        <!-- Integration Examples -->
-        <div class="uk-card uk-card-primary uk-card-body uk-margin-large">
-            <h2 class="uk-card-title uk-text-white">
-                ⚡ Quick Integration
-            </h2>
-            
-            <div class="uk-grid uk-child-width-1-1@s uk-child-width-1-3@m" uk-grid>
-                <div>
-                    <h4 class="uk-text-white">MForm</h4>
-                    <pre class="uk-background-white uk-text-dark uk-padding-small"><code>$mform->addText(\'color\')
+$fragment = new rex_fragment();
+$fragment->setVar('title', '<i class="rex-icon fa-tint" aria-hidden="true"></i> ' . $addon->i18n('cw_color_title') . ' <span class="label label-info">v3.0</span>', false);
+$fragment->setVar('body', $body, false);
+echo $fragment->parse('core/page/section.php');
+
+// --- Icon-Picker -----------------------------------------------------------------------------------------------------
+// name => [Beschriftung, Vorwert, Platzhalter]
+$iconDemos = [
+    'nav_icon' => ['cw_icon_nav', 'menu', ''],
+    'social_icon' => ['cw_icon_social', 'github', ''],
+    'custom_icon' => ['cw_icon_custom', 'custom-person', ''],
+    'empty_icon' => ['cw_icon_empty', '', 'cw_icon_placeholder_select'],
+    'placeholder_icon' => ['cw_icon_with_placeholder', '', 'cw_icon_placeholder_choose'],
+    'prefilled_icon' => ['cw_icon_prefilled', 'heart', ''],
+];
+
+$body = '<p class="help-block">' . $addon->i18n('cw_icon_help') . '</p>';
+$body .= '<div class="row">';
+foreach ($iconDemos as $name => [$labelKey, $value, $placeholderKey]) {
+    $id = 'utb-demo-' . $name;
+    $body .= '<div class="col-sm-6 col-md-4"><div class="form-group">';
+    $body .= '<label class="control-label" for="' . $id . '">' . $addon->i18n($labelKey) . '</label>';
+    $body .= '<input type="text" class="uk-iconpicker uk-input" id="' . $id . '" name="' . $name . '" value="' . rex_escape($value) . '"'
+        . ('' !== $placeholderKey ? ' placeholder="' . rex_escape(rex_i18n::rawMsg('uikit_theme_builder_' . $placeholderKey)) . '"' : '') . '>';
+    $body .= '</div></div>';
+}
+$body .= '</div>';
+$body .= $codeSnippet(<<<'CODE'
+// Just use the CSS class
+<input type="text" class="uk-iconpicker uk-input" name="my_icon" value="heart" />
+
+// With placeholder
+<input type="text" class="uk-iconpicker uk-input" name="my_icon" placeholder="Choose an icon…" />
+
+// Custom icons work automatically
+<input type="text" class="uk-iconpicker uk-input" name="my_icon" value="custom-person" />
+
+// Initialised automatically via JavaScript – no extra code needed
+CODE);
+
+$fragment = new rex_fragment();
+$fragment->setVar('title', '<i class="rex-icon fa-star" aria-hidden="true"></i> ' . $addon->i18n('cw_icon_title') . ' <span class="label label-info">' . $addon->i18n('cw_css_class') . '</span>', false);
+$fragment->setVar('body', $body, false);
+echo $fragment->parse('core/page/section.php');
+
+// --- Einbindung ------------------------------------------------------------------------------------------------------
+$examples = [
+    'MForm' => <<<'CODE'
+$mform->addText('color')
       ->setNote(PickitColorPickerWidget::render(
-          \'color\', \'#1e87f0\'
-      ));</code></pre>
-                </div>
-                <div>
-                    <h4 class="uk-text-white">Direkt in Modulen</h4>
-                    <pre class="uk-background-white uk-text-dark uk-padding-small"><code>echo PickitColorPickerWidget::render(
-    \'brand_color\', 
-    $this->getValue(\'color\')
-);</code></pre>
-                </div>
-                <div>
-                    <h4 class="uk-text-white">Icon Selection</h4>
-                    <pre class="uk-background-white uk-text-dark uk-padding-small"><code>// CSS-Klasse (empfohlen)
-&lt;input type="text" 
-       class="uk-iconpicker uk-input" 
-       name="icon" 
-       value="heart" /&gt;
+          'color', '#1e87f0'
+      ));
+CODE,
+    rex_i18n::rawMsg('uikit_theme_builder_cw_integration_modules') => <<<'CODE'
+echo PickitColorPickerWidget::render(
+    'brand_color',
+    $this->getValue('color')
+);
+CODE,
+    rex_i18n::rawMsg('uikit_theme_builder_cw_integration_icons') => <<<'CODE'
+// CSS class (recommended)
+<input type="text"
+       class="uk-iconpicker uk-input"
+       name="icon"
+       value="heart" />
 
 // In MForm/MBlock
-$mform->addTextField(\'icon\')
+$mform->addTextField('icon')
       ->setAttributes([
-          \'class\' => \'uk-iconpicker\'
-      ]);</code></pre>
-                </div>
-            </div>
-        </div>
+          'class' => 'uk-iconpicker'
+      ]);
+CODE,
+];
 
-        <!-- Footer Info -->
-        <div class="uk-alert uk-alert-success">
-            <span uk-icon="icon: check" class="uk-margin-small-right"></span>
-            <strong>Assets automatisch geladen:</strong> Alle benötigten CSS/JS Dateien werden über boot.php global geladen.
-            Einfach die Widgets verwenden - keine weitere Konfiguration nötig!
-        </div>
-        
-    </div>
-</section>';
-
-// Navigation Breadcrumb
-$fragment = new rex_fragment();
-$fragment->setVar('title', 'Custom Widgets Demo');
-$fragment->setVar('breadcrumb', [
-    'UIkit Theme Builder' => rex_url::backendPage('uikit_theme_builder'),
-    'Custom Widgets' => ''
-]);
-
-echo $fragment->parse('core/page/section.php');
-echo $content;
-
-// Extended Icons laden (enthält ALLE Icons: UIkit Standard + Custom)
-$iconBuilder = new UikitThemeBuilder\CustomIconBuilder();
-if ($iconBuilder->hasExtendedIcons()) {
-    echo '<script src="' . $iconBuilder->getExtendedIconsUrl() . '"></script>';
+$body = '<div class="row">';
+foreach ($examples as $title => $code) {
+    $body .= '<div class="col-md-4"><h4 class="utb-cw-demo-title">' . rex_escape($title) . '</h4><pre><code>' . rex_escape($code) . '</code></pre></div>';
 }
+$body .= '</div>';
+$body .= '<p class="help-block"><i class="rex-icon fa-check" aria-hidden="true"></i> ' . $addon->i18n('cw_assets_note') . '</p>';
 
-// Icon-Liste für Icon Picker bereitstellen
-$availableIcons = $iconBuilder->getAllAvailableIcons();
-echo '<script>window.uikitAvailableIcons = ' . json_encode($availableIcons) . ';</script>';
-
-// Icon Picker manuell initialisieren
-echo '<script>
-document.addEventListener("DOMContentLoaded", function() {
-    if (window.UIKIT_THEME_BUILDER_DEBUG) {
-        console.log("Available Icons:", window.uikitAvailableIcons);
-    }
-    if (window.UikitIconPicker) {
-        window.UikitIconPicker.init();
-        if (window.UIKIT_THEME_BUILDER_DEBUG) {
-            console.log("Icon Picker initialized");
-        }
-    }
-});
-</script>';
+$fragment = new rex_fragment();
+$fragment->setVar('title', '<i class="rex-icon fa-bolt" aria-hidden="true"></i> ' . $addon->i18n('cw_integration_title'), false);
+$fragment->setVar('body', $body, false);
+echo $fragment->parse('core/page/section.php');

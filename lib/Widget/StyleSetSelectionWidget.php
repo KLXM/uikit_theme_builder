@@ -18,7 +18,7 @@ class StyleSetSelectionWidget extends AbstractWidget
 
     public function getName(): string
     {
-        return 'Style-Sets';
+        return self::t('style_sets_name');
     }
 
     public function getKey(): string
@@ -33,7 +33,7 @@ class StyleSetSelectionWidget extends AbstractWidget
 
     public function getDescription(): string
     {
-        return 'Wähle die Style-Sets aus, die in diesem Theme verfügbar sein sollen.';
+        return self::t('style_sets_desc');
     }
 
     public function getFields(): array
@@ -41,8 +41,8 @@ class StyleSetSelectionWidget extends AbstractWidget
         return [
             'selected_style_sets' => [
                 'type' => 'checkbox',
-                'label' => 'Ausgewählte Style-Sets',
-                'description' => 'Style-Sets die in diesem Theme verfügbar sein sollen'
+                'label' => self::t('style_sets_selected_style_sets_label'),
+                'description' => self::t('style_sets_selected_style_sets_description')
             ]
         ];
     }
@@ -95,9 +95,9 @@ class StyleSetSelectionWidget extends AbstractWidget
         
         // Info-Box
         $output .= '<div class="uk-alert uk-alert-primary uk-margin-small">';
-        $output .= '<h5><span uk-icon="info"></span> Extra Style-Sets</h5>';
-        $output .= '<p>Style-Sets werden separat verwaltet und können hier für dieses Theme ausgewählt werden. ';
-        $output .= '<a href="' . \rex_url::backendPage('uikit_theme_builder/extra_styles') . '" target="_blank">Zur Style-Sets Verwaltung <span uk-icon="external-link"></span></a></p>';
+        $output .= '<h5><span uk-icon="info"></span> ' . \rex_escape(self::t('style_sets_info_title')) . '</h5>';
+        $output .= '<p>' . \rex_escape(self::t('style_sets_info_text')) . ' ';
+        $output .= '<a href="' . \rex_url::backendPage('uikit_theme_builder/extra_styles') . '" target="_blank">' . \rex_escape(self::t('style_sets_manage_link')) . ' <span uk-icon="external-link"></span></a></p>';
         $output .= '</div>';
         
         // Hidden Field damit der Key immer im POST ist (auch bei keiner Auswahl)
@@ -105,9 +105,9 @@ class StyleSetSelectionWidget extends AbstractWidget
 
         if (empty($styleSets)) {
             $output .= '<div class="uk-alert uk-alert-warning">';
-            $output .= '<h6>Keine Style-Sets verfügbar</h6>';
-            $output .= '<p>Es sind noch keine Style-Sets erstellt worden. ';
-            $output .= '<a href="' . \rex_url::backendPage('uikit_theme_builder/extra_styles', ['func' => 'add']) . '" target="_blank">Erstes Style-Set erstellen <span uk-icon="plus"></span></a></p>';
+            $output .= '<h6>' . \rex_escape(self::t('style_sets_none_title')) . '</h6>';
+            $output .= '<p>' . \rex_escape(self::t('style_sets_none_text')) . ' ';
+            $output .= '<a href="' . \rex_url::backendPage('uikit_theme_builder/extra_styles', ['func' => 'add']) . '" target="_blank">' . \rex_escape(self::t('style_sets_create_first')) . ' <span uk-icon="plus"></span></a></p>';
             $output .= '</div>';
             return $output;
         }
@@ -136,7 +136,7 @@ class StyleSetSelectionWidget extends AbstractWidget
             }
             
             $output .= '</div>';
-            $output .= '<span class="uk-badge">' . $stylesCount . ' Style' . ($stylesCount != 1 ? 's' : '') . '</span>';
+            $output .= '<span class="uk-badge">' . \rex_escape(self::t($stylesCount != 1 ? 'style_sets_count_plural' : 'style_sets_count_singular', (string) $stylesCount)) . '</span>';
             $output .= '</label>';
             $output .= '</div>';
             
@@ -162,7 +162,7 @@ class StyleSetSelectionWidget extends AbstractWidget
                 }
                 
                 if ($stylesCount > 3) {
-                    $output .= '<div class="style-preview-chip uk-text-muted">+' . ($stylesCount - 3) . ' weitere</div>';
+                    $output .= '<div class="style-preview-chip uk-text-muted">+' . \rex_escape(self::t('style_sets_more', (string) ($stylesCount - 3))) . '</div>';
                 }
                 
                 $output .= '</div>';

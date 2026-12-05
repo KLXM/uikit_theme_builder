@@ -8,6 +8,7 @@ use UikitThemeBuilder\CustomIconManager;
 use UikitThemeBuilder\CustomIconBuilder;
 use UikitThemeBuilder\IconImporter;
 
+$addon = rex_addon::get('uikit_theme_builder');
 $iconManager = new CustomIconManager();
 $iconBuilder = new CustomIconBuilder();
 
@@ -45,9 +46,9 @@ if ($action === 'import' && rex_post('submit_import', 'boolean')) {
             // Icons neu kompilieren nach Import
             $iconBuilder->rebuild();
             
-            $msg = "Import erfolgreich: {$result['imported_count']} Icons importiert";
+            $msg = $addon->i18n('icons_import_success', (int) $result['imported_count']);
             if (!empty($result['warnings'])) {
-                $msg .= '<br><strong>Warnungen:</strong><ul>';
+                $msg .= '<br><strong>' . $addon->i18n('icons_warnings') . '</strong><ul>';
                 foreach ($result['warnings'] as $warning) {
                     $msg .= '<li>' . rex_escape($warning) . '</li>';
                 }
@@ -55,9 +56,9 @@ if ($action === 'import' && rex_post('submit_import', 'boolean')) {
             }
             $message = rex_view::success($msg);
         } else {
-            $msg = 'Fehler beim Import';
+            $msg = $addon->i18n('icons_import_error');
             if (!empty($result['errors'])) {
-                $msg .= ':<ul>';
+                $msg .= '<ul>';
                 foreach ($result['errors'] as $error) {
                     $msg .= '<li>' . rex_escape($error) . '</li>';
                 }
@@ -66,7 +67,7 @@ if ($action === 'import' && rex_post('submit_import', 'boolean')) {
             $message = rex_view::error($msg);
         }
     } else {
-        $message = rex_view::error('Bitte wähle eine Datei aus (ZIP oder SVG).');
+        $message = rex_view::error($addon->i18n('icons_import_no_file'));
     }
 }
 
@@ -103,7 +104,7 @@ if ($action === 'upload_code' && rex_post('submit_code', 'boolean')) {
             $message = rex_view::error($result['message']);
         }
     } else {
-        $message = rex_view::error('Bitte gib SVG-Code und Icon-Namen ein.');
+        $message = rex_view::error($addon->i18n('icons_code_missing'));
     }
 }
 
@@ -122,13 +123,13 @@ if ($action === 'upload' && rex_post('submit', 'boolean')) {
             $message = rex_view::error($result['message']);
         }
     } else {
-        $message = rex_view::error('Bitte wähle eine SVG-Datei aus.');
+        $message = rex_view::error($addon->i18n('icons_upload_no_file'));
     }
 }
 
 // Delete Icon
 if ($action === 'delete' && !$iconActionToken->isValid()) {
-    $message = rex_view::error('Das Icon wurde nicht gelöscht: Sicherheitstoken ungültig oder abgelaufen. Bitte lade die Seite neu und versuche es noch einmal.');
+    $message = rex_view::error($addon->i18n('icons_delete_token_invalid'));
 } elseif ($action === 'delete') {
     $name = rex_request('icon', 'string');
     if (!empty($name)) {
@@ -146,10 +147,10 @@ if ($action === 'rebuild') {
     $result = $iconBuilder->rebuild();
     if ($result['success']) {
         $message = rex_view::success(
-            "Icons neu kompiliert!<br>" .
-            "UIkit Icons: {$result['uikit_count']}<br>" .
-            "Custom Icons: {$result['custom_count']}<br>" .
-            "Gesamt: {$result['total_count']}"
+            $addon->i18n('icons_rebuild_success') . '<br>'
+            . $addon->i18n('icons_rebuild_uikit', (int) $result['uikit_count']) . '<br>'
+            . $addon->i18n('icons_rebuild_custom', (int) $result['custom_count']) . '<br>'
+            . $addon->i18n('icons_rebuild_total', (int) $result['total_count'])
         );
     } else {
         $message = rex_view::error($result['message']);
@@ -179,9 +180,9 @@ if ($action === 'renormalize') {
     }
     
     if (empty($errors)) {
-        $message = rex_view::success("$count Icons erfolgreich neu normalisiert und kompiliert");
+        $message = rex_view::success($addon->i18n('icons_renormalize_success', $count));
     } else {
-        $message = rex_view::warning("$count Icons normalisiert, aber mit Fehlern:<br>" . implode('<br>', $errors));
+        $message = rex_view::warning($addon->i18n('icons_renormalize_partial', $count) . '<br>' . implode('<br>', array_map('rex_escape', $errors)));
     }
 }
 
@@ -191,6 +192,36 @@ echo $message;
 $stats = $iconManager->getStats();
 $customIcons = $iconManager->getCustomIcons();
 
+// Kategorien und Icon-Bibliotheken (Bibliotheksnamen und Lizenzen werden nicht übersetzt)
+$iconCategories = [
+    'custom' => 'Custom',
+    'brands' => 'Brands',
+    'interface' => 'Interface',
+    'navigation' => 'Navigation',
+];
+$renderCategoryOptions = static function () use ($iconCategories): string {
+    $html = '';
+    foreach ($iconCategories as $value => $label) {
+        $html .= '<option value="' . rex_escape($value) . '">' . rex_escape($label) . '</option>';
+    }
+    return $html;
+};
+$iconLibraries = [
+    ['https://fontawesome.com/search?o=r&m=free', 'Font Awesome', '2.000+ Icons (Free)', 'icons_lib_fontawesome'],
+    ['https://heroicons.com', 'Heroicons', '292 Icons (MIT)', 'icons_lib_heroicons'],
+    ['https://feathericons.com', 'Feather Icons', '287 Icons (MIT)', 'icons_lib_feather'],
+    ['https://remixicon.com', 'Remix Icon', '2.800+ Icons (Apache)', 'icons_lib_remix'],
+    ['https://phosphoricons.com', 'Phosphor Icons', '1.200+ Icons (MIT)', 'icons_lib_phosphor'],
+    ['https://lucide.dev', 'Lucide', '1.400+ Icons (ISC)', 'icons_lib_lucide'],
+    ['https://tabler.io/icons', 'Tabler Icons', '5.200+ Icons (MIT)', 'icons_lib_tabler'],
+    ['https://icons.getbootstrap.com', 'Bootstrap Icons', '2.000+ Icons (MIT)', 'icons_lib_bootstrap'],
+    ['https://iconoir.com', 'Iconoir', '1.500+ Icons (MIT)', 'icons_lib_iconoir'],
+];
+
+$nameHelp = $addon->i18n('icons_name_pattern');
+$namePlaceholder = $addon->i18n('icons_name_placeholder');
+$tagsLabel = $addon->i18n('icons_tags');
+
 // Header
 $content .= '<div class="utb-page utb-icons-page">';
 $content .= '<header class="utb-icons-header uk-section uk-section-small">
@@ -199,18 +230,18 @@ $content .= '<header class="utb-icons-header uk-section uk-section-small">
             <div>
                 <h1 class="utb-icons-title">
                     <span uk-icon="icon: star; ratio: 1.2" class="uk-margin-small-right utb-accent" aria-hidden="true"></span>
-                    Custom Icons
+                    ' . $addon->i18n('icons_title') . '
                 </h1>
-                <p class="utb-icons-lead">Eigene SVG-Icons für UIkit</p>
+                <p class="utb-icons-lead">' . $addon->i18n('icons_lead') . '</p>
             </div>
             <div class="utb-stats">
                 <div>
                     <div class="utb-stat-value">' . (int) $stats['total'] . '</div>
-                    <div class="utb-stat-label">Custom Icons</div>
+                    <div class="utb-stat-label">' . $addon->i18n('icons_stat_count') . '</div>
                 </div>
                 <div>
                     <div class="utb-stat-value">' . round($stats['total_size'] / 1024, 1) . ' KB</div>
-                    <div class="utb-stat-label">Gesamt</div>
+                    <div class="utb-stat-label">' . $addon->i18n('icons_stat_size') . '</div>
                 </div>
             </div>
         </div>
@@ -223,33 +254,30 @@ $content .= '<section class="uk-section uk-section-small">
         <div class="utb-info uk-alert">
             <div class="uk-grid-small" uk-grid>
                 <div class="uk-width-1-1 uk-width-expand@m">
-                    <h2 class="utb-info-title uk-margin-remove"><span uk-icon="info" aria-hidden="true"></span> So funktioniert es</h2>
+                    <h2 class="utb-info-title uk-margin-remove"><span uk-icon="info" aria-hidden="true"></span> ' . $addon->i18n('icons_howto_title') . '</h2>
                     <ol class="uk-margin-small-top">
-                        <li>SVG-Icon hochladen (max. 50KB)</li>
-                        <li>Icon wird automatisch normalisiert (width/height 20, originale viewBox bleibt erhalten)</li>
-                        <li>Icons werden zu UIkit hinzugefügt</li>
-                        <li>Verwendung: <code class="utb-code">&lt;span uk-icon="custom-mein-icon"&gt;&lt;/span&gt;</code></li>
+                        <li>' . $addon->i18n('icons_howto_step1') . '</li>
+                        <li>' . $addon->i18n('icons_howto_step2') . '</li>
+                        <li>' . $addon->i18n('icons_howto_step3') . '</li>
+                        <li>' . $addon->i18n('icons_howto_step4') . ' <code class="utb-code">&lt;span uk-icon="custom-my-icon"&gt;&lt;/span&gt;</code></li>
                     </ol>
                 </div>
                 <div class="uk-width-1-1 uk-width-auto@m">
                     <div class="utb-icon-actions">
-                        <!-- Hauptfunktionen -->
                         <div class="uk-button-group">
-                            <a href="' . rex_url::currentBackendPage(['action' => 'rebuild']) . '" class="utb-btn-primary uk-button uk-button-primary">
-                                <span uk-icon="refresh" aria-hidden="true"></span> Kompilieren
+                            <a href="' . rex_url::currentBackendPage(['action' => 'rebuild']) . '" class="utb-btn-primary uk-button uk-button-primary" uk-tooltip="title: ' . $addon->i18n('icons_rebuild_help') . '">
+                                <span uk-icon="refresh" aria-hidden="true"></span> ' . $addon->i18n('icons_rebuild') . '
                             </a>
-                            <a href="' . rex_url::currentBackendPage(['action' => 'renormalize']) . '" class="utb-btn-primary uk-button uk-button-primary">
-                                <span uk-icon="cog" aria-hidden="true"></span> Normalisieren
+                            <a href="' . rex_url::currentBackendPage(['action' => 'renormalize']) . '" class="utb-btn-primary uk-button uk-button-primary" uk-tooltip="title: ' . $addon->i18n('icons_renormalize_help') . '">
+                                <span uk-icon="cog" aria-hidden="true"></span> ' . $addon->i18n('icons_renormalize') . '
                             </a>
                         </div>
-                        
-                        <!-- Import/Export -->
                         <div class="uk-button-group">
-                            <button class="utb-btn-default uk-button uk-button-default uk-button-small" type="button" onclick="UIkit.modal(\'#import-modal\').show()">
-                                <span uk-icon="cloud-upload"></span> Importieren
+                            <button class="utb-btn-default uk-button uk-button-default uk-button-small" type="button" uk-toggle="target: #import-modal">
+                                <span uk-icon="cloud-upload" aria-hidden="true"></span> ' . $addon->i18n('icons_import') . '
                             </button>
                             <a href="' . rex_url::backendController(['rex-api-call' => 'uikit_icons_export']) . '" class="utb-btn-default uk-button uk-button-default uk-button-small">
-                                <span uk-icon="cloud-download"></span> Exportieren
+                                <span uk-icon="cloud-download" aria-hidden="true"></span> ' . $addon->i18n('icons_export') . '
                             </a>
                         </div>
                     </div>
@@ -262,225 +290,147 @@ $content .= '<section class="uk-section uk-section-small">
 // Upload-Formular
 $content .= '<section class="uk-section uk-section-small">
     <div class="uk-container uk-container-large">
-        
+
         <ul class="utb-tabs" uk-tab>
-            <li><a href="#"><span uk-icon="upload"></span> Datei hochladen</a></li>
-            <li><a href="#"><span uk-icon="code"></span> SVG-Code einfügen</a></li>
-            <li><a href="#"><span uk-icon="world"></span> Icon-Quellen</a></li>
+            <li><a href="#"><span uk-icon="upload" aria-hidden="true"></span> ' . $addon->i18n('icons_tab_upload') . '</a></li>
+            <li><a href="#"><span uk-icon="code" aria-hidden="true"></span> ' . $addon->i18n('icons_tab_code') . '</a></li>
+            <li><a href="#"><span uk-icon="world" aria-hidden="true"></span> ' . $addon->i18n('icons_tab_sources') . '</a></li>
         </ul>
 
         <div class="uk-switcher">
-            <!-- Tab 1: File Upload -->
+            <!-- Tab 1: Datei hochladen -->
             <div>
                 <div class="utb-card uk-card uk-card-default">
                     <div class="uk-card-header">
                         <h2 class="uk-card-title utb-card-heading">
-                            <span uk-icon="upload"></span> Icon-Datei hochladen
+                            <span uk-icon="upload" aria-hidden="true"></span> ' . $addon->i18n('icons_upload_title') . '
                         </h2>
                     </div>
                     <div class="uk-card-body">
                         <form method="post" enctype="multipart/form-data">
                             <input type="hidden" name="action" value="upload" />
-                            
+
                             <div class="uk-grid-small" uk-grid>
                                 <div class="uk-width-1-1 uk-width-1-3@m">
-                                    <label class="uk-form-label" for="utb-icon-file">Icon-Datei (SVG)</label>
-                                    <div uk-form-custom>
+                                    <label class="uk-form-label" for="utb-icon-file">' . $addon->i18n('icons_file_label') . '</label>
+                                    <div uk-form-custom="target: true" class="uk-width-1-1">
                                         <input type="file" name="icon_file" id="utb-icon-file" accept=".svg" required />
                                         <button class="uk-button uk-button-default uk-width-1-1" type="button" tabindex="-1">
-                                            <span uk-icon="cloud-upload"></span> Datei wählen
+                                            <span uk-icon="cloud-upload" aria-hidden="true"></span> ' . $addon->i18n('icons_choose_file') . '
                                         </button>
                                     </div>
-                                    <div class="uk-text-meta uk-margin-small-top">Max. 50KB, nur SVG</div>
+                                    <div class="uk-text-meta uk-margin-small-top">' . $addon->i18n('icons_file_help') . '</div>
                                 </div>
-                                
+
                                 <div class="uk-width-1-1 uk-width-1-3@m">
-                                    <label class="uk-form-label" for="utb-icon-name">Icon-Name</label>
-                                    <input type="text" name="icon_name" id="utb-icon-name" class="uk-input" placeholder="z.B. my-logo" required 
-                                           pattern="[a-z0-9-]+" title="Nur Kleinbuchstaben, Zahlen und Bindestriche" />
-                                    <div class="uk-text-meta uk-margin-small-top">Nur a-z, 0-9, -</div>
+                                    <label class="uk-form-label" for="utb-icon-name">' . $addon->i18n('icons_name') . '</label>
+                                    <input type="text" name="icon_name" id="utb-icon-name" class="uk-input" placeholder="' . $namePlaceholder . '" required
+                                           pattern="[a-z0-9-]+" title="' . $nameHelp . '" />
+                                    <div class="uk-text-meta uk-margin-small-top">' . $nameHelp . '</div>
                                 </div>
-                                
+
                                 <div class="uk-width-1-2@s uk-width-1-6@m">
-                                    <label class="uk-form-label" for="utb-icon-category">Kategorie</label>
-                                    <select name="icon_category" id="utb-icon-category" class="uk-select">
-                                        <option value="custom">Custom</option>
-                                        <option value="brands">Brands</option>
-                                        <option value="interface">Interface</option>
-                                        <option value="navigation">Navigation</option>
-                                    </select>
+                                    <label class="uk-form-label" for="utb-icon-category">' . $addon->i18n('icons_category') . '</label>
+                                    <select name="icon_category" id="utb-icon-category" class="uk-select">' . $renderCategoryOptions() . '</select>
                                 </div>
-                                
+
                                 <div class="uk-width-1-2@s uk-width-1-6@m">
-                                    <label class="uk-form-label" for="utb-icon-tags">Tags (kommagetrennt)</label>
+                                    <label class="uk-form-label" for="utb-icon-tags">' . $tagsLabel . '</label>
                                     <input type="text" name="icon_tags" id="utb-icon-tags" class="uk-input" placeholder="logo,brand" />
                                 </div>
                             </div>
-                            
+
                             <div class="uk-margin-top">
                                 <button type="submit" name="submit" value="1" class="uk-button uk-button-primary">
-                                    <span uk-icon="check"></span> Icon hochladen
+                                    <span uk-icon="check" aria-hidden="true"></span> ' . $addon->i18n('icons_upload_submit') . '
                                 </button>
                             </div>
                         </form>
                     </div>
                 </div>
             </div>
-            
-            <!-- Tab 2: SVG Code -->
+
+            <!-- Tab 2: SVG-Code -->
             <div>
                 <div class="utb-card uk-card uk-card-default">
                     <div class="uk-card-header">
                         <h2 class="uk-card-title utb-card-heading">
-                            <span uk-icon="code"></span> SVG-Code einfügen
+                            <span uk-icon="code" aria-hidden="true"></span> ' . $addon->i18n('icons_tab_code') . '
                         </h2>
                     </div>
                     <div class="uk-card-body">
                         <form method="post">
                             <input type="hidden" name="action" value="upload_code" />
-                            
+
                             <div class="uk-margin">
-                                <label class="uk-form-label" for="utb-svg-code">SVG-Code</label>
-                                <textarea name="svg_code" id="utb-svg-code" class="uk-textarea" rows="8" required 
+                                <label class="uk-form-label" for="utb-svg-code">' . $addon->i18n('icons_svg_code') . '</label>
+                                <textarea name="svg_code" id="utb-svg-code" class="uk-textarea" rows="8" required aria-describedby="utb-svg-code-help"
                                           placeholder="<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 20 20&quot;>...</svg>"></textarea>
-                                <div class="uk-text-meta uk-margin-small-top">
-                                    <span uk-icon="icon: info; ratio: 0.7"></span>
-                                    Füge hier deinen kompletten SVG-Code ein (z.B. von FontAwesome, Heroicons, etc.)
+                                <div id="utb-svg-code-help" class="uk-text-meta uk-margin-small-top">
+                                    <span uk-icon="icon: info; ratio: 0.7" aria-hidden="true"></span>
+                                    ' . $addon->i18n('icons_svg_code_help') . '
                                 </div>
                             </div>
-                            
+
                             <div class="uk-grid-small" uk-grid>
                                 <div class="uk-width-1-1 uk-width-1-2@m">
-                                    <label class="uk-form-label" for="utb-icon-name-code">Icon-Name</label>
-                                    <input type="text" name="icon_name_code" id="utb-icon-name-code" class="uk-input" placeholder="z.B. my-logo" required 
-                                           pattern="[a-z0-9-]+" title="Nur Kleinbuchstaben, Zahlen und Bindestriche" />
-                                    <div class="uk-text-meta uk-margin-small-top">Nur a-z, 0-9, -</div>
+                                    <label class="uk-form-label" for="utb-icon-name-code">' . $addon->i18n('icons_name') . '</label>
+                                    <input type="text" name="icon_name_code" id="utb-icon-name-code" class="uk-input" placeholder="' . $namePlaceholder . '" required
+                                           pattern="[a-z0-9-]+" title="' . $nameHelp . '" />
+                                    <div class="uk-text-meta uk-margin-small-top">' . $nameHelp . '</div>
                                 </div>
-                                
+
                                 <div class="uk-width-1-2@s uk-width-1-4@m">
-                                    <label class="uk-form-label" for="utb-icon-category-code">Kategorie</label>
-                                    <select name="icon_category_code" id="utb-icon-category-code" class="uk-select">
-                                        <option value="custom">Custom</option>
-                                        <option value="brands">Brands</option>
-                                        <option value="interface">Interface</option>
-                                        <option value="navigation">Navigation</option>
-                                    </select>
+                                    <label class="uk-form-label" for="utb-icon-category-code">' . $addon->i18n('icons_category') . '</label>
+                                    <select name="icon_category_code" id="utb-icon-category-code" class="uk-select">' . $renderCategoryOptions() . '</select>
                                 </div>
-                                
+
                                 <div class="uk-width-1-2@s uk-width-1-4@m">
-                                    <label class="uk-form-label" for="utb-icon-tags-code">Tags (kommagetrennt)</label>
+                                    <label class="uk-form-label" for="utb-icon-tags-code">' . $tagsLabel . '</label>
                                     <input type="text" name="icon_tags_code" id="utb-icon-tags-code" class="uk-input" placeholder="logo,brand" />
                                 </div>
                             </div>
-                            
+
                             <div class="uk-margin-top">
                                 <button type="submit" name="submit_code" value="1" class="uk-button uk-button-primary">
-                                    <span uk-icon="check"></span> SVG-Code hochladen
+                                    <span uk-icon="check" aria-hidden="true"></span> ' . $addon->i18n('icons_code_submit') . '
                                 </button>
                             </div>
                         </form>
                     </div>
                 </div>
             </div>
-            
+
             <!-- Tab 3: Icon-Quellen -->
             <div>
                 <div class="utb-card uk-card uk-card-default">
                     <div class="uk-card-header">
                         <h2 class="uk-card-title utb-card-heading">
-                            <span uk-icon="world"></span> Kostenlose Icon-Bibliotheken
+                            <span uk-icon="world" aria-hidden="true"></span> ' . $addon->i18n('icons_sources_title') . '
                         </h2>
                     </div>
                     <div class="uk-card-body">
-                        <p class="utb-muted">Kostenlose SVG-Icon-Bibliotheken zum Download:</p>
-                        <div class="uk-grid-small uk-child-width-1-2@s uk-child-width-1-3@m" uk-grid>
+                        <p class="utb-muted">' . $addon->i18n('icons_sources_intro') . '</p>
+                        <div class="uk-grid-small uk-child-width-1-2@s uk-child-width-1-3@m" uk-grid>';
+foreach ($iconLibraries as [$libUrl, $libName, $libCount, $libNoteKey]) {
+    $content .= '
                             <div>
-                                <a href="https://fontawesome.com/search?o=r&m=free" target="_blank" rel="noopener" class="uk-link-reset">
+                                <a href="' . rex_escape($libUrl) . '" target="_blank" rel="noopener" class="uk-link-reset">
                                     <div class="utb-card uk-card uk-card-small uk-card-default uk-card-hover uk-card-body">
-                                        <h3 class="utb-lib-title uk-margin-small-bottom">Font Awesome</h3>
-                                        <p class="utb-muted uk-text-small uk-margin-remove">2.000+ Icons (Free)</p>
-                                        <p class="uk-text-small uk-margin-small-top">SVG-Download via Icon-Detail-Seite</p>
+                                        <h3 class="utb-lib-title uk-margin-small-bottom">' . rex_escape($libName) . '</h3>
+                                        <p class="utb-muted uk-text-small uk-margin-remove">' . rex_escape($libCount) . '</p>
+                                        <p class="uk-text-small uk-margin-small-top">' . $addon->i18n($libNoteKey) . '</p>
                                     </div>
                                 </a>
-                            </div>
-                            <div>
-                                <a href="https://heroicons.com" target="_blank" rel="noopener" class="uk-link-reset">
-                                    <div class="utb-card uk-card uk-card-small uk-card-default uk-card-hover uk-card-body">
-                                        <h3 class="utb-lib-title uk-margin-small-bottom">Heroicons</h3>
-                                        <p class="utb-muted uk-text-small uk-margin-remove">292 Icons (MIT)</p>
-                                        <p class="uk-text-small uk-margin-small-top">Copy/Paste SVG direkt verfügbar</p>
-                                    </div>
-                                </a>
-                            </div>
-                            <div>
-                                <a href="https://feathericons.com" target="_blank" rel="noopener" class="uk-link-reset">
-                                    <div class="utb-card uk-card uk-card-small uk-card-default uk-card-hover uk-card-body">
-                                        <h3 class="utb-lib-title uk-margin-small-bottom">Feather Icons</h3>
-                                        <p class="utb-muted uk-text-small uk-margin-remove">287 Icons (MIT)</p>
-                                        <p class="uk-text-small uk-margin-small-top">Minimalistisches Icon-Set</p>
-                                    </div>
-                                </a>
-                            </div>
-                            <div>
-                                <a href="https://remixicon.com" target="_blank" rel="noopener" class="uk-link-reset">
-                                    <div class="utb-card uk-card uk-card-small uk-card-default uk-card-hover uk-card-body">
-                                        <h3 class="utb-lib-title uk-margin-small-bottom">Remix Icon</h3>
-                                        <p class="utb-muted uk-text-small uk-margin-remove">2.800+ Icons (Apache)</p>
-                                        <p class="uk-text-small uk-margin-small-top">Open-Source-Bibliothek</p>
-                                    </div>
-                                </a>
-                            </div>
-                            <div>
-                                <a href="https://phosphoricons.com" target="_blank" rel="noopener" class="uk-link-reset">
-                                    <div class="utb-card uk-card uk-card-small uk-card-default uk-card-hover uk-card-body">
-                                        <h3 class="utb-lib-title uk-margin-small-bottom">Phosphor Icons</h3>
-                                        <p class="utb-muted uk-text-small uk-margin-remove">1.200+ Icons (MIT)</p>
-                                        <p class="uk-text-small uk-margin-small-top">6 Gewichtsvarianten</p>
-                                    </div>
-                                </a>
-                            </div>
-                            <div>
-                                <a href="https://lucide.dev" target="_blank" rel="noopener" class="uk-link-reset">
-                                    <div class="utb-card uk-card uk-card-small uk-card-default uk-card-hover uk-card-body">
-                                        <h3 class="utb-lib-title uk-margin-small-bottom">Lucide</h3>
-                                        <p class="utb-muted uk-text-small uk-margin-remove">1.400+ Icons (ISC)</p>
-                                        <p class="uk-text-small uk-margin-small-top">Feather Icons Fork</p>
-                                    </div>
-                                </a>
-                            </div>
-                            <div>
-                                <a href="https://tabler.io/icons" target="_blank" rel="noopener" class="uk-link-reset">
-                                    <div class="utb-card uk-card uk-card-small uk-card-default uk-card-hover uk-card-body">
-                                        <h3 class="utb-lib-title uk-margin-small-bottom">Tabler Icons</h3>
-                                        <p class="utb-muted uk-text-small uk-margin-remove">5.200+ Icons (MIT)</p>
-                                        <p class="uk-text-small uk-margin-small-top">Umfangreichste Sammlung</p>
-                                    </div>
-                                </a>
-                            </div>
-                            <div>
-                                <a href="https://icons.getbootstrap.com" target="_blank" rel="noopener" class="uk-link-reset">
-                                    <div class="utb-card uk-card uk-card-small uk-card-default uk-card-hover uk-card-body">
-                                        <h3 class="utb-lib-title uk-margin-small-bottom">Bootstrap Icons</h3>
-                                        <p class="utb-muted uk-text-small uk-margin-remove">2.000+ Icons (MIT)</p>
-                                        <p class="uk-text-small uk-margin-small-top">Framework-unabhängig</p>
-                                    </div>
-                                </a>
-                            </div>
-                            <div>
-                                <a href="https://iconoir.com" target="_blank" rel="noopener" class="uk-link-reset">
-                                    <div class="utb-card uk-card uk-card-small uk-card-default uk-card-hover uk-card-body">
-                                        <h3 class="utb-lib-title uk-margin-small-bottom">Iconoir</h3>
-                                        <p class="utb-muted uk-text-small uk-margin-remove">1.500+ Icons (MIT)</p>
-                                        <p class="uk-text-small uk-margin-small-top">Elegantes Design</p>
-                                    </div>
-                                </a>
-                            </div>
+                            </div>';
+}
+$content .= '
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        
+
     </div>
 </section>';
 
@@ -490,22 +440,21 @@ $content .= '<section class="uk-section">
         <div class="utb-card uk-card uk-card-default">
             <div class="uk-card-header">
                 <h2 class="uk-card-title utb-card-heading">
-                    <span uk-icon="grid"></span> Custom Icons (' . count($customIcons) . ')
+                    <span uk-icon="grid" aria-hidden="true"></span> ' . $addon->i18n('icons_grid_title', count($customIcons)) . '
                 </h2>
             </div>
             <div class="uk-card-body">';
 
 if (empty($customIcons)) {
     $content .= '<div class="uk-alert uk-alert-warning">
-                    <span uk-icon="warning" aria-hidden="true"></span> Noch keine Custom Icons hochgeladen.
+                    <span uk-icon="warning" aria-hidden="true"></span> ' . $addon->i18n('icons_empty') . '
                  </div>';
 } else {
     $content .= '<div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@s uk-child-width-1-4@m uk-child-width-1-5@l uk-child-width-1-6@xl" uk-grid>';
-    
+
     foreach ($customIcons as $icon) {
         $deleteUrl = rex_url::currentBackendPage(['action' => 'delete', 'icon' => $icon['name']] + $iconActionToken->getUrlParams());
-        $deleteLabel = 'Icon „' . rex_escape($icon['name']) . '“ löschen';
-        
+
         $content .= '<div>
             <div class="utb-card uk-card uk-card-default uk-card-small uk-card-hover">
                 <div class="uk-card-body uk-text-center">
@@ -513,8 +462,8 @@ if (empty($customIcons)) {
                         <span uk-icon="icon: ' . rex_escape($icon['full_name']) . '; ratio: 2.5" aria-hidden="true"></span>
                         <div class="uk-position-top-right uk-padding-small">
                             <a href="' . $deleteUrl . '" class="uk-icon-button utb-icon-delete"
-                               uk-icon="trash" uk-tooltip="title: Löschen" aria-label="' . $deleteLabel . '"
-                               onclick="return confirm(' . htmlspecialchars(json_encode('Icon "' . $icon['name'] . '" wirklich löschen?'), ENT_QUOTES) . ')"></a>
+                               uk-icon="trash" uk-tooltip="title: ' . $addon->i18n('icons_delete') . '" aria-label="' . $addon->i18n('icons_delete_label', $icon['name']) . '"
+                               data-confirm="' . $addon->i18n('icons_delete_confirm', $icon['name']) . '"></a>
                         </div>
                     </div>
                     <div class="uk-margin-small-top uk-text-small uk-text-bold">' . rex_escape($icon['name']) . '</div>
@@ -527,7 +476,7 @@ if (empty($customIcons)) {
             </div>
         </div>';
     }
-    
+
     $content .= '</div>';
 }
 
@@ -537,38 +486,38 @@ $content .= '    </div>
 </section>';
 $content .= '</div>'; // utb-page
 
-// Import Modal
+// Import-Dialog
 $content .= '
 <div id="import-modal" class="utb-modal" uk-modal>
     <div class="uk-modal-dialog">
-        <button class="uk-modal-close-default" type="button" uk-close></button>
+        <button class="uk-modal-close-default" type="button" uk-close aria-label="' . $addon->i18n('icons_close') . '"></button>
         <div class="uk-modal-header">
-            <h2 class="uk-modal-title">Icons importieren</h2>
+            <h2 class="uk-modal-title">' . $addon->i18n('icons_import_title') . '</h2>
         </div>
         <div class="uk-modal-body">
             <form method="post" enctype="multipart/form-data" action="' . rex_url::currentBackendPage(['action' => 'import']) . '">
                 <div class="uk-margin">
-                    <label class="uk-form-label" for="icon_import_file">Icon-Datei (ZIP oder SVG)</label>
-                    <div uk-form-custom>
+                    <label class="uk-form-label" for="icon_import_file">' . $addon->i18n('icons_import_file') . '</label>
+                    <div uk-form-custom="target: true" class="uk-width-1-1">
                         <input type="file" name="icon_import_file" id="icon_import_file" accept=".zip,.svg" required>
                         <button class="uk-button uk-button-default uk-width-1-1" type="button" tabindex="-1">
-                            <span uk-icon="icon: cloud-upload"></span> Datei auswählen
+                            <span uk-icon="icon: cloud-upload" aria-hidden="true"></span> ' . $addon->i18n('icons_choose_file') . '
                         </button>
                     </div>
                     <div class="uk-text-meta uk-margin-small-top">
-                        <strong>ZIP-Datei:</strong> Exportierte Icons (komplettes Icon-Set)<br>
-                        <strong>SVG-Datei:</strong> Einzelnes Icon zum Hinzufügen
+                        ' . $addon->i18n('icons_import_zip_help') . '<br>
+                        ' . $addon->i18n('icons_import_svg_help') . '
                     </div>
                 </div>
-                
+
                 <div class="uk-alert uk-alert-primary">
-                    <span uk-icon="info"></span>
-                    <strong>Hinweis:</strong> Bei doppelten Namen werden Icons automatisch umbenannt (icon-2, icon-3, etc.)
+                    <span uk-icon="info" aria-hidden="true"></span>
+                    ' . $addon->i18n('icons_import_rename_note') . '
                 </div>
-                
+
                 <div class="uk-margin">
                     <button class="uk-button uk-button-primary uk-width-1-1" type="submit" name="submit_import" value="1">
-                        <span uk-icon="icon: upload"></span> Importieren
+                        <span uk-icon="icon: upload" aria-hidden="true"></span> ' . $addon->i18n('icons_import') . '
                     </button>
                 </div>
             </form>
@@ -579,12 +528,11 @@ $content .= '
 
 // Fragment ausgeben
 $fragment = new rex_fragment();
-$fragment->setVar('title', 'Custom Icons');
+$fragment->setVar('title', $addon->i18n('icons_title'), false);
 $fragment->setVar('body', $content, false);
 echo $fragment->parse('core/page/section.php');
 
 // Extended Icons laden (enthält ALLE Icons: UIkit Standard + Custom)
-$iconBuilder = new UikitThemeBuilder\CustomIconBuilder();
 if ($iconBuilder->hasExtendedIcons()) {
-    echo '<script src="' . $iconBuilder->getExtendedIconsUrl() . '"></script>';
+    echo '<script src="' . rex_escape($iconBuilder->getExtendedIconsUrl()) . '"></script>';
 }

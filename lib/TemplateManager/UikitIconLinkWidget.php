@@ -22,7 +22,13 @@ class UikitIconLinkWidget extends RepeaterWidget
 
     public function getDescription(): string
     {
-        return 'Verwalten Sie Links mit UIKit Icons (z.B. für Navigation, Quick-Links, etc.)';
+        return self::utbT('tm_links_desc');
+    }
+
+    /** Übersetzter Text (Schlüssel ohne Präfix „uikit_theme_builder_w_“), Rohtext */
+    private static function utbT(string $key, string ...$args): string
+    {
+        return \rex_i18n::rawMsg('uikit_theme_builder_w_' . $key, ...$args);
     }
 
     public function getCategory(): string
@@ -49,7 +55,7 @@ class UikitIconLinkWidget extends RepeaterWidget
                 'type' => 'iconpicker'
             ],
             'label' => [
-                'label' => 'Bezeichnung',
+                'label' => self::utbT('tm_links_label'),
                 'type' => 'text'
             ],
             'url' => [
@@ -57,15 +63,15 @@ class UikitIconLinkWidget extends RepeaterWidget
                 'type' => 'text'
             ],
             'target' => [
-                'label' => 'Ziel',
+                'label' => self::utbT('tm_links_target'),
                 'type' => 'select',
                 'options' => [
-                    '_self' => 'Gleiches Fenster',
-                    '_blank' => 'Neues Fenster'
+                    '_self' => self::utbT('tm_links_target_self'),
+                    '_blank' => self::utbT('tm_links_target_blank')
                 ]
             ],
             'description' => [
-                'label' => 'Beschreibung',
+                'label' => self::utbT('tm_links_description'),
                 'type' => 'textarea'
             ]
         ];
@@ -88,7 +94,7 @@ class UikitIconLinkWidget extends RepeaterWidget
         
         // Label (col-3)
         $content .= '<div class="col-sm-3">';
-        $content .= '<label>Bezeichnung</label>';
+        $content .= '<label>' . \rex_escape(self::utbT('tm_links_label')) . '</label>';
         $content .= $this->renderTextInput(
             $this->getRepeaterFieldName('label', $index),
             $values['label'] ?? ''
@@ -101,16 +107,16 @@ class UikitIconLinkWidget extends RepeaterWidget
         $content .= $this->renderTextInput(
             $this->getRepeaterFieldName('url', $index),
             $values['url'] ?? '',
-            ['placeholder' => 'https://... oder /intern']
+            ['placeholder' => self::utbT('tm_links_url_placeholder')]
         );
         $content .= '</div>';
         
         // Target (col-3)
         $content .= '<div class="col-sm-3">';
-        $content .= '<label>Ziel</label>';
+        $content .= '<label>' . \rex_escape(self::utbT('tm_links_target')) . '</label>';
         $content .= $this->renderSelect(
             $this->getRepeaterFieldName('target', $index),
-            ['_self' => 'Gleiches Fenster', '_blank' => 'Neues Fenster'],
+            ['_self' => self::utbT('tm_links_target_self'), '_blank' => self::utbT('tm_links_target_blank')],
             $values['target'] ?? '_self'
         );
         $content .= '</div>';
@@ -121,7 +127,7 @@ class UikitIconLinkWidget extends RepeaterWidget
         if (!empty($values['description']) || $index === '{{INDEX}}') {
             $content .= '<div class="row" style="margin-top: 10px;">';
             $content .= '<div class="col-sm-12">';
-            $content .= '<label>Beschreibung (optional)</label>';
+            $content .= '<label>' . \rex_escape(self::utbT('tm_links_description_optional')) . '</label>';
             $content .= $this->renderTextarea(
                 $this->getRepeaterFieldName('description', $index),
                 $values['description'] ?? '',
@@ -148,7 +154,7 @@ class UikitIconLinkWidget extends RepeaterWidget
                         id="' . $inputId . '" 
                         name="' . htmlspecialchars($name) . '" 
                         value="' . htmlspecialchars($value) . '" 
-                        placeholder="Icon wählen...">';
+                        placeholder="' . htmlspecialchars(self::utbT('tm_links_icon_placeholder')) . '">';
         
         // JavaScript für Icon Picker (einmalig laden)
         static $scriptLoaded = false;
@@ -228,13 +234,13 @@ HTML;
                 if (!empty($item['url'])) {
                     // Interne URLs (beginnen mit /) sind OK
                     if (strpos($item['url'], '/') !== 0 && !filter_var($item['url'], FILTER_VALIDATE_URL)) {
-                        $errors[$index]['url'] = 'Ungültige URL';
+                        $errors[$index]['url'] = self::utbT('tm_links_url_invalid');
                     }
                 }
                 
                 // Label ist Pflicht
                 if (empty($item['label'])) {
-                    $errors[$index]['label'] = 'Bezeichnung ist erforderlich';
+                    $errors[$index]['label'] = self::utbT('tm_links_label_required');
                 }
             }
         }

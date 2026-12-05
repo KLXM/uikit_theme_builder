@@ -16,7 +16,7 @@ class BreakpointsWidget extends AbstractWidget
 
     public function getDescription(): string
     {
-        return 'Responsive Breakpoints für verschiedene Bildschirmgrößen';
+        return self::t('breakpoints_desc');
     }
 
     public function getDefaultValues(): array

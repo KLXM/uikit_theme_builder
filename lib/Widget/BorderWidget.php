@@ -6,7 +6,7 @@ class BorderWidget extends AbstractWidget
 {
     public function getName(): string
     {
-        return 'Rahmen';
+        return self::t('borders_name');
     }
 
     public function getKey(): string
@@ -16,7 +16,7 @@ class BorderWidget extends AbstractWidget
 
     public function getDescription(): string
     {
-        return 'Border-Stile, Breiten und Radius-Einstellungen';
+        return self::t('borders_desc');
     }
 
     public function getDefaultValues(): array
@@ -31,14 +31,14 @@ class BorderWidget extends AbstractWidget
     {
         return [
             'global-border-width' => [
-                'label' => 'Global Border Breite',
+                'label' => self::t('borders_global_border_width_label'),
                 'type' => 'number',
                 'default' => '1',
                 'unit' => 'px',
                 'min' => 0,
                 'max' => 10,
                 'step' => 1,
-                'help' => 'Globale Breite für Rahmen (UIkit Standard)'
+                'help' => self::t('borders_global_border_width_help')
             ],
             'border-rounded' => [
                 'label' => 'Border Radius',
@@ -48,7 +48,7 @@ class BorderWidget extends AbstractWidget
                 'min' => 0,
                 'max' => 50,
                 'step' => 1,
-                'help' => 'Standard Radius für abgerundete Ecken (UIkit Standard)'
+                'help' => self::t('borders_border_rounded_help')
             ]
         ];
     }

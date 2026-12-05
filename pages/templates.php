@@ -8,65 +8,11 @@ use UikitThemeBuilder\TemplateInstaller;
 
 $addon = rex_addon::get('uikit_theme_builder');
 
-// Modal für Einstellungen
-$modal_action = rex_request::post('show_modal', 'string', '');
-if ('install' === $modal_action && $template = rex_request::post('template_name', 'string', '')) {
-    try {
-        $metadata = TemplateInstaller::getTemplateMetadata($template);
-    } catch (Exception $e) {
-        echo rex_view::error('Fehler beim Laden der Template-Metadaten: ' . htmlspecialchars($e->getMessage()));
-        $metadata = [];
-    }
-    ?>
-    <div class="uk-modal uk-open uk-flex uk-flex-center uk-flex-middle" uk-modal>
-        <div class="uk-modal-dialog uk-modal-body">
-            <button class="uk-modal-close-default" type="button" uk-close></button>
-            <h2 class="uk-modal-title"><?= $addon->i18n('install_template') ?></h2>
-            
-            <form method="post">
-                <fieldset class="uk-fieldset">
-                    <legend class="uk-legend"><?= htmlspecialchars($template) ?></legend>
-                    
-                    <div class="uk-margin">
-                        <label class="uk-form-label"><?= $addon->i18n('template_key') ?></label>
-                        <input class="uk-input" type="text" name="install_key" value="<?= htmlspecialchars($template) ?>" required>
-                        <small><?= $addon->i18n('template_key_help') ?></small>
-                    </div>
-                    
-                    <div class="uk-margin">
-                        <label class="uk-form-label"><?= $addon->i18n('template_display_name') ?></label>
-                        <input class="uk-input" type="text" name="install_name" value="<?= htmlspecialchars($metadata['name'] ?? $template) ?>" required>
-                        <small><?= $addon->i18n('template_display_name_help') ?></small>
-                    </div>
-                    
-                    <?php if (!empty($metadata['description'])): ?>
-                    <div class="uk-margin">
-                        <label class="uk-form-label"><?= $addon->i18n('description') ?></label>
-                        <div class="uk-text-small uk-text-muted">
-                            <?= htmlspecialchars($metadata['description']) ?>
-                        </div>
-                    </div>
-                    <?php endif ?>
-                </fieldset>
-                
-                <div class="uk-margin uk-text-right">
-                    <button type="button" class="uk-button uk-button-default" onclick="location.reload();">
-                        <?= $addon->i18n('cancel') ?>
-                    </button>
-                    <?= rex_csrf_token::factory('uikit-template-install')->getHiddenField() ?>
-                    <input type="hidden" name="template_name" value="<?= htmlspecialchars($template) ?>">
-                    <input type="hidden" name="install_template" value="1">
-                    <button type="submit" class="uk-button uk-button-primary">
-                        <?= $addon->i18n('install_template') ?>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-    <?php
-}
+// Seiten-Stile direkt ausgeben (der Seitenkopf ist bereits ausgegeben)
+$utbPageCss = $addon->getAssetsPath('css/backend-pages.css');
+echo '<link rel="stylesheet" href="' . rex_escape($addon->getAssetsUrl('css/backend-pages.css') . (is_file($utbPageCss) ? '?v=' . filemtime($utbPageCss) : '')) . '">';
 
-// Sicherheitsprüfung - Installation durchführen
+// Installation durchführen (Sicherheitsprüfung per CSRF-Token)
 if (rex_request::post('install_template', 'string', '') && rex_csrf_token::factory('uikit-template-install')->isValid()) {
     try {
         $templateName = rex_request::post('template_name', 'string');
@@ -81,78 +27,115 @@ if (rex_request::post('install_template', 'string', '') && rex_csrf_token::facto
         $templateId = TemplateInstaller::installTemplate($templateName, $installKey, $installName);
 
         if (false !== $templateId) {
-            $action = $wasExisting ? 'aktualisiert' : 'installiert';
-            echo rex_view::success(
-                'Template erfolgreich ' . $action . ': <strong>' . htmlspecialchars($installKey) . '</strong> (ID: ' . $templateId . ')',
-            );
+            echo rex_view::success($addon->i18n($wasExisting ? 'tpl_updated' : 'tpl_installed', '<b>' . $installKey . '</b>', (string) $templateId));
         } else {
             echo rex_view::error($addon->i18n('template_installation_failed'));
         }
     } catch (Exception $e) {
-        echo rex_view::error('Fehler beim Installieren des Templates: ' . htmlspecialchars($e->getMessage()));
+        echo rex_view::error($addon->i18n('tpl_install_error', $e->getMessage()));
     }
 }
 
-// Verfügbare Templates anzeigen
+// Installationsformular (nach Klick auf „Installieren“)
+$modal_action = rex_request::post('show_modal', 'string', '');
+if ('install' === $modal_action && $template = rex_request::post('template_name', 'string', '')) {
+    try {
+        $metadata = TemplateInstaller::getTemplateMetadata($template);
+    } catch (Exception $e) {
+        echo rex_view::error($addon->i18n('tpl_metadata_error', $e->getMessage()));
+        $metadata = [];
+    }
+
+    $formBody = '<fieldset>';
+    $formBody .= '<div class="form-group">';
+    $formBody .= '<label class="control-label" for="utb-install-key">' . $addon->i18n('template_key') . '</label>';
+    $formBody .= '<input class="form-control" type="text" id="utb-install-key" name="install_key" value="' . rex_escape($template) . '" required>';
+    $formBody .= '<p class="help-block">' . $addon->i18n('template_key_help') . '</p>';
+    $formBody .= '</div>';
+    $formBody .= '<div class="form-group">';
+    $formBody .= '<label class="control-label" for="utb-install-name">' . $addon->i18n('template_display_name') . '</label>';
+    $formBody .= '<input class="form-control" type="text" id="utb-install-name" name="install_name" value="' . rex_escape($metadata['name'] ?? $template) . '" required>';
+    $formBody .= '<p class="help-block">' . $addon->i18n('template_display_name_help') . '</p>';
+    $formBody .= '</div>';
+    if (!empty($metadata['description'])) {
+        $formBody .= '<div class="form-group">';
+        $formBody .= '<label class="control-label">' . $addon->i18n('description') . '</label>';
+        $formBody .= '<p class="form-control-static">' . rex_escape($metadata['description']) . '</p>';
+        $formBody .= '</div>';
+    }
+    $formBody .= '</fieldset>';
+
+    $formButtons = '<div class="btn-toolbar"><a class="btn btn-abort" href="' . rex_url::currentBackendPage() . '">' . $addon->i18n('cancel') . '</a> ';
+    $formButtons .= '<button type="submit" class="btn btn-save"><i class="rex-icon fa-download" aria-hidden="true"></i> ' . $addon->i18n('install_template') . '</button></div>';
+
+    $fragment = new rex_fragment();
+    $fragment->setVar('class', 'edit', false);
+    $fragment->setVar('title', $addon->i18n('install_template') . ': ' . rex_escape($template), false);
+    $fragment->setVar('body', $formBody, false);
+    $fragment->setVar('buttons', $formButtons, false);
+    echo '<form method="post" action="' . rex_url::currentBackendPage() . '">'
+        . rex_csrf_token::factory('uikit-template-install')->getHiddenField()
+        . '<input type="hidden" name="template_name" value="' . rex_escape($template) . '">'
+        . '<input type="hidden" name="install_template" value="1">'
+        . $fragment->parse('core/page/section.php')
+        . '</form>';
+}
+
+// Verfügbare Templates laden
 try {
     $templates = TemplateInstaller::getAvailableTemplates();
 } catch (Exception $e) {
-    echo rex_view::error('Fehler beim Laden der Templates: ' . htmlspecialchars($e->getMessage()));
+    echo rex_view::error($addon->i18n('tpl_load_error', $e->getMessage()));
     $templates = [];
 }
 
-// Prüfe ob template_manager installiert und aktiv ist
-$hasTemplateManager = rex_addon::get('template_manager') && rex_addon::get('template_manager')->isAvailable();
-
-// Info-Box wenn template_manager aktiv ist
+// Hinweis, wenn template_manager installiert und aktiv ist
+$hasTemplateManager = rex_addon::get('template_manager')->isAvailable();
 if ($hasTemplateManager) {
-    echo '<div class="uk-alert-info" uk-alert>';
-    echo '<a class="uk-alert-close" uk-close></a>';
-    echo '<p>';
-    echo '<strong>' . $addon->i18n('template_manager_integration') . '</strong><br>';
-    echo $addon->i18n('template_manager_integration_help');
-    echo ' <a href="' . rex_url::backendPage('template_manager/settings') . '" class="uk-link">';
-    echo $addon->i18n('configure_templates');
-    echo '</a>';
-    echo '</p>';
-    echo '</div>';
+    echo rex_view::info(
+        '<b>' . $addon->i18n('template_manager_integration') . '</b><br>'
+        . $addon->i18n('template_manager_integration_help')
+        . ' <a href="' . rex_url::backendPage('template_manager/settings') . '">' . $addon->i18n('configure_templates') . '</a>'
+    );
 }
 
 if (empty($templates)) {
     echo rex_view::info($addon->i18n('no_templates_available'));
-} else {
-    echo '<h2>' . $addon->i18n('available_templates') . '</h2>';
-    echo '<div class="uk-grid uk-grid-medium uk-child-width-1-3@m uk-child-width-1-2@s" uk-grid>';
-
-    foreach ($templates as $template) {
-        $metadata = TemplateInstaller::getTemplateMetadata($template);
-        $name = $metadata['name'] ?? $template;
-        $description = $metadata['description'] ?? $addon->i18n('no_description');
-
-        echo '<div>';
-        echo '<div class="uk-card uk-card-default uk-card-hover">';
-        echo '<div class="uk-card-header">';
-        echo '<h3 class="uk-card-title uk-margin-remove">' . htmlspecialchars($name) . '</h3>';
-        echo '<small class="uk-text-muted">' . htmlspecialchars($template) . '</small>';
-        echo '</div>';
-        echo '<div class="uk-card-body">';
-        echo '<p class="uk-text-small uk-margin-small">' . htmlspecialchars($description) . '</p>';
-        echo '</div>';
-        echo '<div class="uk-card-footer">';
-
-        // Installieren Button
-        echo '<form method="post" style="display: inline;">';
-        echo '<input type="hidden" name="show_modal" value="install">';
-        echo '<input type="hidden" name="template_name" value="' . htmlspecialchars($template) . '">';
-        echo '<button type="submit" class="uk-button uk-button-primary uk-button-small">';
-        echo '<i class="rex-icon rex-icon-download"></i> ' . $addon->i18n('install');
-        echo '</button>';
-        echo '</form>';
-
-        echo '</div>';
-        echo '</div>';
-        echo '</div>';
-    }
-
-    echo '</div>';
+    return;
 }
+
+$intro = '<p class="help-block utb-tpl-intro">' . $addon->i18n('tpl_intro') . '</p>';
+$body = '<table class="table table-hover">';
+$body .= '<thead><tr>';
+$body .= '<th>' . $addon->i18n('template_name') . '</th>';
+$body .= '<th>' . $addon->i18n('description') . '</th>';
+$body .= '<th class="rex-table-action">' . $addon->i18n('actions') . '</th>';
+$body .= '</tr></thead><tbody>';
+
+foreach ($templates as $template) {
+    $metadata = TemplateInstaller::getTemplateMetadata($template);
+    $name = $metadata['name'] ?? $template;
+    $description = $metadata['description'] ?? $addon->i18n('no_description');
+
+    $body .= '<tr>';
+    $body .= '<td data-title="' . $addon->i18n('template_name') . '"><b>' . rex_escape($name) . '</b><br><code>' . rex_escape($template) . '</code></td>';
+    $body .= '<td data-title="' . $addon->i18n('description') . '">' . rex_escape($description) . '</td>';
+    $body .= '<td class="rex-table-action">';
+    $body .= '<form method="post" class="utb-inline-form" action="' . rex_url::currentBackendPage() . '">';
+    $body .= '<input type="hidden" name="show_modal" value="install">';
+    $body .= '<input type="hidden" name="template_name" value="' . rex_escape($template) . '">';
+    $body .= '<button type="submit" class="btn btn-default btn-xs" aria-label="' . rex_escape(rex_i18n::rawMsg('uikit_theme_builder_tpl_install_label', $name)) . '">';
+    $body .= '<i class="rex-icon fa-download" aria-hidden="true"></i> ' . $addon->i18n('install');
+    $body .= '</button>';
+    $body .= '</form>';
+    $body .= '</td>';
+    $body .= '</tr>';
+}
+
+$body .= '</tbody></table>';
+
+$fragment = new rex_fragment();
+$fragment->setVar('title', $addon->i18n('available_templates'), false);
+$fragment->setVar('body', $intro, false);
+$fragment->setVar('content', $body, false);
+echo $fragment->parse('core/page/section.php');

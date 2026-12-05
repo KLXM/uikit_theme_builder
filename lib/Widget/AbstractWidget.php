@@ -24,7 +24,18 @@ abstract class AbstractWidget
     abstract public function renderForm(array $values = []): string;
     abstract public function processFormData(array $formData): array;
     abstract public function validateFormData(array $data): array;
-    abstract public function generateLessVariables(array $data): array;    // Helper methods
+    abstract public function generateLessVariables(array $data): array;
+
+    /**
+     * Übersetzter Text für Widget-Beschriftungen (Schlüssel ohne Präfix „uikit_theme_builder_w_“).
+     * Liefert Rohtext – beim Ausgeben wie bisher escapen.
+     */
+    protected static function t(string $key, string ...$args): string
+    {
+        return \rex_i18n::rawMsg('uikit_theme_builder_w_' . $key, ...$args);
+    }
+
+    // Helper methods
     protected function renderFormRow(string $label, string $input, string $help = ''): string
     {
         $html = '<div class="uk-margin">';
@@ -124,6 +135,6 @@ abstract class AbstractWidget
                        name="' . htmlspecialchars($name) . '" 
                        class="uk-input uk-iconpicker" 
                        value="' . htmlspecialchars($value) . '" 
-                       placeholder="Icon auswählen...">';
+                       placeholder="' . htmlspecialchars(self::t('icon_placeholder')) . '">';
     }
 }
