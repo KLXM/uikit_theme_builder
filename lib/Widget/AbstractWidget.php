@@ -116,7 +116,14 @@ abstract class AbstractWidget
         }
         
         $html = '<select name="' . htmlspecialchars($name) . '"' . $attrs . '>';
-        
+
+        // Gespeicherter Wert, den die Liste nicht kennt (Import, eigenes LESS, ältere Version): als eigene
+        // Option erhalten – sonst wählte der Browser die erste Option und Speichern änderte das Theme
+        if ('' !== $selected && !in_array($selected, array_map('strval', array_keys($options)), true)) {
+            $html .= '<option value="' . htmlspecialchars($selected) . '" selected>'
+                . htmlspecialchars(self::t('opt_current_value', $selected)) . '</option>';
+        }
+
         foreach ($options as $value => $label) {
             $selectedAttr = ($value == $selected) ? ' selected' : '';
             $html .= '<option value="' . htmlspecialchars($value) . '"' . $selectedAttr . '>' . htmlspecialchars($label) . '</option>';

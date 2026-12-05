@@ -560,6 +560,10 @@ class NavbarWidget extends AbstractWidget
         $previewId = 'font-preview-' . str_replace(['-', '_'], '', $name);
         
         $output = '<select name="' . \rex_escape($name) . '" class="uk-select">';
+        // gespeicherter Wert, den die Liste nicht kennt: erhalten (siehe AbstractWidget::renderSelectInput)
+        if ('' !== $value && !in_array($value, array_map('strval', array_keys($options)), true)) {
+            $output .= '<option value="' . \rex_escape($value) . '" selected>' . \rex_escape(self::t('opt_current_value', $value)) . '</option>';
+        }
         foreach ($options as $optValue => $optLabel) {
             $selected = ($optValue === $value) ? ' selected' : '';
             $output .= '<option value="' . \rex_escape($optValue) . '"' . $selected . '>' . \rex_escape($optLabel) . '</option>';

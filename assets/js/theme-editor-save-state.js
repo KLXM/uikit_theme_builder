@@ -108,6 +108,82 @@
         });
     }
 
+    /**
+     * Verlustfreier Editor:
+     *  1. Farbwähler rechnen beim Start in HSL um und schreiben den Wert gerundet zurück (#424245 → #414144).
+     *     Unberührte Farbfelder bekommen deshalb ihren gespeicherten Wert (value-Attribut) zurück.
+     *  2. Danach wird der Ausgangszustand aller Felder festgehalten (utb_initial_state). Der Server lässt bei
+     *     bestehenden Themes Felder weg, die nie gespeichert waren und seitdem unverändert sind
+     *     (ThemeFormData) – sonst schriebe schon ein Speichern ohne Änderung alle Standardwerte ins Theme.
+     */
+    function initLosslessState(form) {
+        var touched = new WeakSet();
+        var field = document.createElement('input');
+        field.type = 'hidden';
+        field.name = 'utb_initial_state';
+        field.setAttribute('data-utb-initial-state', '');
+
+        function markTouched(event) {
+            if (event.isTrusted && event.target) {
+                touched.add(event.target);
+            }
+        }
+        form.addEventListener('input', markTouched, true);
+        form.addEventListener('change', markTouched, true);
+
+        function restoreColors() {
+            var inputs = form.querySelectorAll('input[data-colorpicker]');
+            Array.prototype.forEach.call(inputs, function (input) {
+                if (!touched.has(input) && input.value !== input.defaultValue && '' !== input.defaultValue) {
+                    input.value = input.defaultValue;
+                }
+            });
+        }
+
+        function snapshot() {
+            var state = {};
+            var seen = {};
+            Array.prototype.forEach.call(form.elements, function (el) {
+                var name = el.name;
+                if (!name || el === field || el.disabled || 'compile' === name || 'func' === name || '_csrf_token' === name) {
+                    return;
+                }
+                if (/\[\]$/.test(name)) {
+                    return;
+                }
+                if ('checkbox' === el.type || 'radio' === el.type) {
+                    if (el.checked) {
+                        state[name] = el.value;
+                    } else if (!Object.prototype.hasOwnProperty.call(state, name)) {
+                        state[name] = null;
+                    }
+                    return;
+                }
+                if (seen[name]) {
+                    delete state[name]; // mehrfach vergebener Name: kein eindeutiger Ausgangswert
+                    return;
+                }
+                seen[name] = true;
+                state[name] = 'select-multiple' === el.type ? undefined : el.value;
+            });
+            field.value = JSON.stringify(state);
+            form.appendChild(field);
+        }
+
+        function run() {
+            restoreColors();
+            snapshot();
+        }
+
+        if ('complete' === document.readyState) {
+            window.setTimeout(run, 0);
+        } else {
+            window.addEventListener('load', function () {
+                window.setTimeout(run, 0);
+            });
+        }
+    }
+
     function initEditorSaveState() {
         var form = document.getElementById('utb-theme-editor-form');
         if (!form) {
@@ -115,6 +191,7 @@
         }
 
         loadI18n(form);
+        initLosslessState(form);
         var footer = document.querySelector('.utb-editor-actions');
         var statusText = document.getElementById('utb-save-status-text');
         var saveButton = form.querySelector('[data-utb-save-button]');

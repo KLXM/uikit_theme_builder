@@ -69,10 +69,13 @@ class rex_api_uikit_theme_preview extends rex_api_function
             new \UikitThemeBuilder\Widget\StyleSetSelectionWidget(),
         ];
 
-        $themeData = [];
-        foreach ($widgets as $widget) {
-            $themeData[$widget->getKey()] = $widget->processFormData($_POST);
-        }
+        // wie beim Speichern: bei bestehenden Themes keine nie gesetzten, unveränderten Standardwerte
+        $stored = 'new_theme' !== $themeKey ? (new \UikitThemeBuilder\UikitThemeBuilderManager())->loadTheme($themeKey) : null;
+        $themeData = \UikitThemeBuilder\ThemeFormData::collect(
+            $widgets,
+            $_POST,
+            is_array($stored['data'] ?? null) ? $stored['data'] : null,
+        );
         $themeData['_meta'] = ['title' => (string) rex_post('theme_title', 'string', ''), 'key' => $themeKey];
 
         $manager = new \UikitThemeBuilder\UikitThemeBuilderManager();

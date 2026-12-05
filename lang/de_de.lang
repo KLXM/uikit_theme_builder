@@ -799,6 +799,7 @@ uikit_theme_builder_w_typography_global_line_height_label = Zeilenhöhe
 uikit_theme_builder_w_typography_global_line_height_placeholder = z.B. 1.5, 1.2
 uikit_theme_builder_w_typography_base_heading_font_family_label = Überschriften-Schrift
 uikit_theme_builder_w_opt_inherit_from_main_font = Von Hauptschrift erben
+uikit_theme_builder_w_opt_current_value = Aktueller Wert: {0}
 uikit_theme_builder_w_typography_base_heading_font_weight_label = Überschriften-Gewicht
 uikit_theme_builder_w_typography_base_heading_color_label = Überschriften-Farbe (Standard)
 uikit_theme_builder_w_typography_base_h1_color_label = H1-Farbe

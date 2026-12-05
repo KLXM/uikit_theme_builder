@@ -799,6 +799,7 @@ uikit_theme_builder_w_typography_global_line_height_label = Line height
 uikit_theme_builder_w_typography_global_line_height_placeholder = e.g. 1.5, 1.2
 uikit_theme_builder_w_typography_base_heading_font_family_label = Heading font
 uikit_theme_builder_w_opt_inherit_from_main_font = Inherit from main font
+uikit_theme_builder_w_opt_current_value = Current value: {0}
 uikit_theme_builder_w_typography_base_heading_font_weight_label = Heading font weight
 uikit_theme_builder_w_typography_base_heading_color_label = Heading colour (default)
 uikit_theme_builder_w_typography_base_h1_color_label = H1 colour

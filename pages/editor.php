@@ -47,10 +47,13 @@ if ($func === 'compile' && rex_post('compile', 'boolean')) {
     $themeTitle = rex_post('theme_title', 'string', '');
     $themeData = [];
 
-    // Widget-Daten verarbeiten
-    foreach ($widgets as $widget) {
-        $themeData[$widget->getKey()] = $widget->processFormData($_POST);
-    }
+    // Widget-Daten verarbeiten – bei bestehenden Themes ohne nie gesetzte, unveränderte Standardwerte
+    $storedTheme = $isExistingTheme ? $themeManager->loadTheme($themeName) : null;
+    $themeData = \UikitThemeBuilder\ThemeFormData::collect(
+        $widgets,
+        $_POST,
+        is_array($storedTheme['data'] ?? null) ? $storedTheme['data'] : null,
+    );
 
     // Titel zu Theme-Daten hinzufügen
     $themeData['_meta'] = [
