@@ -124,7 +124,7 @@
         field.setAttribute('data-utb-initial-state', '');
 
         function markTouched(event) {
-            if (event.isTrusted && event.target) {
+            if (event.target) {
                 touched.add(event.target);
             }
         }
@@ -150,9 +150,8 @@
                 if (touched.has(input) || input.value === input.defaultValue) {
                     return;
                 }
-                if ('' !== input.defaultValue || input.hasAttribute('data-utb-optional-color')) {
-                    input.value = input.defaultValue;
-                }
+                // auch leere Felder: der Farbwähler setzt dort sonst eine eigene Farbe ein (#3c83f6)
+                input.value = input.defaultValue;
                 if (input.hasAttribute('data-utb-optional-color')) {
                     markEmpty(input);
                 }
@@ -196,6 +195,21 @@
             }, 0);
         });
 
+        // Ausgangszustand aus den Werten, die der Server ausgegeben hat (defaultValue, defaultChecked,
+        // defaultSelected) – unabhängig vom Zeitpunkt und von Skripten, die Felder beim Start verändern
+        function initialValue(el) {
+            if ('select-one' === el.type) {
+                var chosen = null;
+                Array.prototype.forEach.call(el.options, function (option) {
+                    if (option.defaultSelected) {
+                        chosen = option.value;
+                    }
+                });
+                return null !== chosen ? chosen : (el.options.length ? el.options[0].value : '');
+            }
+            return el.defaultValue;
+        }
+
         function snapshot() {
             var state = {};
             var seen = {};
@@ -204,11 +218,11 @@
                 if (!name || el === field || el.disabled || 'compile' === name || 'func' === name || '_csrf_token' === name) {
                     return;
                 }
-                if (/\[\]$/.test(name)) {
-                    return;
+                if (/\[/.test(name) || 'select-multiple' === el.type || 'file' === el.type) {
+                    return; // verschachtelte Namen/Mehrfachauswahl: ganze Widgets, siehe ThemeFormData
                 }
                 if ('checkbox' === el.type || 'radio' === el.type) {
-                    if (el.checked) {
+                    if (el.defaultChecked) {
                         state[name] = el.value;
                     } else if (!Object.prototype.hasOwnProperty.call(state, name)) {
                         state[name] = null;
@@ -220,22 +234,20 @@
                     return;
                 }
                 seen[name] = true;
-                state[name] = 'select-multiple' === el.type ? undefined : el.value;
+                state[name] = initialValue(el);
             });
             field.value = JSON.stringify(state);
             form.appendChild(field);
         }
 
-        function run() {
-            restoreColors();
-            snapshot();
-        }
-
+        snapshot();
+        restoreColors();
+        form.addEventListener('submit', restoreColors, true);
         if ('complete' === document.readyState) {
-            window.setTimeout(run, 0);
+            window.setTimeout(restoreColors, 0);
         } else {
             window.addEventListener('load', function () {
-                window.setTimeout(run, 0);
+                window.setTimeout(restoreColors, 0);
             });
         }
     }
