@@ -30,7 +30,175 @@ class GoogleFontsManager
     /**
      * Google Font herunterladen und lokal speichern
      */
-    public function downloadFont(string $fontFamily, array $variants = ['400']): array
+    /** Zeichensätze, die standardmäßig geladen werden (Fontsource) */
+    public const DEFAULT_SUBSETS = ['latin', 'latin-ext'];
+
+    /**
+     * Quelle für Downloads: „fontsource“ (Standard: api.fontsource.org, Rückfall Google) oder „google“.
+     */
+    public static function source(): string
+    {
+        return 'google' === \rex_addon::get('uikit_theme_builder')->getConfig('font_source', 'fontsource') ? 'google' : 'fontsource';
+    }
+
+    /**
+     * Schrift herunterladen und lokal ausliefern. Quelle nach Einstellung: Fontsource zuerst (saubere JSON-API mit
+     * Schnitten, Zeichensätzen, Version und Lizenz), Google Fonts als Rückfall, wenn Fontsource die Schrift nicht kennt.
+     *
+     * @param list<string>|null $subsets Zeichensätze (nur Fontsource), null = DEFAULT_SUBSETS
+     */
+    public function downloadFont(string $fontFamily, array $variants = ['400'], ?array $subsets = null): array
+    {
+        if ('fontsource' === self::source()) {
+            $result = $this->downloadFromFontsource($fontFamily, $variants, $subsets ?? self::DEFAULT_SUBSETS);
+            if (null !== $result) {
+                return $result;
+            }
+        }
+
+        return $this->downloadFromGoogle($fontFamily, $variants);
+    }
+
+    /**
+     * Download über Fontsource. null = Schrift dort nicht vorhanden oder API nicht erreichbar (dann Google).
+     *
+     * @param list<string> $subsets
+     */
+    private function downloadFromFontsource(string $fontFamily, array $variants, array $subsets): ?array
+    {
+        $id = strtolower((string) preg_replace('/[^a-z0-9]+/i', '-', trim($fontFamily)));
+        $id = trim($id, '-');
+        if ('' === $id) {
+            return null;
+        }
+        $json = $this->httpGet('https://api.fontsource.org/v1/fonts/' . rawurlencode($id));
+        $meta = null !== $json ? json_decode($json, true) : null;
+        if (!is_array($meta) || !isset($meta['variants']) || !is_array($meta['variants'])) {
+            return null;
+        }
+
+        $fontDir = $this->fontsDir . $this->sanitizeFontName($fontFamily) . '/';
+        $assetsPath = $this->assetsDir . $this->sanitizeFontName($fontFamily) . '/';
+        foreach ([$fontDir, $assetsPath] as $dir) {
+            if (!is_dir($dir)) {
+                \rex_dir::create($dir);
+            }
+        }
+
+        $family = (string) ($meta['family'] ?? $fontFamily);
+        $available = array_map('strval', (array) ($meta['subsets'] ?? []));
+        $subsets = array_values(array_intersect($subsets, $available)) ?: [(string) ($meta['defSubset'] ?? 'latin')];
+        $ranges = (array) ($meta['unicodeRange'] ?? []);
+        $faces = [];
+        $files = [];
+        $missing = [];
+        foreach ($this->normalizeVariants($variants) as [$weight, $style]) {
+            $byStyle = $meta['variants'][$weight][$style] ?? null;
+            if (!is_array($byStyle)) {
+                $missing[] = $weight . ('italic' === $style ? 'italic' : '');
+                continue;
+            }
+            foreach ($subsets as $subset) {
+                $url = (string) ($byStyle[$subset]['url']['woff2'] ?? '');
+                if ('' === $url) {
+                    continue;
+                }
+                $fileName = $id . '-' . $subset . '-' . $weight . '-' . $style . '.woff2';
+                $data = $this->httpGet($url);
+                if (null === $data || '' === $data) {
+                    continue;
+                }
+                file_put_contents($fontDir . $fileName, $data);
+                copy($fontDir . $fileName, $assetsPath . $fileName);
+                $files[$url] = [
+                    'local_path' => $fontDir . $fileName,
+                    'public_path' => $assetsPath . $fileName,
+                    'url' => $this->sanitizeFontName($fontFamily) . '/' . $fileName,
+                    'filename' => $fileName,
+                ];
+                $face = "/* {$subset} */\n@font-face {\n"
+                    . "  font-family: '" . str_replace("'", '', $family) . "';\n"
+                    . "  font-style: {$style};\n  font-weight: {$weight};\n  font-display: swap;\n"
+                    . "  src: url('" . $this->sanitizeFontName($fontFamily) . '/' . $fileName . "') format('woff2');\n";
+                if (!empty($ranges[$subset])) {
+                    $face .= '  unicode-range: ' . preg_replace('/\s*,\s*/', ', ', (string) $ranges[$subset]) . ";\n";
+                }
+                $faces[] = $face . '}';
+            }
+        }
+        if ([] === $faces) {
+            return ['success' => false, 'message' => "Fontsource: no files for '{$fontFamily}' (" . implode(', ', $missing) . ')'];
+        }
+
+        $version = (string) ($meta['version'] ?? '');
+        $license = is_array($meta['license'] ?? null) ? (string) ($meta['license']['type'] ?? '') : (string) ($meta['license'] ?? '');
+        $css = "/* Local font: {$family} */\n/* Source: Fontsource (api.fontsource.org/v1/fonts/{$id}), version {$version}, license {$license} */\n"
+            . '/* Downloaded: ' . date('Y-m-d H:i:s') . " */\n\n" . implode("\n\n", $faces) . "\n";
+        $cssFile = $this->assetsDir . $this->sanitizeFontName($fontFamily) . '.css';
+        file_put_contents($cssFile, $css);
+
+        $this->saveFontInfo($fontFamily, [
+            'variants' => $variants,
+            'subsets' => $subsets,
+            'files' => $files,
+            'css_file' => $cssFile,
+            'css_url' => \rex_url::assets('addons/uikit_theme_builder/fonts/' . $this->sanitizeFontName($fontFamily) . '.css'),
+            'category' => (string) ($meta['category'] ?? $this->detectFontCategory($fontFamily)),
+            'source' => 'fontsource',
+            'version' => $version,
+            'license' => $license,
+            'downloaded' => date('Y-m-d H:i:s'),
+        ]);
+
+        $message = "Font '{$family}' downloaded from Fontsource (" . count($files) . ' files)';
+        if ([] !== $missing) {
+            $message .= ', not available: ' . implode(', ', $missing);
+        }
+
+        return ['success' => true, 'message' => $message, 'files' => $files, 'source' => 'fontsource'];
+    }
+
+    /**
+     * Varianten wie „400“, „400italic“, „regular“, „italic“ → [[Gewicht, normal|italic], …]
+     *
+     * @return list<array{0: string, 1: string}>
+     */
+    private function normalizeVariants(array $variants): array
+    {
+        $out = [];
+        foreach ($variants ?: ['400'] as $variant) {
+            $variant = strtolower(trim((string) $variant));
+            $variant = ['regular' => '400', 'italic' => '400italic'][$variant] ?? $variant;
+            if (preg_match('/^(100|200|300|400|500|600|700|800|900)(italic)?$/', $variant, $m)) {
+                $out[$m[1] . (isset($m[2]) ? 'i' : 'n')] = [$m[1], isset($m[2]) ? 'italic' : 'normal'];
+            }
+        }
+
+        return array_values($out ?: ['400n' => ['400', 'normal']]);
+    }
+
+    private function httpGet(string $url): ?string
+    {
+        $context = stream_context_create(['http' => ['method' => 'GET', 'timeout' => 30, 'ignore_errors' => true,
+            'header' => ['User-Agent: REDAXO uikit_theme_builder', 'Accept: application/json, font/woff2, */*']]]);
+        $data = @file_get_contents($url, false, $context);
+        if (false === $data) {
+            return null;
+        }
+        $status = 0;
+        foreach (($http_response_header ?? []) as $line) {
+            if (preg_match('#^HTTP/\S+\s+(\d{3})#', $line, $m)) {
+                $status = (int) $m[1];
+            }
+        }
+
+        return $status >= 200 && $status < 300 ? $data : null;
+    }
+
+    /**
+     * Download über die Google-Fonts-API (bisheriger Weg)
+     */
+    private function downloadFromGoogle(string $fontFamily, array $variants = ['400']): array
     {
         try {
             // Google Fonts CSS URL erstellen
@@ -67,6 +235,7 @@ class GoogleFontsManager
                 'css_file' => $cssFile,
                 'css_url' => $cssUrl,
                 'category' => $this->detectFontCategory($fontFamily),
+                'source' => 'google',
                 'downloaded' => date('Y-m-d H:i:s')
             ]);
             
