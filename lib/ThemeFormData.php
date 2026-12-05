@@ -34,6 +34,13 @@ final class ThemeFormData
             $key = $widget->getKey();
             $processed = $widget->processFormData($post);
 
+            // Widgets mit verschachtelten Feldnamen (name="key[...]": eigene Styles, Komponentenauswahl,
+            // Style-Sets) senden ihre Daten vollständig – unverändert übernehmen
+            if (is_array($post[$key] ?? null)) {
+                $data[$key] = $processed;
+                continue;
+            }
+
             if (null !== $initial && is_array($processed)) {
                 $storedWidget = is_array($stored[$key] ?? null) ? $stored[$key] : [];
                 $emptyForm = null;

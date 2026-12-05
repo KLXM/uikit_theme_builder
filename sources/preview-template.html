@@ -11,6 +11,7 @@
 
     <!-- UIkit + theme CSS (the id is used by the live preview of the editor) -->
     <link id="utb-theme-css" rel="stylesheet" href="{{THEME_CSS_URL}}">
+    <link rel="stylesheet" href="{{PREVIEW_CSS_URL}}">
 </head>
 <body>
 
@@ -320,6 +321,36 @@
 
             <h3 class="uk-text-meta uk-text-uppercase uk-margin-large-top">Font fallbacks</h3>
             <p class="uk-text-small uk-text-muted">The fallback stacks apply when a chosen font is not available. Code uses the monospace stack; serif and cursive stacks are only used where your own styles reference them.</p>
+        </div>
+    </section>
+
+    <!-- BASE ELEMENTS (base widget) -->
+    <section id="utb-pv-base" data-utb-preview-section="base" class="uk-section">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Base elements</h2>
+            <div class="uk-grid-large uk-child-width-1-2@m" uk-grid>
+                <div>
+                    <h3 class="uk-text-meta uk-text-uppercase">Links and text</h3>
+                    <p>A paragraph with a <a href="#utb-pv-base">link</a> (underline and hover underline), <strong>strong text</strong>, <em>emphasised text</em> and <small>small text</small>. The space below paragraphs, lists and tables is the vertical base margin.</p>
+                    <ul>
+                        <li>List item – the list indent is set here</li>
+                        <li>Second list item</li>
+                    </ul>
+                    <p>Text before a heading.</p>
+                    <h3>Heading after text</h3>
+                    <p>The space above this heading is the heading margin.</p>
+                </div>
+                <div>
+                    <h3 class="uk-text-meta uk-text-uppercase">Code, highlight, rule</h3>
+                    <p>Inline <code>code</code> and a <mark>highlighted</mark> word.</p>
+                    <hr>
+                    <p>Text after a horizontal rule.</p>
+                    <h3 class="uk-text-meta uk-text-uppercase">Focus and selection</h3>
+                    <p><a href="#utb-pv-base" class="utb-pv-focus-sample">Link showing the focus outline</a></p>
+                    <button class="uk-button uk-button-default utb-pv-focus-sample" type="button">Button with focus outline</button>
+                    <p class="uk-margin-small-top">Select this sentence to see the selection colours.</p>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -837,7 +868,7 @@
                 </div>
                 <div>
                     <p class="uk-text-meta">Offcanvas bar (shown open)</p>
-                    <div class="uk-open uk-position-relative uk-overflow-hidden uk-height-medium uk-background-muted">
+                    <div class="utb-pv-offcanvas-static uk-open uk-position-relative uk-overflow-hidden uk-height-medium uk-background-muted">
                         <div class="uk-offcanvas-bar">
                             <h3>Offcanvas</h3>
                             <p>Bar width, background and text colour.</p>
@@ -848,6 +879,57 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SPACING (spacing widget) -->
+    <section id="utb-pv-spacing" data-utb-preview-section="spacing" class="uk-section uk-section-muted">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Spacing</h2>
+            <h3 class="uk-text-meta uk-text-uppercase">Margins</h3>
+            <div class="utb-pv-spacing-sample">
+                <p class="uk-text-meta uk-margin-remove-top">Each box shows the margin class above it.</p>
+                <div class="uk-background-default uk-padding-small">start</div>
+                <div class="uk-background-default uk-padding-small uk-margin-small-top">uk-margin-small-top</div>
+                <div class="uk-background-default uk-padding-small uk-margin-top">uk-margin-top</div>
+                <div class="uk-background-default uk-padding-small uk-margin-medium-top">uk-margin-medium-top</div>
+                <div class="uk-background-default uk-padding-small uk-margin-large-top">uk-margin-large-top</div>
+                <div class="uk-background-default uk-padding-small uk-margin-xlarge-top">uk-margin-xlarge-top</div>
+            </div>
+            <h3 class="uk-text-meta uk-text-uppercase uk-margin-large-top">Grid gutters</h3>
+            <div class="uk-grid-small uk-child-width-1-4 uk-text-center" uk-grid>
+                <div><div class="uk-background-default uk-padding-small">small</div></div>
+                <div><div class="uk-background-default uk-padding-small">small</div></div>
+                <div><div class="uk-background-default uk-padding-small">small</div></div>
+                <div><div class="uk-background-default uk-padding-small">small</div></div>
+            </div>
+            <div class="uk-child-width-1-4 uk-text-center uk-margin-top" uk-grid>
+                <div><div class="uk-background-default uk-padding-small">default</div></div>
+                <div><div class="uk-background-default uk-padding-small">default</div></div>
+                <div><div class="uk-background-default uk-padding-small">default</div></div>
+                <div><div class="uk-background-default uk-padding-small">default</div></div>
+            </div>
+            <div class="uk-grid-medium uk-child-width-1-4 uk-text-center uk-margin-top" uk-grid>
+                <div><div class="uk-background-default uk-padding-small">medium</div></div>
+                <div><div class="uk-background-default uk-padding-small">medium</div></div>
+                <div><div class="uk-background-default uk-padding-small">medium</div></div>
+                <div><div class="uk-background-default uk-padding-small">medium</div></div>
+            </div>
+            <div class="uk-grid-large uk-child-width-1-4 uk-text-center uk-margin-top" uk-grid>
+                <div><div class="uk-background-default uk-padding-small">large</div></div>
+                <div><div class="uk-background-default uk-padding-small">large</div></div>
+                <div><div class="uk-background-default uk-padding-small">large</div></div>
+                <div><div class="uk-background-default uk-padding-small">large</div></div>
+            </div>
+            <h3 class="uk-text-meta uk-text-uppercase uk-margin-large-top">Height of form controls</h3>
+            <div class="uk-grid-small uk-flex-middle" uk-grid>
+                <div><input class="uk-input uk-form-small uk-form-width-small" type="text" value="Small" aria-label="Small input"></div>
+                <div><input class="uk-input uk-form-width-small" type="text" value="Default" aria-label="Default input"></div>
+                <div><input class="uk-input uk-form-large uk-form-width-small" type="text" value="Large" aria-label="Large input"></div>
+                <div><button class="uk-button uk-button-primary uk-button-small" type="button">Small</button></div>
+                <div><button class="uk-button uk-button-primary" type="button">Default</button></div>
+                <div><button class="uk-button uk-button-primary uk-button-large" type="button">Large</button></div>
             </div>
         </div>
     </section>

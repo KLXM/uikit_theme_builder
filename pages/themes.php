@@ -300,7 +300,7 @@ if ($func === 'quickstart' && rex_request::post('quickstart_create', 'bool') && 
                 'theme' => $themeKey,
                 'quickstart_created' => '1',
             ]));
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_qs_failed', $e->getMessage()));
         }
     }
@@ -356,7 +356,7 @@ if ($func === 'import' && isset($_FILES['theme_file'])) {
             }
             echo rex_view::error($message);
         }
-    } catch (Exception $e) {
+    } catch (\Throwable $e) {
         echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_import_error', $e->getMessage()));
     }
 }
@@ -381,7 +381,7 @@ if ($func === 'compile' && !$themeActionToken->isValid()) {
                 } else {
                     echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_compile_failed', (string) $result['message']));
                 }
-            } catch (Exception $e) {
+            } catch (\Throwable $e) {
                 echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_compile_failed', $e->getMessage()));
             }
         } else {

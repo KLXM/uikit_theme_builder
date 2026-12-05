@@ -43,7 +43,7 @@ class rex_api_uikit_icons_import extends rex_api_function
             rex_response::sendJson($result);
             exit;
 
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             rex_response::cleanOutputBuffers();
             rex_response::setStatus(rex_response::HTTP_INTERNAL_ERROR);
             rex_response::sendJson([

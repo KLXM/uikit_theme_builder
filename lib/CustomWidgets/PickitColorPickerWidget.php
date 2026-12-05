@@ -40,7 +40,7 @@ class PickitColorPickerWidget
         // doppelt instanziieren.
         $html = '';
 
-        $dataOptions = 'format:' . $options['format'] . ',compact:true,language:de';
+        $dataOptions = 'format:' . $options['format'] . ',compact:true,language:' . \UikitThemeBuilder\Widget\AbstractWidget::pickerLanguage();
         if ($options['alpha']) {
             $dataOptions .= ',alpha:true';
         }

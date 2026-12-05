@@ -18,12 +18,24 @@ class PreviewController
         // Response Headers setzen
         header('Content-Type: text/html; charset=utf-8');
         header('X-Frame-Options: SAMEORIGIN'); // Erlaubt iframe im gleichen Origin
-        
-        // Template laden
-        $templateFile = \rex_path::addon('uikit_theme_builder') . 'sources/preview-template.html';
-        if (!file_exists($templateFile)) {
+
+        $html = $this->renderHtml($themeName);
+        if (null === $html) {
             $this->showError('Preview-Template nicht gefunden');
             return;
+        }
+
+        echo $html;
+    }
+
+    /**
+     * HTML der Musterseite für ein Theme (null, wenn das Template fehlt)
+     */
+    public function renderHtml(string $themeName): ?string
+    {
+        $templateFile = \rex_path::addon('uikit_theme_builder') . 'sources/preview-template.html';
+        if (!file_exists($templateFile)) {
+            return null;
         }
         
         $template = file_get_contents($templateFile);
@@ -58,6 +70,8 @@ class PreviewController
         $html = str_replace('{{CUSTOM_ICON_NAMES}}', $customIconsJson, $html);
         // Skript der Vorschauseite (Abschnitte anspringen, Live-CSS, Style-Sets)
         $previewJs = \rex_path::addonAssets('uikit_theme_builder', 'js/preview-frame.js');
+        $previewCss = \rex_path::addonAssets('uikit_theme_builder', 'css/preview-page.css');
+        $html = str_replace('{{PREVIEW_CSS_URL}}', \rex_url::addonAssets('uikit_theme_builder', 'css/preview-page.css') . (is_file($previewCss) ? '?v=' . filemtime($previewCss) : ''), $html);
         $html = str_replace('{{PREVIEW_JS_URL}}', \rex_url::addonAssets('uikit_theme_builder', 'js/preview-frame.js') . (is_file($previewJs) ? '?v=' . filemtime($previewJs) : ''), $html);
         
         // Debug-Infos nur im Debug-Modus in einen HTML-Kommentar (keine Serverpfade im Normalbetrieb)
@@ -71,8 +85,8 @@ class PreviewController
         // Cache-Buster für CSS
         $cacheBuster = time();
         $html = str_replace('.css"', '.css?v=' . $cacheBuster . '"', $html);
-        
-        echo $html;
+
+        return $html;
     }
     
     /**

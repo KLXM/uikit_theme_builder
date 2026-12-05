@@ -35,11 +35,17 @@ abstract class AbstractWidget
         return \rex_i18n::rawMsg('uikit_theme_builder_w_' . $key, ...$args);
     }
 
+    /** Sprache des Farbwählers passend zur Backend-Sprache (pickit kennt de, en) */
+    public static function pickerLanguage(): string
+    {
+        return str_starts_with(\rex_i18n::getLanguage(), 'de') ? 'de' : 'en';
+    }
+
     // Helper methods
-    protected function renderFormRow(string $label, string $input, string $help = ''): string
+    protected function renderFormRow(string $label, string $input, string $help = '', string $for = ''): string
     {
         $html = '<div class="uk-margin">';
-        $html .= '<label class="uk-form-label">' . htmlspecialchars($label) . '</label>';
+        $html .= '<label class="uk-form-label"' . ('' !== $for ? ' for="' . htmlspecialchars($for) . '"' : '') . '>' . htmlspecialchars($label) . '</label>';
         $html .= '<div class="uk-form-controls">';
         $html .= $input;
         if ($help) {
@@ -68,8 +74,8 @@ abstract class AbstractWidget
         // (rgb() wenn deckend, rgba() bei Transparenz), NavbarWidget::validateFormData()
         // akzeptiert beides über "rgba?\(...\)". Bei alpha:false bleibt es bei Hex wie zuvor.
         $dataOptions = !empty($attributes['alpha'])
-            ? 'format:rgb,alpha:true,compact:true,language:de'
-            : 'format:hex,compact:true,language:de';
+            ? 'format:rgb,alpha:true,compact:true,language:' . self::pickerLanguage()
+            : 'format:hex,compact:true,language:' . self::pickerLanguage();
 
         // Kein eigenes Asset-Include hier - Pickit Color wird global für jede eingeloggte
         // Backend-Session über boot.php geladen. Ein zweites <script>-Tag würde das UMD-Bundle

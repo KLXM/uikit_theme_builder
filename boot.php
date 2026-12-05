@@ -216,7 +216,7 @@ if (rex_request('previewtheme', 'string')) {
         $previewController = new UikitThemeBuilder\PreviewController();
         $previewController->showPreview($themeName);
         
-    } catch (Exception $e) {
+    } catch (\Throwable $e) {
         http_response_code(500);
         echo '<h1>Preview Error</h1><p>' . htmlspecialchars($e->getMessage()) . '</p>';
     }

@@ -51,23 +51,7 @@ class rex_api_uikit_theme_preview extends rex_api_function
             $themeKey = 'new_theme';
         }
 
-        // Dieselben Widgets wie im Editor (pages/editor.php)
-        $widgets = [
-            new \UikitThemeBuilder\Widget\ColorsWidget(),
-            new \UikitThemeBuilder\Widget\TypographyWidget(),
-            new \UikitThemeBuilder\Widget\FormWidget(),
-            new \UikitThemeBuilder\Widget\CardWidget(),
-            new \UikitThemeBuilder\Widget\SearchWidget(),
-            new \UikitThemeBuilder\Widget\BreakpointsWidget(),
-            new \UikitThemeBuilder\Widget\BorderWidget(),
-            new \UikitThemeBuilder\Widget\ShadowWidget(),
-            new \UikitThemeBuilder\Widget\ContainerWidget(),
-            new \UikitThemeBuilder\Widget\NavbarWidget(),
-            new \UikitThemeBuilder\Widget\ComponentsWidget(),
-            new \UikitThemeBuilder\Widget\ComponentSelectionWidget(),
-            new \UikitThemeBuilder\Widget\CustomStylesWidget(),
-            new \UikitThemeBuilder\Widget\StyleSetSelectionWidget(),
-        ];
+        $widgets = \UikitThemeBuilder\WidgetRegistry::editorWidgets();
 
         // wie beim Speichern: bei bestehenden Themes keine nie gesetzten, unveränderten Standardwerte
         $stored = 'new_theme' !== $themeKey ? (new \UikitThemeBuilder\UikitThemeBuilderManager())->loadTheme($themeKey) : null;

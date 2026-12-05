@@ -283,6 +283,12 @@ class TypographyWidget extends AbstractWidget
                 'default' => '2.625rem',
                 'placeholder' => self::t('typography_base_h1_font_size_m_placeholder')
             ],
+            'base-h1-line-height' => [
+                'label' => self::t('typography_base_h_line_height_label', 'H1'),
+                'type' => 'text',
+                'default' => '',
+                'placeholder' => self::t('var_uikit_default', '1.2')
+            ],
             'base-h2-font-size-m' => [
                 'label' => self::t('typography_base_h2_font_size_m_label'),
                 'help' => self::t('typography_base_h1_font_size_m_help'),
@@ -290,11 +296,23 @@ class TypographyWidget extends AbstractWidget
                 'default' => '2rem',
                 'placeholder' => self::t('typography_base_h2_font_size_m_placeholder')
             ],
+            'base-h2-line-height' => [
+                'label' => self::t('typography_base_h_line_height_label', 'H2'),
+                'type' => 'text',
+                'default' => '',
+                'placeholder' => self::t('var_uikit_default', '1.3')
+            ],
             'base-h3-font-size' => [
                 'label' => self::t('typography_base_h3_font_size_label'),
                 'type' => 'text',
                 'default' => '1.5rem',
                 'placeholder' => self::t('typography_base_h3_font_size_placeholder')
+            ],
+            'base-h3-line-height' => [
+                'label' => self::t('typography_base_h_line_height_label', 'H3'),
+                'type' => 'text',
+                'default' => '',
+                'placeholder' => self::t('var_uikit_default', '1.4')
             ],
             'base-h4-font-size' => [
                 'label' => self::t('typography_base_h4_font_size_label'),
@@ -302,17 +320,35 @@ class TypographyWidget extends AbstractWidget
                 'default' => '1.25rem',
                 'placeholder' => self::t('typography_base_h4_font_size_placeholder')
             ],
+            'base-h4-line-height' => [
+                'label' => self::t('typography_base_h_line_height_label', 'H4'),
+                'type' => 'text',
+                'default' => '',
+                'placeholder' => self::t('var_uikit_default', '1.4')
+            ],
             'base-h5-font-size' => [
                 'label' => self::t('typography_base_h5_font_size_label'),
                 'type' => 'text',
                 'default' => '16px',
                 'placeholder' => '16px'
             ],
+            'base-h5-line-height' => [
+                'label' => self::t('typography_base_h_line_height_label', 'H5'),
+                'type' => 'text',
+                'default' => '',
+                'placeholder' => self::t('var_uikit_default', '1.4')
+            ],
             'base-h6-font-size' => [
                 'label' => self::t('typography_base_h6_font_size_label'),
                 'type' => 'text',
                 'default' => '0.875rem',
                 'placeholder' => '0.875rem'
+            ],
+            'base-h6-line-height' => [
+                'label' => self::t('typography_base_h_line_height_label', 'H6'),
+                'type' => 'text',
+                'default' => '',
+                'placeholder' => self::t('var_uikit_default', '1.4')
             ],
             
             // UIkit Heading Sizes
@@ -603,12 +639,12 @@ class TypographyWidget extends AbstractWidget
                 'fields' => [
                     'base-heading-font-family', 'base-heading-font-weight', 'base-heading-text-transform',
                     'base-heading-color', 
-                    'base-h1-font-size-m', 'base-h1-color', 
-                    'base-h2-font-size-m', 'base-h2-color', 
-                    'base-h3-font-size', 'base-h3-color', 
-                    'base-h4-font-size', 'base-h4-color', 
-                    'base-h5-font-size', 'base-h5-color', 
-                    'base-h6-font-size', 'base-h6-color'
+                    'base-h1-font-size-m', 'base-h1-color', 'base-h1-line-height', 
+                    'base-h2-font-size-m', 'base-h2-color', 'base-h2-line-height', 
+                    'base-h3-font-size', 'base-h3-color', 'base-h3-line-height', 
+                    'base-h4-font-size', 'base-h4-color', 'base-h4-line-height', 
+                    'base-h5-font-size', 'base-h5-color', 'base-h5-line-height', 
+                    'base-h6-font-size', 'base-h6-color', 'base-h6-line-height'
                 ]
             ],
             'heading-variants' => [
@@ -779,9 +815,9 @@ class TypographyWidget extends AbstractWidget
             }
         }
         
-        // Debugging: Font-Size prüfen
-        if (isset($processed['global-font-size']) && !str_contains($processed['global-font-size'], 'px')) {
-            $processed['global-font-size'] = $processed['global-font-size'] . 'px';
+        // reine Zahl = Pixel (1rem, 100% usw. bleiben unverändert)
+        if (isset($processed['global-font-size']) && is_numeric($processed['global-font-size'])) {
+            $processed['global-font-size'] .= 'px';
         }
         
         return $processed;

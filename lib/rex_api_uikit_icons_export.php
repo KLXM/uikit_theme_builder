@@ -15,7 +15,7 @@ class rex_api_uikit_icons_export extends rex_api_function
             $exporter->exportIconsAsDownload();
             // exportIconsAsDownload macht exit
 
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             rex_response::cleanOutputBuffers();
             rex_response::setStatus(rex_response::HTTP_INTERNAL_ERROR);
             rex_response::sendJson([

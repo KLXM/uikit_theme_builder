@@ -14,22 +14,7 @@ $csrfToken = rex_csrf_token::factory('uikit-theme-editor');
 $content = '';
 
 # Widgets laden
-$widgets = [
-    'colors' => new \UikitThemeBuilder\Widget\ColorsWidget(),
-    'typography' => new \UikitThemeBuilder\Widget\TypographyWidget(),
-    'form' => new \UikitThemeBuilder\Widget\FormWidget(),
-    'card' => new \UikitThemeBuilder\Widget\CardWidget(),
-    'search' => new \UikitThemeBuilder\Widget\SearchWidget(),
-    'breakpoints' => new \UikitThemeBuilder\Widget\BreakpointsWidget(),
-    'borders' => new \UikitThemeBuilder\Widget\BorderWidget(),
-    'shadows' => new \UikitThemeBuilder\Widget\ShadowWidget(),
-    'container' => new \UikitThemeBuilder\Widget\ContainerWidget(),
-    'navbar' => new \UikitThemeBuilder\Widget\NavbarWidget(),
-    'components' => new \UikitThemeBuilder\Widget\ComponentsWidget(),
-    'component_selection' => new \UikitThemeBuilder\Widget\ComponentSelectionWidget(),
-    'custom_styles' => new \UikitThemeBuilder\Widget\CustomStylesWidget(),
-    'style_sets' => new \UikitThemeBuilder\Widget\StyleSetSelectionWidget()
-];
+$widgets = \UikitThemeBuilder\WidgetRegistry::editorWidgets();
 
 // Bestehendes Theme? Dann ist der Theme Key fest (Umbenennen/Kopieren über die Theme-Übersicht)
 $isExistingTheme = 'new_theme' !== $themeName && null !== $themeManager->loadTheme($themeName);
@@ -94,13 +79,13 @@ if ($func === 'compile' && rex_post('compile', 'boolean')) {
                 } else {
                     echo rex_view::error(rex_i18n::msg('uikit_theme_builder_editor_compile_failed', (string) ($result['message'] ?? '')));
                 }
-            } catch (Exception $e) {
+            } catch (\Throwable $e) {
                 echo rex_view::error(rex_i18n::msg('uikit_theme_builder_editor_compile_failed', $e->getMessage()));
             }
         } catch (\InvalidArgumentException $e) {
             // Validierungsfehler (z.B. reservierter Theme-Name)
             echo rex_view::error(rex_escape($e->getMessage()));
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             echo rex_view::error(rex_i18n::msg('uikit_theme_builder_editor_save_failed', $e->getMessage()));
         }
     }
@@ -151,16 +136,19 @@ $raw = static fn (string $key, string ...$args): string => rex_i18n::rawMsg('uik
 
 // Bereiche der Seitenleiste: Gruppen, getrennt durch Linien (wie Systemeinstellungen)
 $sectionGroups = [
-    'basics' => ['colors', 'typography'],
-    'components' => ['form', 'card', 'search', 'navbar', 'components'],
-    'layout' => ['breakpoints', 'container', 'borders', 'shadows'],
+    'basics' => ['colors', 'typography', 'base'],
+    'components' => ['form', 'buttons', 'card', 'search', 'navbar', 'components'],
+    'layout' => ['spacing', 'breakpoints', 'container', 'borders', 'shadows'],
     'advanced' => ['component_selection', 'custom_styles', 'style_sets'],
 ];
 $sectionIcons = [
     'general' => 'file-edit',
     'colors' => 'paint-bucket',
     'typography' => 'italic',
+    'base' => 'file-text',
     'form' => 'pencil',
+    'buttons' => 'play-circle',
+    'spacing' => 'arrow-down-arrow-up',
     'card' => 'credit-card',
     'search' => 'search',
     'breakpoints' => 'laptop',

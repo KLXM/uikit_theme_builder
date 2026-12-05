@@ -131,14 +131,70 @@
         form.addEventListener('input', markTouched, true);
         form.addEventListener('change', markTouched, true);
 
+        // Optionale Farbfelder (data-utb-optional-color): leer = UIkit-Standard. Der Farbwähler setzt bei
+        // leerem Feld eine Farbe ein und füllt ein geleertes Feld beim Verlassen wieder – beides rückgängig machen.
+        function markEmpty(input) {
+            var wrap = input.closest('.utb-optional-color') || input.parentElement;
+            var swatch = wrap ? wrap.querySelector('.colorpicker-input-preview, .colorpicker-compact-preview') : null;
+            if (swatch) {
+                swatch.classList.toggle('utb-color-empty', '' === input.value);
+                if ('' === input.value) {
+                    swatch.style.backgroundColor = '';
+                }
+            }
+        }
+
         function restoreColors() {
             var inputs = form.querySelectorAll('input[data-colorpicker]');
             Array.prototype.forEach.call(inputs, function (input) {
-                if (!touched.has(input) && input.value !== input.defaultValue && '' !== input.defaultValue) {
+                if (touched.has(input) || input.value === input.defaultValue) {
+                    return;
+                }
+                if ('' !== input.defaultValue || input.hasAttribute('data-utb-optional-color')) {
                     input.value = input.defaultValue;
+                }
+                if (input.hasAttribute('data-utb-optional-color')) {
+                    markEmpty(input);
                 }
             });
         }
+
+        form.addEventListener('input', function (event) {
+            var input = event.target;
+            if (input && input.hasAttribute && input.hasAttribute('data-utb-optional-color')) {
+                input.toggleAttribute('data-utb-cleared', '' === input.value.trim());
+            }
+        });
+        // × neben optionalen Farbfeldern: zurück auf UIkit-Standard
+        form.addEventListener('click', function (event) {
+            var button = event.target.closest ? event.target.closest('[data-utb-color-clear]') : null;
+            var input = button ? button.parentElement.querySelector('[data-utb-optional-color]') : null;
+            if (!input) {
+                return;
+            }
+            event.preventDefault();
+            input.value = '';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            input.removeAttribute('data-utb-cleared');
+            markEmpty(input);
+        });
+
+        form.addEventListener('focusout', function (event) {
+            var input = event.target;
+            if (!input || !input.hasAttribute || !input.hasAttribute('data-utb-cleared')) {
+                return;
+            }
+            input.removeAttribute('data-utb-cleared');
+            window.setTimeout(function () {
+                if ('' !== input.value) {
+                    input.value = '';
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                    input.removeAttribute('data-utb-cleared');
+                }
+                markEmpty(input);
+            }, 0);
+        });
 
         function snapshot() {
             var state = {};

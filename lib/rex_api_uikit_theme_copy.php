@@ -48,7 +48,7 @@ class rex_api_uikit_theme_copy extends rex_api_function
             ]);
             exit;
 
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             rex_response::cleanOutputBuffers();
             rex_response::setStatus(rex_response::HTTP_INTERNAL_ERROR);
             rex_response::sendJson([
