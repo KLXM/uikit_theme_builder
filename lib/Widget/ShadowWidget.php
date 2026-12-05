@@ -6,7 +6,7 @@ class ShadowWidget extends AbstractWidget
 {
     public function getName(): string
     {
-        return 'Schatten';
+        return self::t('shadows_name');
     }
 
     public function getKey(): string
@@ -16,7 +16,7 @@ class ShadowWidget extends AbstractWidget
 
     public function getDescription(): string
     {
-        return 'Box-Shadow Definitionen für verschiedene Schattierungen';
+        return self::t('shadows_desc');
     }
 
     public function getDefaultValues(): array
@@ -41,56 +41,56 @@ class ShadowWidget extends AbstractWidget
                 'type' => 'text',
                 'default' => '0 2px 8px rgba(0,0,0,0.08)',
                 'placeholder' => '0 2px 8px rgba(0,0,0,0.08)',
-                'help' => 'Kleiner Box-Shadow für subtile Elevation'
+                'help' => self::t('shadows_global_small_box_shadow_help')
             ],
             'global-medium-box-shadow' => [
                 'label' => 'Medium Box Shadow',
                 'type' => 'text',
                 'default' => '0 5px 15px rgba(0,0,0,0.08)',
                 'placeholder' => '0 5px 15px rgba(0,0,0,0.08)',
-                'help' => 'Mittlerer Box-Shadow für normale Elevation'
+                'help' => self::t('shadows_global_medium_box_shadow_help')
             ],
             'global-large-box-shadow' => [
                 'label' => 'Large Box Shadow',
                 'type' => 'text',
                 'default' => '0 14px 25px rgba(0,0,0,0.16)',
                 'placeholder' => '0 14px 25px rgba(0,0,0,0.16)',
-                'help' => 'Großer Box-Shadow für hohe Elevation'
+                'help' => self::t('shadows_global_large_box_shadow_help')
             ],
             'global-xlarge-box-shadow' => [
                 'label' => 'XLarge Box Shadow',
                 'type' => 'text',
                 'default' => '0 28px 50px rgba(0,0,0,0.16)',
                 'placeholder' => '0 28px 50px rgba(0,0,0,0.16)',
-                'help' => 'Sehr großer Box-Shadow für maximale Elevation'
+                'help' => self::t('shadows_global_xlarge_box_shadow_help')
             ],
             'global-small-drop-shadow' => [
                 'label' => 'Small Drop Shadow',
                 'type' => 'text',
                 'default' => 'drop-shadow(0 2px 8px rgba(0,0,0,0.08))',
                 'placeholder' => 'drop-shadow(0 2px 8px rgba(0,0,0,0.08))',
-                'help' => 'Kleiner Drop-Shadow für SVGs und Filter'
+                'help' => self::t('shadows_global_small_drop_shadow_help')
             ],
             'global-medium-drop-shadow' => [
                 'label' => 'Medium Drop Shadow',
                 'type' => 'text',
                 'default' => 'drop-shadow(0 5px 15px rgba(0,0,0,0.08))',
                 'placeholder' => 'drop-shadow(0 5px 15px rgba(0,0,0,0.08))',
-                'help' => 'Mittlerer Drop-Shadow für SVGs und Filter'
+                'help' => self::t('shadows_global_medium_drop_shadow_help')
             ],
             'global-large-drop-shadow' => [
                 'label' => 'Large Drop Shadow',
                 'type' => 'text',
                 'default' => 'drop-shadow(0 14px 25px rgba(0,0,0,0.16))',
                 'placeholder' => 'drop-shadow(0 14px 25px rgba(0,0,0,0.16))',
-                'help' => 'Großer Drop-Shadow für SVGs und Filter'
+                'help' => self::t('shadows_global_large_drop_shadow_help')
             ],
             'global-xlarge-drop-shadow' => [
                 'label' => 'XLarge Drop Shadow',
                 'type' => 'text',
                 'default' => 'drop-shadow(0 28px 50px rgba(0,0,0,0.16))',
                 'placeholder' => 'drop-shadow(0 28px 50px rgba(0,0,0,0.16))',
-                'help' => 'Sehr großer Drop-Shadow für SVGs und Filter'
+                'help' => self::t('shadows_global_xlarge_drop_shadow_help')
             ]
         ];
     }
@@ -119,7 +119,7 @@ class ShadowWidget extends AbstractWidget
                 'box-shadow: ' . $value . ';';
                 
             $input .= '<div class="uk-margin-small-top uk-flex uk-flex-middle">';
-            $input .= '<span class="uk-text-meta uk-margin-small-right">Preview:</span>';
+            $input .= '<span class="uk-text-meta uk-margin-small-right">' . rex_escape(self::t('shadows_preview_label')) . '</span>';
             $input .= '<div class="shadow-preview" style="width: 60px; height: 40px; background: white; border: 1px solid #ddd; ' . $shadowStyle . '" data-preview="' . $key . '"></div>';
             $input .= '</div>';
             
@@ -206,9 +206,9 @@ class ShadowWidget extends AbstractWidget
         
         // Modal Header
         $modal .= '<div class="uk-modal-header">';
-        $modal .= '<h2 class="uk-modal-title">Schatten-Designer</h2>';
+        $modal .= '<h2 class="uk-modal-title">' . rex_escape(self::t('shadows_designer_title')) . '</h2>';
         $modal .= '<div class="uk-flex uk-flex-middle">';
-        $modal .= '<button class="uk-button uk-button-primary uk-button-small uk-margin-small-right uk-modal-close" type="button">Fertig</button>';
+        $modal .= '<button class="uk-button uk-button-primary uk-button-small uk-margin-small-right uk-modal-close" type="button">' . rex_escape(self::t('shadows_done')) . '</button>';
         $modal .= '<button class="uk-modal-close-default" type="button" uk-close></button>';
         $modal .= '</div>';
         $modal .= '</div>';
@@ -218,7 +218,7 @@ class ShadowWidget extends AbstractWidget
         
         // Linke Spalte: Controls
         $modal .= '<div class="uk-width-1-2@m">';
-        $modal .= '<h3 class="uk-heading-bullet">Einstellungen</h3>';
+        $modal .= '<h3 class="uk-heading-bullet">' . rex_escape(self::t('shadows_settings')) . '</h3>';
         
         // CSS für Range-Slider
         $modal .= '<style>';
@@ -267,7 +267,7 @@ class ShadowWidget extends AbstractWidget
         if (!$isDropShadow) {
             $modal .= '<div class="uk-margin-small">';
             $modal .= '<div class="uk-flex uk-flex-between uk-flex-middle">';
-            $modal .= '<label class="uk-form-label uk-margin-remove">Horizontal Offset</label>';
+            $modal .= '<label class="uk-form-label uk-margin-remove">' . rex_escape(self::t('shadows_offset_x')) . '</label>';
             $modal .= '<span class="uk-text-meta shadow-value-x">' . $shadowValues['x'] . 'px</span>';
             $modal .= '</div>';
             $modal .= '<input type="range" class="uk-range uk-width-1-1 uk-margin-small-top" min="-50" max="50" value="' . $shadowValues['x'] . '" data-control="x" data-target="' . $key . '">';
@@ -275,7 +275,7 @@ class ShadowWidget extends AbstractWidget
             
             $modal .= '<div class="uk-margin-small">';
             $modal .= '<div class="uk-flex uk-flex-between uk-flex-middle">';
-            $modal .= '<label class="uk-form-label uk-margin-remove">Vertical Offset</label>';
+            $modal .= '<label class="uk-form-label uk-margin-remove">' . rex_escape(self::t('shadows_offset_y')) . '</label>';
             $modal .= '<span class="uk-text-meta shadow-value-y">' . $shadowValues['y'] . 'px</span>';
             $modal .= '</div>';
             $modal .= '<input type="range" class="uk-range uk-width-1-1 uk-margin-small-top" min="-50" max="50" value="' . $shadowValues['y'] . '" data-control="y" data-target="' . $key . '">';
@@ -284,20 +284,20 @@ class ShadowWidget extends AbstractWidget
         
         $modal .= '<div class="uk-margin-small">';
         $modal .= '<div class="uk-flex uk-flex-between uk-flex-middle">';
-        $modal .= '<label class="uk-form-label uk-margin-remove">Blur Radius</label>';
+        $modal .= '<label class="uk-form-label uk-margin-remove">' . rex_escape(self::t('shadows_blur')) . '</label>';
         $modal .= '<span class="uk-text-meta shadow-value-blur">' . $shadowValues['blur'] . 'px</span>';
         $modal .= '</div>';
         $modal .= '<input type="range" class="uk-range uk-width-1-1 uk-margin-small-top" min="0" max="50" value="' . $shadowValues['blur'] . '" data-control="blur" data-target="' . $key . '">';
         $modal .= '</div>';
         
         $modal .= '<div class="uk-margin-small">';
-        $modal .= '<label class="uk-form-label">Shadow Color</label>';
+        $modal .= '<label class="uk-form-label">' . rex_escape(self::t('shadows_color')) . '</label>';
         $modal .= '<input type="color" class="uk-input" value="' . $shadowValues['color'] . '" data-control="color" data-target="' . $key . '" style="height: 40px;">';
         $modal .= '</div>';
         
         $modal .= '<div class="uk-margin-small">';
         $modal .= '<div class="uk-flex uk-flex-between uk-flex-middle">';
-        $modal .= '<label class="uk-form-label uk-margin-remove">Opacity</label>';
+        $modal .= '<label class="uk-form-label uk-margin-remove">' . rex_escape(self::t('shadows_opacity')) . '</label>';
         $modal .= '<span class="uk-text-meta shadow-value-opacity">' . $shadowValues['opacity'] . '</span>';
         $modal .= '</div>';
         $modal .= '<input type="range" class="uk-range uk-width-1-1 uk-margin-small-top" min="0" max="1" step="0.1" value="' . $shadowValues['opacity'] . '" data-control="opacity" data-target="' . $key . '">';
@@ -308,19 +308,19 @@ class ShadowWidget extends AbstractWidget
             $modal .= '<div class="uk-margin-small">';
             $modal .= '<label class="uk-form-label">';
             $modal .= '<input type="checkbox" class="uk-checkbox uk-margin-small-right" ' . ($shadowValues['inset'] ? 'checked' : '') . ' data-control="inset" data-target="' . $key . '">';
-            $modal .= 'Inset Shadow (innerer Schatten)';
+            $modal .= rex_escape(self::t('shadows_inset'));
             $modal .= '</label>';
             $modal .= '</div>';
             
             // Neumorphismus Presets
             $modal .= '<div class="uk-margin-small">';
-            $modal .= '<label class="uk-form-label">Neumorphismus Presets</label>';
+            $modal .= '<label class="uk-form-label">' . rex_escape(self::t('shadows_neumorph')) . '</label>';
             $modal .= '<div class="uk-grid-small uk-child-width-1-2" uk-grid>';
             
             // Raised/Elevated Preset
             $modal .= '<div>';
             $modal .= '<button type="button" class="uk-button uk-button-default uk-button-small uk-width-1-1 neumorph-preset" ';
-            $modal .= 'data-target="' . $key . '" data-preset="raised" title="Erhöhte Oberfläche">';
+            $modal .= 'data-target="' . $key . '" data-preset="raised" title="' . rex_escape(self::t('shadows_raised_title')) . '">';
             $modal .= '<span uk-icon="icon: plus; ratio: 0.7"></span> Raised';
             $modal .= '</button>';
             $modal .= '</div>';
@@ -328,7 +328,7 @@ class ShadowWidget extends AbstractWidget
             // Pressed/Inset Preset
             $modal .= '<div>';
             $modal .= '<button type="button" class="uk-button uk-button-default uk-button-small uk-width-1-1 neumorph-preset" ';
-            $modal .= 'data-target="' . $key . '" data-preset="pressed" title="Eingedrückte Oberfläche">';
+            $modal .= 'data-target="' . $key . '" data-preset="pressed" title="' . rex_escape(self::t('shadows_pressed_title')) . '">';
             $modal .= '<span uk-icon="icon: minus; ratio: 0.7"></span> Pressed';
             $modal .= '</button>';
             $modal .= '</div>';
@@ -336,7 +336,7 @@ class ShadowWidget extends AbstractWidget
             // Flat Preset
             $modal .= '<div>';
             $modal .= '<button type="button" class="uk-button uk-button-default uk-button-small uk-width-1-1 neumorph-preset" ';
-            $modal .= 'data-target="' . $key . '" data-preset="flat" title="Flache Oberfläche">';
+            $modal .= 'data-target="' . $key . '" data-preset="flat" title="' . rex_escape(self::t('shadows_flat_title')) . '">';
             $modal .= '<span uk-icon="icon: ban; ratio: 0.7"></span> Flat';
             $modal .= '</button>';
             $modal .= '</div>';
@@ -344,7 +344,7 @@ class ShadowWidget extends AbstractWidget
             // Floating Preset
             $modal .= '<div>';
             $modal .= '<button type="button" class="uk-button uk-button-default uk-button-small uk-width-1-1 neumorph-preset" ';
-            $modal .= 'data-target="' . $key . '" data-preset="floating" title="Schwebende Oberfläche">';
+            $modal .= 'data-target="' . $key . '" data-preset="floating" title="' . rex_escape(self::t('shadows_floating_title')) . '">';
             $modal .= '<span uk-icon="icon: cloud; ratio: 0.7"></span> Floating';
             $modal .= '</button>';
             $modal .= '</div>';
@@ -358,12 +358,12 @@ class ShadowWidget extends AbstractWidget
         
         // Rechte Spalte: Preview
         $modal .= '<div class="uk-width-1-2@m">';
-        $modal .= '<h3 class="uk-heading-bullet uk-margin-small-bottom">Live-Vorschau</h3>';
+        $modal .= '<h3 class="uk-heading-bullet uk-margin-small-bottom">' . rex_escape(self::t('shadows_live_preview')) . '</h3>';
         
         // Live Preview Bereich
         $modal .= '<div class="uk-card uk-card-muted uk-card-body uk-text-center uk-padding-small">';
         $modal .= '<div class="uk-margin-small-bottom">';
-        $modal .= '<h5 class="uk-text-muted uk-margin-remove-bottom">Shadow-Effekt</h5>';
+        $modal .= '<h5 class="uk-text-muted uk-margin-remove-bottom">' . rex_escape(self::t('shadows_effect')) . '</h5>';
         $modal .= '<div class="shadow-designer-preview" style="width: 100px; height: 60px; background: white; border: 1px solid #ddd; margin: 15px auto; border-radius: 4px;"></div>';
         $modal .= '</div>';
         
@@ -379,7 +379,7 @@ class ShadowWidget extends AbstractWidget
         if (!$isDropShadow) {
             $modal .= '<div class="uk-margin-small">';
             $modal .= '<div class="uk-text-small uk-text-muted uk-text-center">';
-            $modal .= '💡 <strong>Tipp:</strong> Kombiniere helle + dunkle Schatten für Neumorphismus';
+            $modal .= '💡 ' . self::t('shadows_tip');
             $modal .= '</div>';
             $modal .= '</div>';
         }

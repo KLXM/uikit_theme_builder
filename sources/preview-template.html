@@ -1,1211 +1,1092 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UIKit Theme Preview - {{THEME_NAME}}</title>
-    
-    <!-- Google Fonts (falls vorhanden) -->
+    <meta name="robots" content="noindex, nofollow">
+    <title>Theme preview – {{THEME_NAME}}</title>
+
+    <!-- Local fonts (if any) -->
     {{GOOGLE_FONTS}}
-    
-    <!-- UIKit CSS + Theme CSS -->
-    <link rel="stylesheet" href="{{THEME_CSS_URL}}">
-    
-    <style>
-        /* Nur minimal erforderliche Struktur-Styles */
-        .preview-content {
-            min-height: 100vh;
-        }
-        
-        /* Accessibility - Versteckte Labels für Screenreader */
-        .uk-hidden-visually {
-            position: absolute !important;
-            width: 1px !important;
-            height: 1px !important;
-            padding: 0 !important;
-            margin: -1px !important;
-            overflow: hidden !important;
-            clip: rect(0, 0, 0, 0) !important;
-            white-space: nowrap !important;
-            border: 0 !important;
-        }
-    </style>
+
+    <!-- UIkit + theme CSS (the id is used by the live preview of the editor) -->
+    <link id="utb-theme-css" rel="stylesheet" href="{{THEME_CSS_URL}}">
 </head>
 <body>
 
-    <!-- Navbar -->
-    <div uk-sticky="sel-target: .uk-navbar-container; cls-active: uk-navbar-sticky">
-        <nav class="uk-navbar-container" uk-navbar>
-            <div class="uk-navbar-left">
-                <a class="uk-navbar-item uk-logo uk-padding-remove-right uk-margin-left" href="#">
-                    <span uk-icon="icon: paint-bucket; ratio: 1.5" class="uk-margin-small-right"></span>
-                    <span class="uk-text-bold">UIKit Preview</span>
-                </a>
+<!--
+    Preview page of the UIkit Theme Builder.
+    Every setting of the theme editor has at least one visible element here.
+    Section anchors: <section id="utb-pv-{widget key}" data-utb-preview-section="{widget key}">.
+    No inline scripts or styles: behaviour lives in assets/js/preview-frame.js.
+-->
+
+<!-- Page navbar (navbar widget, search navbar) -->
+<header>
+    <nav class="uk-navbar-container" aria-label="Preview navigation">
+        <div class="uk-container uk-container-expand">
+            <div uk-navbar>
+                <div class="uk-navbar-left">
+                    <a class="uk-navbar-item uk-logo" href="#utb-pv-colors">
+                        <span uk-icon="icon: paint-bucket; ratio: 1.3" class="uk-margin-small-right" aria-hidden="true"></span>Theme preview
+                    </a>
+                    <ul class="uk-navbar-nav uk-visible@m">
+                        <li class="uk-active"><a href="#utb-pv-colors">Colours</a></li>
+                        <li><a href="#utb-pv-typography">Typography</a></li>
+                        <li>
+                            <a href="#utb-pv-navbar">Components <span uk-navbar-parent-icon></span></a>
+                            <div class="uk-navbar-dropdown">
+                                <ul class="uk-nav uk-navbar-dropdown-nav">
+                                    <li class="uk-nav-header">Content</li>
+                                    <li class="uk-active"><a href="#utb-pv-buttons">Buttons</a></li>
+                                    <li><a href="#utb-pv-card">Cards</a></li>
+                                    <li><a href="#utb-pv-form">Forms</a></li>
+                                    <li class="uk-nav-divider"></li>
+                                    <li class="uk-parent">
+                                        <a href="#utb-pv-navbar">Navigation</a>
+                                        <ul class="uk-nav-sub">
+                                            <li><a href="#utb-pv-navbar">Navbar</a></li>
+                                            <li><a href="#utb-pv-navbar">Tabs &amp; subnav</a></li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li><a href="#utb-pv-container">Layout</a></li>
+                    </ul>
+                </div>
+                <div class="uk-navbar-right">
+                    <div class="uk-navbar-item uk-visible@s">
+                        <form class="uk-search uk-search-navbar" action="#" role="search">
+                            <span uk-search-icon></span>
+                            <input class="uk-search-input" type="search" placeholder="Search" aria-label="Search">
+                        </form>
+                    </div>
+                    <div class="uk-navbar-item">
+                        <a class="uk-button uk-button-primary uk-button-small" href="#utb-pv-buttons">Call to action</a>
+                    </div>
+                </div>
             </div>
-            
-            <div class="uk-navbar-center uk-visible@m">
-                <ul class="uk-navbar-nav">
-                    <li class="uk-parent">
-                        <a class="uk-margin-small-left" href="#components">
-                            Components
-                            <span uk-navbar-parent-icon></span>
-                        </a>
-                        <div tabindex="0" class="uk-navbar-dropdown uk-navbar-dropdown-width-4 uk-border-rounded uk-background-default uk-margin-remove uk-padding-small">
-                            <ul class="uk-grid-divider uk-grid-small uk-nav uk-navbar-dropdown-nav uk-child-width-1-2" uk-grid="masonry: true">
-                                <li>
-                                    <a class="uk-text-bolder uk-text-default" href="#buttons">Buttons</a>
-                                </li>
-                                <li>
-                                    <a class="uk-text-bolder uk-text-default" href="#cards">Cards</a>
-                                </li>
-                                <li>
-                                    <a class="uk-text-bolder uk-text-default" href="#forms">Forms</a>
-                                    <div tabindex="0" class="uk-default">
-                                        <ul>
-                                            <li><a class="uk-margin-small-left" href="#inputs">Input Elements</a></li>
-                                            <li><a class="uk-margin-small-left" href="#validation">Validation</a></li>
+        </div>
+    </nav>
+</header>
+
+<main>
+
+    <!-- Intro -->
+    <div class="uk-section uk-section-small">
+        <div class="uk-container">
+            <h1 class="uk-heading-medium uk-margin-small-bottom">Theme preview</h1>
+            <p class="uk-text-lead uk-margin-remove-top">Every setting of the theme editor shows up on this page: colours, typography, forms, cards, navigation, components, borders, shadows and layout.</p>
+            <p class="uk-text-meta">Theme: <code>{{THEME_NAME}}</code> · <span data-utb-viewport-width>–</span></p>
+        </div>
+    </div>
+
+    <!-- COLOURS (colors widget) -->
+    <section id="utb-pv-colors" data-utb-preview-section="colors" class="uk-section uk-section-default">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Colours</h2>
+            <p>Body text uses the <em>text colour</em> on the <em>page background</em>. <strong>Emphasis</strong> and <b>bold text</b> use the emphasis colour, <a href="#utb-pv-colors">links</a> the link colour (hover: link hover colour). <span class="uk-text-muted">Muted text uses the muted colour.</span></p>
+
+            <h3>Backgrounds</h3>
+            <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@s uk-child-width-1-6@m uk-text-center" uk-grid>
+                <div><div class="uk-background-primary uk-light uk-padding-small uk-border-rounded">Primary</div></div>
+                <div><div class="uk-background-secondary uk-light uk-padding-small uk-border-rounded">Secondary</div></div>
+                <div><div class="uk-background-muted uk-padding-small uk-border-rounded">Muted</div></div>
+                <div><div class="uk-background-default uk-padding-small uk-border-rounded uk-box-shadow-small">Default</div></div>
+                <div><div class="uk-tile uk-tile-primary uk-padding-small uk-border-rounded">Tile primary</div></div>
+                <div><div class="uk-tile uk-tile-secondary uk-padding-small uk-border-rounded">Tile secondary</div></div>
+            </div>
+
+            <h3>Status colours</h3>
+            <div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-3@s" uk-grid>
+                <div><div class="uk-alert-success uk-margin-remove" uk-alert><p><span class="uk-label uk-label-success">Success</span> Success background and alert</p></div></div>
+                <div><div class="uk-alert-warning uk-margin-remove" uk-alert><p><span class="uk-label uk-label-warning">Warning</span> Warning background and alert</p></div></div>
+                <div><div class="uk-alert-danger uk-margin-remove" uk-alert><p><span class="uk-label uk-label-danger">Danger</span> Danger background and alert</p></div></div>
+            </div>
+
+            <h3>Text colours</h3>
+            <p>
+                <span class="uk-text-emphasis">Emphasis</span> ·
+                <span class="uk-text-muted">Muted</span> ·
+                <span class="uk-text-primary">Primary</span> ·
+                <span class="uk-text-secondary">Secondary</span> ·
+                <span class="uk-text-success">Success</span> ·
+                <span class="uk-text-warning">Warning</span> ·
+                <span class="uk-text-danger">Danger</span>
+            </p>
+            <p>
+                <a href="#utb-pv-colors">Default link</a> ·
+                <a class="uk-link-muted" href="#utb-pv-colors">Muted link</a> ·
+                <a class="uk-link-text" href="#utb-pv-colors">Text link</a> ·
+                <a class="uk-link-heading" href="#utb-pv-colors">Heading link</a> ·
+                <a class="uk-link-reset" href="#utb-pv-colors">Reset link</a>
+            </p>
+
+            <h3>Border colour</h3>
+            <div class="uk-grid-small uk-child-width-1-2@s" uk-grid>
+                <div>
+                    <hr>
+                    <p class="uk-text-small uk-text-muted uk-margin-remove">Horizontal rules and dividers use the border colour.</p>
+                </div>
+                <div>
+                    <table class="uk-table uk-table-divider uk-table-small uk-margin-remove">
+                        <tbody>
+                            <tr><td>Divided row</td><td>Border colour</td></tr>
+                            <tr><td>Divided row</td><td>Border colour</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Inverse areas (inverse colour, uk-light) -->
+    <section id="utb-pv-inverse" data-utb-preview-section="inverse" class="uk-section uk-section-primary uk-section-small">
+        <div class="uk-container">
+            <h2>Primary section</h2>
+            <p>Inverse text on the primary colour with a <a href="#utb-pv-inverse">link</a>, <span class="uk-text-muted">muted text</span> and buttons.</p>
+            <p>
+                <a class="uk-button uk-button-default" href="#utb-pv-inverse">Default</a>
+                <a class="uk-button uk-button-secondary" href="#utb-pv-inverse">Secondary</a>
+                <a class="uk-button uk-button-text" href="#utb-pv-inverse">Text button</a>
+            </p>
+        </div>
+    </section>
+    <div class="uk-section uk-section-secondary uk-section-small">
+        <div class="uk-container">
+            <div class="uk-grid-medium uk-child-width-1-2@m" uk-grid>
+                <div>
+                    <h2>Secondary section</h2>
+                    <p>Inverse text on the secondary colour with a <a href="#utb-pv-inverse">link</a>.</p>
+                    <input class="uk-input uk-form-width-medium" type="text" placeholder="Input on dark background" aria-label="Input on dark background">
+                    <a class="uk-button uk-button-primary" href="#utb-pv-inverse">Primary</a>
+                </div>
+                <div>
+                    <div class="uk-inline uk-width-1-1 uk-border-rounded uk-overflow-hidden">
+                        <div class="uk-background-muted uk-height-small"></div>
+                        <div class="uk-overlay uk-overlay-primary uk-position-bottom">
+                            <p class="uk-margin-remove">Overlay primary</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="uk-section uk-section-muted uk-section-small">
+        <div class="uk-container">
+            <h2>Muted section</h2>
+            <p>Text on the muted background with a <a href="#utb-pv-inverse">link</a> and a card:</p>
+            <div class="uk-card uk-card-default uk-card-body uk-card-small uk-width-large">
+                <p class="uk-margin-remove">Default card on muted background.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TYPOGRAPHY (typography widget) -->
+    <section id="utb-pv-typography" data-utb-preview-section="typography" class="uk-section">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Typography</h2>
+
+            <div class="uk-grid-large uk-child-width-1-2@m" uk-grid>
+                <div>
+                    <h3 class="uk-text-meta uk-text-uppercase">Headings h1–h6</h3>
+                    <h1>Heading 1</h1>
+                    <h2>Heading 2</h2>
+                    <h3>Heading 3</h3>
+                    <h4>Heading 4</h4>
+                    <h5>Heading 5</h5>
+                    <h6>Heading 6</h6>
+                    <p class="uk-h3">Paragraph with class uk-h3</p>
+                </div>
+                <div>
+                    <h3 class="uk-text-meta uk-text-uppercase">Body text</h3>
+                    <p class="uk-text-lead">Lead text: a short introduction set in the lead size and colour.</p>
+                    <p class="uk-dropcap">Drop cap: the first letter of this paragraph uses the drop cap size, colour and spacing. The rest of the paragraph is set in the base font family, weight, size and line height of the theme, so you can judge the reading rhythm.</p>
+                    <p class="uk-text-meta">Meta text · 6 December 2026 · Author</p>
+                    <p class="uk-text-small">Small text (text-small font size).</p>
+                    <p class="uk-text-large">Large text (text-large font size).</p>
+                    <p><code>inline code</code>, <kbd>Ctrl</kbd> + <kbd>S</kbd>, <mark>marked</mark>, <del>deleted</del>, <ins>inserted</ins>, <abbr title="Abbreviation">abbr</abbr>, <em>emphasis</em>, <small>small</small>.</p>
+                </div>
+            </div>
+
+            <h3 class="uk-text-meta uk-text-uppercase uk-margin-large-top">Heading sizes</h3>
+            <p class="uk-heading-small uk-margin-small">Heading small</p>
+            <p class="uk-heading-medium uk-margin-small">Heading medium</p>
+            <p class="uk-heading-large uk-margin-small">Heading large</p>
+            <p class="uk-heading-xlarge uk-margin-small uk-text-truncate">Heading xlarge</p>
+            <p class="uk-heading-2xlarge uk-margin-small uk-text-truncate">2xlarge</p>
+
+            <h3 class="uk-text-meta uk-text-uppercase uk-margin-large-top">Global font sizes</h3>
+            <p class="uk-text-small uk-margin-small">Global small font size</p>
+            <p class="uk-text-default uk-margin-small">Global font size</p>
+            <p class="uk-h4 uk-margin-small">Global medium font size (h4)</p>
+            <p class="uk-h3 uk-margin-small">Global large font size (h3)</p>
+            <p class="uk-h2 uk-margin-small">Global xlarge font size (h2)</p>
+            <p class="uk-h1 uk-margin-small">Global 2xlarge font size (h1)</p>
+
+            <h3 class="uk-text-meta uk-text-uppercase uk-margin-large-top">Heading variants</h3>
+            <h3 class="uk-heading-divider">Heading divider</h3>
+            <h3 class="uk-heading-bullet">Heading bullet</h3>
+            <h3 class="uk-heading-line"><span>Heading line</span></h3>
+            <h3 class="uk-heading-line uk-text-center"><span>Centred heading line</span></h3>
+
+            <h3 class="uk-text-meta uk-text-uppercase uk-margin-large-top">Dividers</h3>
+            <hr class="uk-divider-icon">
+            <hr class="uk-divider-small">
+            <hr>
+
+            <div class="uk-grid-large uk-child-width-1-2@m uk-margin-large-top" uk-grid>
+                <div>
+                    <h3 class="uk-text-meta uk-text-uppercase">Blockquote</h3>
+                    <blockquote cite="#">
+                        <p class="uk-margin-small-bottom">Design is not just what it looks like and feels like. Design is how it works.</p>
+                        <footer>Someone famous in <cite>Source title</cite></footer>
+                    </blockquote>
+                </div>
+                <div>
+                    <h3 class="uk-text-meta uk-text-uppercase">Code block</h3>
+<pre><code>// Monospace font (fallback stack)
+@global-primary-background: #1e87f0;
+.uk-card-custom { color: #fff; }</code></pre>
+                </div>
+            </div>
+
+            <div class="uk-grid-large uk-child-width-1-2@s uk-child-width-1-4@m uk-margin-large-top" uk-grid>
+                <div>
+                    <h4>List</h4>
+                    <ul class="uk-list uk-list-disc">
+                        <li>Disc item</li>
+                        <li>Disc item</li>
+                        <li>Disc item</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Ordered</h4>
+                    <ol class="uk-list uk-list-decimal">
+                        <li>Decimal item</li>
+                        <li>Decimal item</li>
+                        <li>Decimal item</li>
+                    </ol>
+                </div>
+                <div>
+                    <h4>Divider list</h4>
+                    <ul class="uk-list uk-list-divider">
+                        <li>Item</li>
+                        <li>Item</li>
+                        <li>Item</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Striped list</h4>
+                    <ul class="uk-list uk-list-striped">
+                        <li>Item</li>
+                        <li>Item</li>
+                        <li>Item</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="uk-grid-large uk-child-width-1-2@m uk-margin-large-top" uk-grid>
+                <div>
+                    <h4>Description list</h4>
+                    <dl class="uk-description-list uk-description-list-divider">
+                        <dt>Term</dt>
+                        <dd>Description of the term.</dd>
+                        <dt>Another term</dt>
+                        <dd>Another description.</dd>
+                    </dl>
+                </div>
+                <div>
+                    <h4>Table</h4>
+                    <div class="uk-overflow-auto">
+                        <table class="uk-table uk-table-striped uk-table-hover uk-table-small">
+                            <caption>Striped, hover, small</caption>
+                            <thead>
+                                <tr><th>Name</th><th>Type</th><th class="uk-text-right">Value</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Primary</td><td>Colour</td><td class="uk-text-right">#1e87f0</td></tr>
+                                <tr><td>Base size</td><td>Font</td><td class="uk-text-right">16px</td></tr>
+                                <tr><td>Radius</td><td>Border</td><td class="uk-text-right">4px</td></tr>
+                            </tbody>
+                            <tfoot>
+                                <tr><td>Footer</td><td></td><td class="uk-text-right">3</td></tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="uk-text-meta uk-text-uppercase uk-margin-large-top">Font fallbacks</h3>
+            <p class="uk-text-small uk-text-muted">The fallback stacks apply when a chosen font is not available. Code uses the monospace stack; serif and cursive stacks are only used where your own styles reference them.</p>
+        </div>
+    </section>
+
+    <!-- BUTTONS (colours, borders) -->
+    <section id="utb-pv-buttons" data-utb-preview-section="buttons" class="uk-section uk-section-muted">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Buttons</h2>
+            <p>
+                <button class="uk-button uk-button-default" type="button">Default</button>
+                <button class="uk-button uk-button-primary" type="button">Primary</button>
+                <button class="uk-button uk-button-secondary" type="button">Secondary</button>
+                <button class="uk-button uk-button-danger" type="button">Danger</button>
+                <button class="uk-button uk-button-text" type="button">Text</button>
+                <button class="uk-button uk-button-link" type="button">Link</button>
+            </p>
+            <p>
+                <button class="uk-button uk-button-default uk-active" type="button">Default active</button>
+                <button class="uk-button uk-button-primary uk-active" type="button">Primary active</button>
+                <button class="uk-button uk-button-default" type="button" disabled>Disabled</button>
+                <button class="uk-button uk-button-primary" type="button" disabled>Primary disabled</button>
+            </p>
+            <p>
+                <button class="uk-button uk-button-primary uk-button-small" type="button">Small</button>
+                <button class="uk-button uk-button-primary" type="button">Default size</button>
+                <button class="uk-button uk-button-primary uk-button-large" type="button">Large</button>
+            </p>
+            <div class="uk-flex uk-flex-wrap uk-flex-middle">
+                <div class="uk-button-group uk-margin-right uk-margin-small-bottom">
+                    <button class="uk-button uk-button-default" type="button">Group</button>
+                    <button class="uk-button uk-button-default" type="button">Group</button>
+                    <button class="uk-button uk-button-default" type="button">Group</button>
+                </div>
+                <button class="uk-button uk-button-primary uk-margin-right uk-margin-small-bottom" type="button"><span uk-icon="icon: check" aria-hidden="true"></span> With icon</button>
+                <a class="uk-icon-button uk-margin-small-right uk-margin-small-bottom" href="#utb-pv-buttons" uk-icon="heart" aria-label="Icon button"></a>
+                <a class="uk-icon-button uk-margin-small-right uk-margin-small-bottom" href="#utb-pv-buttons" uk-icon="star" aria-label="Icon button"></a>
+                <a class="uk-icon-link uk-margin-small-bottom" href="#utb-pv-buttons" uk-icon="cog" aria-label="Icon link"></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FORMS (form widget) -->
+    <section id="utb-pv-form" data-utb-preview-section="form" class="uk-section">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Forms</h2>
+            <div class="uk-grid-large uk-child-width-1-2@m" uk-grid>
+                <div>
+                    <h3 class="uk-text-meta uk-text-uppercase">Stacked form</h3>
+                    <form class="uk-form-stacked" action="#">
+                        <div class="uk-margin">
+                            <label class="uk-form-label" for="pv-input">Text input</label>
+                            <div class="uk-form-controls">
+                                <input class="uk-input" id="pv-input" type="text" placeholder="Placeholder">
+                            </div>
+                        </div>
+                        <div class="uk-margin">
+                            <label class="uk-form-label" for="pv-select">Select</label>
+                            <div class="uk-form-controls">
+                                <select class="uk-select" id="pv-select">
+                                    <option>Option 1</option>
+                                    <option>Option 2</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="uk-margin">
+                            <label class="uk-form-label" for="pv-textarea">Textarea</label>
+                            <div class="uk-form-controls">
+                                <textarea class="uk-textarea" id="pv-textarea" rows="3" placeholder="Your message"></textarea>
+                            </div>
+                        </div>
+                        <div class="uk-margin">
+                            <span class="uk-form-label">Radio and checkbox</span>
+                            <div class="uk-form-controls uk-form-controls-text">
+                                <label><input class="uk-radio" type="radio" name="pv-radio" checked> Radio checked</label><br>
+                                <label><input class="uk-radio" type="radio" name="pv-radio"> Radio</label><br>
+                                <label><input class="uk-checkbox" type="checkbox" checked> Checkbox checked</label><br>
+                                <label><input class="uk-checkbox" type="checkbox"> Checkbox</label><br>
+                                <label><input class="uk-checkbox" type="checkbox" disabled> Checkbox disabled</label>
+                            </div>
+                        </div>
+                        <div class="uk-margin">
+                            <label class="uk-form-label" for="pv-range">Range</label>
+                            <div class="uk-form-controls">
+                                <input class="uk-range" id="pv-range" type="range" value="40" min="0" max="100" step="1">
+                            </div>
+                        </div>
+                        <button class="uk-button uk-button-primary" type="button">Submit</button>
+                    </form>
+                </div>
+                <div>
+                    <h3 class="uk-text-meta uk-text-uppercase">States</h3>
+                    <div class="uk-margin">
+                        <label class="uk-form-label" for="pv-focus">Focus (click into the field)</label>
+                        <input class="uk-input" id="pv-focus" type="text" value="Click to see the focus state">
+                    </div>
+                    <div class="uk-margin">
+                        <label class="uk-form-label" for="pv-disabled">Disabled</label>
+                        <input class="uk-input" id="pv-disabled" type="text" value="Disabled input" disabled>
+                    </div>
+                    <div class="uk-margin">
+                        <label class="uk-form-label" for="pv-danger">Error</label>
+                        <input class="uk-input uk-form-danger" id="pv-danger" type="text" value="Invalid value" aria-invalid="true">
+                        <p class="uk-text-danger uk-text-small uk-margin-small-top">Please check this field.</p>
+                    </div>
+                    <div class="uk-margin">
+                        <label class="uk-form-label" for="pv-success">Success</label>
+                        <input class="uk-input uk-form-success" id="pv-success" type="text" value="Valid value">
+                    </div>
+                    <div class="uk-margin">
+                        <label class="uk-form-label" for="pv-blank">Blank</label>
+                        <input class="uk-input uk-form-blank" id="pv-blank" type="text" placeholder="Blank input">
+                    </div>
+
+                    <h3 class="uk-text-meta uk-text-uppercase uk-margin-medium-top">Sizes, icons and horizontal form</h3>
+                    <div class="uk-margin">
+                        <input class="uk-input uk-form-small" type="text" placeholder="Small" aria-label="Small input">
+                    </div>
+                    <div class="uk-margin">
+                        <input class="uk-input uk-form-large" type="text" placeholder="Large" aria-label="Large input">
+                    </div>
+                    <div class="uk-margin">
+                        <div class="uk-inline uk-width-1-1">
+                            <span class="uk-form-icon" uk-icon="icon: user"></span>
+                            <input class="uk-input" type="text" placeholder="With icon" aria-label="Input with icon">
+                        </div>
+                    </div>
+                    <form class="uk-form-horizontal" action="#">
+                        <div class="uk-margin">
+                            <label class="uk-form-label" for="pv-horizontal">Horizontal label</label>
+                            <div class="uk-form-controls">
+                                <input class="uk-input" id="pv-horizontal" type="text" placeholder="Horizontal form">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEARCH (search widget) -->
+    <section id="utb-pv-search" data-utb-preview-section="search" class="uk-section uk-section-muted uk-section-small">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Search</h2>
+            <div class="uk-grid-medium uk-child-width-1-1 uk-child-width-1-3@m" uk-grid>
+                <div>
+                    <p class="uk-text-meta">Search default</p>
+                    <form class="uk-search uk-search-default" action="#" role="search">
+                        <span uk-search-icon></span>
+                        <input class="uk-search-input" type="search" placeholder="Search" aria-label="Search default">
+                    </form>
+                </div>
+                <div>
+                    <p class="uk-text-meta">Search medium</p>
+                    <form class="uk-search uk-search-medium" action="#" role="search">
+                        <span uk-search-icon></span>
+                        <input class="uk-search-input" type="search" placeholder="Search" aria-label="Search medium">
+                    </form>
+                </div>
+                <div>
+                    <p class="uk-text-meta">Search large</p>
+                    <form class="uk-search uk-search-large" action="#" role="search">
+                        <input class="uk-search-input" type="search" placeholder="Search" aria-label="Search large">
+                    </form>
+                </div>
+            </div>
+            <p class="uk-text-meta uk-margin-medium-top">Search navbar (inside a navbar)</p>
+            <nav class="uk-navbar-container" uk-navbar aria-label="Navbar with search">
+                <div class="uk-navbar-left">
+                    <div class="uk-navbar-item">
+                        <form class="uk-search uk-search-navbar" action="#" role="search">
+                            <span uk-search-icon></span>
+                            <input class="uk-search-input" type="search" placeholder="Search in navbar" aria-label="Search in navbar">
+                        </form>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </section>
+
+    <!-- CARDS (card widget) -->
+    <section id="utb-pv-card" data-utb-preview-section="card" class="uk-section">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Cards</h2>
+            <div class="uk-grid-medium uk-child-width-1-1 uk-child-width-1-2@s uk-child-width-1-3@m" uk-grid uk-height-match="target: > div > .uk-card">
+                <div>
+                    <div class="uk-card uk-card-default">
+                        <div class="uk-card-header">
+                            <h3 class="uk-card-title uk-margin-remove">Default card</h3>
+                            <p class="uk-text-meta uk-margin-remove">Header with border</p>
+                        </div>
+                        <div class="uk-card-body">
+                            <div class="uk-card-badge uk-label">Badge</div>
+                            <p>Background, box shadow and badge of the default card.</p>
+                        </div>
+                        <div class="uk-card-footer">
+                            <a class="uk-button uk-button-text" href="#utb-pv-card">Footer with border</a>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="uk-card uk-card-default uk-card-hover uk-card-body">
+                        <h3 class="uk-card-title">Default hover</h3>
+                        <p>Hover this card: hover background and hover box shadow.</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="uk-card uk-card-hover uk-card-body">
+                        <h3 class="uk-card-title">Hover card</h3>
+                        <p>A plain hover card without default style.</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="uk-card uk-card-primary uk-card-body">
+                        <div class="uk-card-badge uk-label">Badge</div>
+                        <h3 class="uk-card-title">Primary card</h3>
+                        <p>Inverse text with a <a href="#utb-pv-card">link</a>.</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="uk-card uk-card-primary uk-card-hover uk-card-body">
+                        <h3 class="uk-card-title">Primary hover</h3>
+                        <p>Hover: primary hover background.</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="uk-card uk-card-secondary uk-card-hover uk-card-body">
+                        <h3 class="uk-card-title">Secondary hover</h3>
+                        <p>Hover: secondary hover background.</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="uk-card uk-card-default uk-card-small uk-card-body">
+                        <h3 class="uk-card-title">Small card</h3>
+                        <p>Small padding.</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="uk-card uk-card-default uk-card-large uk-card-body">
+                        <h3 class="uk-card-title">Large card</h3>
+                        <p>Large padding.</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="uk-card uk-card-secondary uk-card-body">
+                        <h3 class="uk-card-title">Secondary card</h3>
+                        <p>Inverse text with a <a href="#utb-pv-card">link</a>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NAVIGATION (navbar widget) -->
+    <section id="utb-pv-navbar" data-utb-preview-section="navbar" class="uk-section uk-section-muted">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Navigation</h2>
+
+            <h3 class="uk-text-meta uk-text-uppercase">Navbar (hover “Products” for the dropdown)</h3>
+            <nav class="uk-navbar-container" uk-navbar aria-label="Navbar example">
+                <div class="uk-navbar-left">
+                    <a class="uk-navbar-item uk-logo" href="#utb-pv-navbar">Logo</a>
+                    <ul class="uk-navbar-nav">
+                        <li class="uk-active"><a href="#utb-pv-navbar">Active</a></li>
+                        <li>
+                            <a href="#utb-pv-navbar">Products <span uk-navbar-parent-icon></span></a>
+                            <div class="uk-navbar-dropdown">
+                                <ul class="uk-nav uk-navbar-dropdown-nav">
+                                    <li class="uk-active"><a href="#utb-pv-navbar">Active item</a></li>
+                                    <li><a href="#utb-pv-navbar">Item</a></li>
+                                    <li class="uk-nav-header">Header</li>
+                                    <li><a href="#utb-pv-navbar">Item</a></li>
+                                    <li class="uk-nav-divider"></li>
+                                    <li><a href="#utb-pv-navbar">Item</a></li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li><a href="#utb-pv-navbar">Item</a></li>
+                    </ul>
+                </div>
+                <div class="uk-navbar-right">
+                    <ul class="uk-navbar-nav">
+                        <li><a href="#utb-pv-navbar"><span uk-icon="user" aria-hidden="true"></span> Account</a></li>
+                    </ul>
+                </div>
+            </nav>
+
+            <div class="uk-grid-medium uk-child-width-1-2@m uk-margin-medium-top" uk-grid>
+                <div>
+                    <h3 class="uk-text-meta uk-text-uppercase">Navbar dropdown (shown open)</h3>
+                    <div class="uk-navbar-dropdown uk-navbar-dropdown-width-2">
+                        <div class="uk-drop-grid uk-child-width-1-2" uk-grid>
+                            <div>
+                                <ul class="uk-nav uk-navbar-dropdown-nav">
+                                    <li class="uk-active"><a href="#utb-pv-navbar">Active item</a></li>
+                                    <li><a href="#utb-pv-navbar">Item</a></li>
+                                    <li class="uk-nav-header">Header</li>
+                                    <li><a href="#utb-pv-navbar">Item</a></li>
+                                </ul>
+                            </div>
+                            <div>
+                                <ul class="uk-nav uk-navbar-dropdown-nav">
+                                    <li class="uk-parent">
+                                        <a href="#utb-pv-navbar">Parent item</a>
+                                        <ul class="uk-nav-sub">
+                                            <li><a href="#utb-pv-navbar">Sub item</a></li>
+                                            <li class="uk-active"><a href="#utb-pv-navbar">Active sub item</a></li>
+                                            <li><a href="#utb-pv-navbar">Sub item</a></li>
                                         </ul>
-                                    </div>
-                                </li>
-                                <li>
-                                    <a class="uk-text-bolder uk-text-default" href="#navigation">Navigation</a>
-                                    <div tabindex="0" class="uk-default">
-                                        <ul>
-                                            <li><a class="uk-margin-small-left" href="#navbar">Navbar</a></li>
-                                            <li><a class="uk-margin-small-left" href="#tabs">Tabs</a></li>
-                                            <li><a class="uk-margin-small-left" href="#accordion">Accordion</a></li>
-                                        </ul>
-                                    </div>
+                                    </li>
+                                    <li class="uk-nav-divider"></li>
+                                    <li><a href="#utb-pv-navbar">Item</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="uk-text-meta uk-text-uppercase">Transparent navbar on dark background</h3>
+                    <div class="uk-section uk-section-secondary uk-padding-remove-vertical">
+                        <nav class="uk-navbar-container uk-navbar-transparent" uk-navbar aria-label="Transparent navbar example">
+                            <div class="uk-navbar-left">
+                                <ul class="uk-navbar-nav">
+                                    <li class="uk-active"><a href="#utb-pv-navbar">Active</a></li>
+                                    <li><a href="#utb-pv-navbar">Item</a></li>
+                                    <li><a href="#utb-pv-navbar">Item</a></li>
+                                </ul>
+                            </div>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <div class="uk-grid-medium uk-child-width-1-2@m uk-margin-medium-top" uk-grid>
+                <div>
+                    <h3 class="uk-text-meta uk-text-uppercase">Tabs</h3>
+                    <ul class="uk-tab">
+                        <li class="uk-active"><a href="#utb-pv-navbar">Active</a></li>
+                        <li><a href="#utb-pv-navbar">Item</a></li>
+                        <li class="uk-disabled"><a href="#utb-pv-navbar">Disabled</a></li>
+                    </ul>
+                    <h3 class="uk-text-meta uk-text-uppercase">Subnav</h3>
+                    <ul class="uk-subnav uk-subnav-divider">
+                        <li class="uk-active"><a href="#utb-pv-navbar">Active</a></li>
+                        <li><a href="#utb-pv-navbar">Item</a></li>
+                        <li><a href="#utb-pv-navbar">Item</a></li>
+                    </ul>
+                    <ul class="uk-subnav uk-subnav-pill">
+                        <li class="uk-active"><a href="#utb-pv-navbar">Pill active</a></li>
+                        <li><a href="#utb-pv-navbar">Pill</a></li>
+                        <li><a href="#utb-pv-navbar">Pill</a></li>
+                    </ul>
+                    <h3 class="uk-text-meta uk-text-uppercase">Breadcrumb</h3>
+                    <nav aria-label="Breadcrumb">
+                        <ul class="uk-breadcrumb">
+                            <li><a href="#utb-pv-navbar">Home</a></li>
+                            <li><a href="#utb-pv-navbar">Section</a></li>
+                            <li><span aria-current="page">Current page</span></li>
+                        </ul>
+                    </nav>
+                    <h3 class="uk-text-meta uk-text-uppercase">Pagination</h3>
+                    <nav aria-label="Pagination">
+                        <ul class="uk-pagination">
+                            <li><a href="#utb-pv-navbar" aria-label="Previous"><span uk-pagination-previous></span></a></li>
+                            <li><a href="#utb-pv-navbar">1</a></li>
+                            <li class="uk-active"><span aria-current="page">2</span></li>
+                            <li><a href="#utb-pv-navbar">3</a></li>
+                            <li class="uk-disabled"><span>…</span></li>
+                            <li><a href="#utb-pv-navbar" aria-label="Next"><span uk-pagination-next></span></a></li>
+                        </ul>
+                    </nav>
+                </div>
+                <div>
+                    <h3 class="uk-text-meta uk-text-uppercase">Nav</h3>
+                    <div class="uk-grid-small uk-child-width-1-2" uk-grid>
+                        <div>
+                            <ul class="uk-nav uk-nav-default">
+                                <li class="uk-nav-header">Default</li>
+                                <li class="uk-active"><a href="#utb-pv-navbar">Active</a></li>
+                                <li><a href="#utb-pv-navbar">Item</a></li>
+                                <li class="uk-nav-divider"></li>
+                                <li class="uk-parent">
+                                    <a href="#utb-pv-navbar">Parent</a>
+                                    <ul class="uk-nav-sub">
+                                        <li><a href="#utb-pv-navbar">Sub item</a></li>
+                                    </ul>
                                 </li>
                             </ul>
                         </div>
-                    </li>
-                    <li>
-                        <a class="uk-margin-small-left" href="#layout">Layout</a>
-                    </li>
-                    <li class="uk-parent">
-                        <a class="uk-margin-small-left" href="#elements">
-                            Elements
-                            <span uk-navbar-parent-icon></span>
-                        </a>
-                        <div tabindex="0" class="uk-navbar-dropdown uk-navbar-dropdown-width-4 uk-border-rounded uk-background-default uk-margin-remove uk-padding-small">
-                            <ul class="uk-grid-divider uk-grid-small uk-nav uk-navbar-dropdown-nav uk-child-width-1-2" uk-grid="masonry: true">
-                                <li>
-                                    <a class="uk-text-bolder uk-text-default" href="#alerts">Alerts</a>
-                                </li>
-                                <li>
-                                    <a class="uk-text-bolder uk-text-default" href="#badges">Badges & Labels</a>
-                                </li>
-                                <li>
-                                    <a class="uk-text-bolder uk-text-default" href="#progress">Progress</a>
-                                </li>
-                                <li>
-                                    <a class="uk-text-bolder uk-text-default" href="#modals">Modals</a>
-                                </li>
-                                <li>
-                                    <a class="uk-text-bolder uk-text-default" href="#icons">Icons</a>
-                                </li>
+                        <div>
+                            <ul class="uk-nav uk-nav-primary">
+                                <li class="uk-active"><a href="#utb-pv-navbar">Primary</a></li>
+                                <li><a href="#utb-pv-navbar">Item</a></li>
+                                <li><a href="#utb-pv-navbar">Item</a></li>
                             </ul>
                         </div>
-                    </li>
-                    <li>
-                        <a class="uk-margin-small-left" href="#typography">Typography</a>
-                    </li>
+                    </div>
+                    <h3 class="uk-text-meta uk-text-uppercase">Dotnav, iconnav, slidenav</h3>
+                    <ul class="uk-dotnav">
+                        <li class="uk-active"><a href="#utb-pv-navbar">Item 1</a></li>
+                        <li><a href="#utb-pv-navbar">Item 2</a></li>
+                        <li><a href="#utb-pv-navbar">Item 3</a></li>
+                    </ul>
+                    <ul class="uk-iconnav uk-margin">
+                        <li class="uk-active"><a href="#utb-pv-navbar" uk-icon="icon: file-edit" aria-label="Edit"></a></li>
+                        <li><a href="#utb-pv-navbar" uk-icon="icon: copy" aria-label="Copy"></a></li>
+                        <li><a href="#utb-pv-navbar" uk-icon="icon: trash" aria-label="Delete"></a></li>
+                    </ul>
+                    <p>
+                        <a href="#utb-pv-navbar" uk-slidenav-previous aria-label="Previous"></a>
+                        <a href="#utb-pv-navbar" uk-slidenav-next aria-label="Next"></a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ELEMENTS: alerts, labels, badges, notification, tooltip, accordion, progress -->
+    <section id="utb-pv-elements" data-utb-preview-section="elements" class="uk-section">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Elements</h2>
+            <div class="uk-grid-large uk-child-width-1-2@m" uk-grid>
+                <div>
+                    <h3 class="uk-text-meta uk-text-uppercase">Alerts</h3>
+                    <div class="uk-alert"><p>Default alert.</p></div>
+                    <div class="uk-alert uk-alert-primary"><p>Primary alert.</p></div>
+                    <div class="uk-alert uk-alert-success"><p>Success alert.</p></div>
+                    <div class="uk-alert uk-alert-warning"><p>Warning alert.</p></div>
+                    <div class="uk-alert uk-alert-danger"><p>Danger alert.</p></div>
+
+                    <h3 class="uk-text-meta uk-text-uppercase">Labels and badges</h3>
+                    <p>
+                        <span class="uk-label">Default</span>
+                        <span class="uk-label uk-label-success">Success</span>
+                        <span class="uk-label uk-label-warning">Warning</span>
+                        <span class="uk-label uk-label-danger">Danger</span>
+                        <span class="uk-badge">7</span>
+                        <span class="uk-badge">100</span>
+                    </p>
+
+                    <h3 class="uk-text-meta uk-text-uppercase">Notifications</h3>
+                    <div class="uk-notification-message uk-margin-small"><div>Default notification</div></div>
+                    <div class="uk-notification-message uk-notification-message-primary uk-margin-small"><div>Primary notification</div></div>
+                    <div class="uk-notification-message uk-notification-message-success uk-margin-small"><div>Success notification</div></div>
+                    <div class="uk-notification-message uk-notification-message-warning uk-margin-small"><div>Warning notification</div></div>
+                    <div class="uk-notification-message uk-notification-message-danger uk-margin-small"><div>Danger notification</div></div>
+
+                    <h3 class="uk-text-meta uk-text-uppercase">Tooltip</h3>
+                    <div class="uk-position-relative uk-height-small">
+                        <div class="uk-tooltip uk-active" role="tooltip">Tooltip text</div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="uk-text-meta uk-text-uppercase">Accordion (default)</h3>
+                    <ul class="uk-accordion-default" uk-accordion>
+                        <li class="uk-open">
+                            <a class="uk-accordion-title" href="#">Open item</a>
+                            <div class="uk-accordion-content"><p>Accordion content with the default accordion style.</p></div>
+                        </li>
+                        <li>
+                            <a class="uk-accordion-title" href="#">Closed item</a>
+                            <div class="uk-accordion-content"><p>More content.</p></div>
+                        </li>
+                    </ul>
+                    <h3 class="uk-text-meta uk-text-uppercase">Accordion (plain)</h3>
+                    <ul uk-accordion>
+                        <li class="uk-open">
+                            <a class="uk-accordion-title" href="#">Open item</a>
+                            <div class="uk-accordion-content"><p>Accordion without modifier.</p></div>
+                        </li>
+                        <li>
+                            <a class="uk-accordion-title" href="#">Closed item</a>
+                            <div class="uk-accordion-content"><p>More content.</p></div>
+                        </li>
+                    </ul>
+
+                    <h3 class="uk-text-meta uk-text-uppercase">Progress and spinner</h3>
+                    <progress class="uk-progress" value="60" max="100" aria-label="Progress 60 %">60 %</progress>
+                    <div uk-spinner></div>
+
+                    <h3 class="uk-text-meta uk-text-uppercase">Article</h3>
+                    <article class="uk-article">
+                        <h4 class="uk-article-title"><a class="uk-link-reset" href="#utb-pv-elements">Article title</a></h4>
+                        <p class="uk-article-meta">Written by Author on 6 December 2026.</p>
+                        <p>Article text in the base font.</p>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODAL AND OFFCANVAS (components widget) -->
+    <section id="utb-pv-components" data-utb-preview-section="components" class="uk-section uk-section-muted">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Modal and offcanvas</h2>
+            <p>
+                <button class="uk-button uk-button-default" type="button" uk-toggle="target: #utb-pv-modal">Open modal</button>
+                <button class="uk-button uk-button-default" type="button" uk-toggle="target: #utb-pv-offcanvas">Open offcanvas</button>
+            </p>
+            <div class="uk-grid-medium uk-child-width-1-2@m" uk-grid>
+                <div>
+                    <p class="uk-text-meta">Modal dialog (shown open)</p>
+                    <div class="uk-open">
+                        <div class="uk-modal-dialog">
+                            <div class="uk-modal-header">
+                                <h3 class="uk-modal-title">Modal title</h3>
+                            </div>
+                            <div class="uk-modal-body">
+                                <p>Dialog background, border radius, header and footer background and the title size.</p>
+                            </div>
+                            <div class="uk-modal-footer uk-text-right">
+                                <button class="uk-button uk-button-default" type="button">Cancel</button>
+                                <button class="uk-button uk-button-primary" type="button">Save</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <p class="uk-text-meta">Offcanvas bar (shown open)</p>
+                    <div class="uk-open uk-position-relative uk-overflow-hidden uk-height-medium uk-background-muted">
+                        <div class="uk-offcanvas-bar">
+                            <h3>Offcanvas</h3>
+                            <p>Bar width, background and text colour.</p>
+                            <ul class="uk-nav uk-nav-default">
+                                <li class="uk-active"><a href="#utb-pv-components">Active</a></li>
+                                <li><a href="#utb-pv-components">Item</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BORDERS (borders widget) -->
+    <section id="utb-pv-borders" data-utb-preview-section="borders" class="uk-section">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Borders and radius</h2>
+            <div class="uk-grid-medium uk-child-width-1-2 uk-child-width-1-4@m uk-text-center" uk-grid>
+                <div>
+                    <div class="uk-background-primary uk-light uk-padding uk-border-rounded">uk-border-rounded</div>
+                </div>
+                <div>
+                    <div class="uk-card uk-card-default uk-card-body uk-border-rounded">Rounded card</div>
+                </div>
+                <div>
+                    <div class="uk-background-secondary uk-light uk-padding uk-border-pill">uk-border-pill</div>
+                </div>
+                <div>
+                    <div class="uk-background-muted uk-padding uk-border-circle uk-width-small uk-margin-auto">circle</div>
+                </div>
+            </div>
+            <div class="uk-grid-medium uk-child-width-1-2@m uk-margin-medium-top" uk-grid>
+                <div>
+                    <p class="uk-text-meta">Border width: inputs, default buttons, dividers</p>
+                    <input class="uk-input uk-margin-small-bottom" type="text" value="Input border" aria-label="Input border">
+                    <button class="uk-button uk-button-default" type="button">Default button</button>
+                </div>
+                <div>
+                    <p class="uk-text-meta">Dividers</p>
+                    <hr>
+                    <div class="uk-grid-divider uk-child-width-1-3" uk-grid>
+                        <div>Column</div>
+                        <div>Column</div>
+                        <div>Column</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SHADOWS (shadows widget) -->
+    <section id="utb-pv-shadows" data-utb-preview-section="shadows" class="uk-section uk-section-muted">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Shadows</h2>
+            <div class="uk-grid-medium uk-child-width-1-2 uk-child-width-1-4@m uk-text-center" uk-grid>
+                <div><div class="uk-background-default uk-padding uk-box-shadow-small">Small</div></div>
+                <div><div class="uk-background-default uk-padding uk-box-shadow-medium">Medium</div></div>
+                <div><div class="uk-background-default uk-padding uk-box-shadow-large">Large</div></div>
+                <div><div class="uk-background-default uk-padding uk-box-shadow-xlarge">XLarge</div></div>
+            </div>
+            <div class="uk-grid-medium uk-child-width-1-2 uk-child-width-1-4@m uk-text-center uk-margin-medium-top" uk-grid>
+                <div><div class="uk-background-default uk-padding uk-box-shadow-hover-small">Hover small</div></div>
+                <div><div class="uk-background-default uk-padding uk-box-shadow-hover-medium">Hover medium</div></div>
+                <div><div class="uk-background-default uk-padding uk-box-shadow-hover-large">Hover large</div></div>
+                <div><div class="uk-background-default uk-padding uk-box-shadow-hover-xlarge">Hover xlarge</div></div>
+            </div>
+            <div class="uk-margin-medium-top uk-text-center">
+                <div class="uk-inline">
+                    <div class="uk-background-default uk-padding uk-width-medium">Bottom shadow</div>
+                    <div class="uk-box-shadow-bottom"></div>
+                </div>
+            </div>
+            <p class="uk-text-meta uk-margin-medium-top">Drop shadows (filter) are LESS variables only: they show where your own styles use them, e.g. <code>filter: @global-medium-drop-shadow;</code> under “Custom styles”.</p>
+        </div>
+    </section>
+
+    <!-- CONTAINER (container widget) -->
+    <section id="utb-pv-container" data-utb-preview-section="container" class="uk-section">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Container widths</h2>
+            <p class="uk-text-meta">Each bar shows the maximum width of a container size (limited by the width of this window).</p>
+        </div>
+        <div class="uk-container uk-container-xsmall uk-margin-small"><div class="uk-background-muted uk-padding-small">xsmall · <span data-utb-measure>–</span></div></div>
+        <div class="uk-container uk-container-small uk-margin-small"><div class="uk-background-muted uk-padding-small">small · <span data-utb-measure>–</span></div></div>
+        <div class="uk-container uk-margin-small"><div class="uk-background-muted uk-padding-small">default · <span data-utb-measure>–</span></div></div>
+        <div class="uk-container uk-container-large uk-margin-small"><div class="uk-background-muted uk-padding-small">large · <span data-utb-measure>–</span></div></div>
+        <div class="uk-container uk-container-xlarge uk-margin-small"><div class="uk-background-muted uk-padding-small">xlarge · <span data-utb-measure>–</span></div></div>
+    </section>
+
+    <!-- BREAKPOINTS (breakpoints widget) -->
+    <section id="utb-pv-breakpoints" data-utb-preview-section="breakpoints" class="uk-section uk-section-muted">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Breakpoints and grid</h2>
+            <p>Active breakpoint:
+                <span class="uk-label uk-hidden@s">below @s</span>
+                <span class="uk-label uk-visible@s uk-hidden@m">@s (small)</span>
+                <span class="uk-label uk-visible@m uk-hidden@l">@m (medium)</span>
+                <span class="uk-label uk-visible@l uk-hidden@xl">@l (large)</span>
+                <span class="uk-label uk-visible@xl">@xl (xlarge)</span>
+                <span class="uk-text-meta">· <span data-utb-viewport-width>–</span></span>
+            </p>
+            <p class="uk-text-meta">Switch the device size of the preview to try the breakpoints. The grid shows 1 / 2 (@s) / 3 (@m) / 4 (@l) / 6 (@xl) columns.</p>
+            <div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-2@s uk-child-width-1-3@m uk-child-width-1-4@l uk-child-width-1-6@xl uk-text-center" uk-grid>
+                <div><div class="uk-card uk-card-default uk-card-body uk-card-small">1</div></div>
+                <div><div class="uk-card uk-card-default uk-card-body uk-card-small">2</div></div>
+                <div><div class="uk-card uk-card-default uk-card-body uk-card-small">3</div></div>
+                <div><div class="uk-card uk-card-default uk-card-body uk-card-small">4</div></div>
+                <div><div class="uk-card uk-card-default uk-card-body uk-card-small">5</div></div>
+                <div><div class="uk-card uk-card-default uk-card-body uk-card-small">6</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- COMPONENT SELECTION (component_selection widget): deselected components appear unstyled -->
+    <section id="utb-pv-component_selection" data-utb-preview-section="component_selection" class="uk-section">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Components</h2>
+            <p class="uk-text-meta">Components switched off under “Component selection” are not part of the theme CSS; their samples here (and in the sections above) appear unstyled.</p>
+            <div class="uk-grid-medium uk-child-width-1-2@s uk-child-width-1-3@m" uk-grid>
+                <div>
+                    <h4>Close, totop, marker</h4>
+                    <button class="uk-close-large" type="button" uk-close aria-label="Close"></button>
+                    <a href="#utb-pv-colors" uk-totop aria-label="Back to top"></a>
+                    <a href="#utb-pv-component_selection" uk-marker aria-label="Marker"></a>
+                </div>
+                <div>
+                    <h4>Leader</h4>
+                    <div class="uk-grid-small" uk-grid>
+                        <div class="uk-width-expand" uk-leader>Leader</div>
+                        <div>€ 9.90</div>
+                    </div>
+                </div>
+                <div>
+                    <h4>Placeholder</h4>
+                    <div class="uk-placeholder uk-text-center uk-margin-remove">Drop files here</div>
+                </div>
+                <div>
+                    <h4>Comment</h4>
+                    <article class="uk-comment uk-comment-primary">
+                        <header class="uk-comment-header">
+                            <h4 class="uk-comment-title uk-margin-remove">Author</h4>
+                            <p class="uk-comment-meta uk-margin-remove">12 days ago</p>
+                        </header>
+                        <div class="uk-comment-body"><p>Comment text.</p></div>
+                    </article>
+                </div>
+                <div>
+                    <h4>Switcher</h4>
+                    <ul class="uk-subnav uk-subnav-pill" uk-switcher>
+                        <li><a href="#">One</a></li>
+                        <li><a href="#">Two</a></li>
+                    </ul>
+                    <ul class="uk-switcher">
+                        <li>First panel</li>
+                        <li>Second panel</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Thumbnav</h4>
+                    <ul class="uk-thumbnav">
+                        <li class="uk-active"><a href="#utb-pv-component_selection"><span class="uk-background-primary uk-light uk-display-block uk-padding-small">1</span></a></li>
+                        <li><a href="#utb-pv-component_selection"><span class="uk-background-secondary uk-light uk-display-block uk-padding-small">2</span></a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CUSTOM STYLES (custom_styles widget) -->
+    <section id="utb-pv-custom_styles" data-utb-preview-section="custom_styles" class="uk-section uk-section-muted uk-section-small">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Custom styles</h2>
+            <p>Your own LESS (rules, variables, mixins) applies to the whole page. Changed UIkit variables show up in the sections above; your own classes can be tried on this box:</p>
+            <div class="uk-card uk-card-default uk-card-body utb-custom-demo">
+                <h3 class="uk-card-title">Sample box</h3>
+                <p>Classes: <code>uk-card uk-card-default uk-card-body utb-custom-demo</code></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- STYLE SETS / EXTRA STYLES (style_sets widget): filled by preview-frame.js from the theme CSS -->
+    <section id="utb-pv-style_sets" data-utb-preview-section="style_sets" class="uk-section">
+        <div class="uk-container">
+            <h2 class="uk-heading-bullet">Style sets and extra styles</h2>
+            <p class="uk-text-meta" data-utb-stylesets-status>Style sets of this theme are shown here.</p>
+            <div data-utb-stylesets></div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Footer (secondary, inverse) -->
+<footer class="uk-section uk-section-secondary uk-section-small">
+    <div class="uk-container">
+        <div class="uk-grid-medium uk-child-width-1-3@m" uk-grid>
+            <div>
+                <h3>About</h3>
+                <p>Footer on the secondary colour.</p>
+            </div>
+            <div>
+                <h3>Links</h3>
+                <ul class="uk-list">
+                    <li><a href="#utb-pv-colors">Colours</a></li>
+                    <li><a href="#utb-pv-typography">Typography</a></li>
+                    <li><a href="#utb-pv-navbar">Navigation</a></li>
                 </ul>
             </div>
-
-            <div class="uk-navbar-right">
-                <button class="uk-navbar-toggle uk-hidden@m" uk-icon="icon: menu; ratio: 1.4" type="button" uk-toggle="target: #sidebar-navi">
-                    <span class="uk-hidden-visually">Mobile Navigation einblenden</span>
-                </button>
-                
-                <div aria-hidden="true" id="sidebar-navi" uk-offcanvas="mode: slide; overlay: true; flip: true;">
-                    <div class="uk-offcanvas-bar">
-                        <button class="uk-offcanvas-close" type="button" uk-close></button>
-
-                        <div class="uk-margin">
-                            <form action="#" class="uk-search uk-search-default">
-                                <span uk-search-icon></span>
-                                <label class="uk-hidden-visually" for="site-search-mobile">Suche:</label>
-                                <input class="uk-search-input" id="site-search-mobile" type="search" placeholder="Suche...">
-                            </form>
-                        </div>
-
-                        <ul class="uk-nav-default" uk-nav>
-                            <li class="uk-parent">
-                                <a href="#">Components <span uk-nav-parent-icon></span></a>
-                                <ul class="uk-nav-sub">
-                                    <li><a href="#buttons">Buttons</a></li>
-                                    <li><a href="#cards">Cards</a></li>
-                                    <li><a href="#forms">Forms</a></li>
-                                    <li><a href="#navigation">Navigation</a></li>
-                                </ul>
-                            </li>
-                            <li><a href="#layout">Layout</a></li>
-                            <li class="uk-parent">
-                                <a href="#">Elements <span uk-nav-parent-icon></span></a>
-                                <ul class="uk-nav-sub">
-                                    <li><a href="#alerts">Alerts</a></li>
-                                    <li><a href="#badges">Badges & Labels</a></li>
-                                    <li><a href="#progress">Progress</a></li>
-                                    <li><a href="#modals">Modals</a></li>
-                                    <li><a href="#icons">Icons</a></li>
-                                </ul>
-                            </li>
-                            <li><a href="#typography">Typography</a></li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </nav>
-    </div>
-
-    <!-- Main Content -->
-    <div class="preview-content">
-        <div class="uk-container uk-container-large">
-            
-            <!-- Hero Section -->
-            <section id="components" class="uk-section uk-section-large">
-                <div class="uk-text-center">
-                    <h1 class="uk-heading-xlarge uk-text-primary">UIKit Theme Preview</h1>
-                    <p class="uk-text-lead uk-text-muted">Eine umfassende Vorschau aller Theme-Komponenten</p>
-                    <div class="uk-margin-top">
-                        <button class="uk-button uk-button-primary uk-button-large uk-margin-right" uk-toggle="target: #modal-example">Modal öffnen</button>
-                        <button class="uk-button uk-button-default uk-button-large">Mehr erfahren</button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Typography Section -->
-            <section id="typography" class="uk-section">
-                <div class="uk-container">
-                    <h2 class="uk-heading-line uk-text-center"><span>Typography</span></h2>
-                    
-                    <!-- Standard HTML Headings -->
-                    <div class="uk-margin-large-bottom">
-                        <div class="uk-card uk-card-default uk-card-body">
-                            <h3 class="uk-card-title">Standard HTML Headings (H1-H6)</h3>
-                            <p class="uk-text-meta">Diese Überschriften zeigen die individuellen Farben, die im Theme Builder konfiguriert wurden</p>
-                            
-                            <div class="uk-margin">
-                                <h1>H1 Heading - Hauptüberschrift</h1>
-                                <p class="uk-text-meta">Standard h1 Tag ohne UIKit-Klassen</p>
-                            </div>
-                            
-                            <div class="uk-margin">
-                                <h2>H2 Heading - Unterüberschrift</h2>
-                                <p class="uk-text-meta">Standard h2 Tag ohne UIKit-Klassen</p>
-                            </div>
-                            
-                            <div class="uk-margin">
-                                <h3>H3 Heading - Abschnittsüberschrift</h3>
-                                <p class="uk-text-meta">Standard h3 Tag ohne UIKit-Klassen</p>
-                            </div>
-                            
-                            <div class="uk-margin">
-                                <h4>H4 Heading - Kleinere Überschrift</h4>
-                                <p class="uk-text-meta">Standard h4 Tag ohne UIKit-Klassen</p>
-                            </div>
-                            
-                            <div class="uk-margin">
-                                <h5>H5 Heading - Noch kleinere Überschrift</h5>
-                                <p class="uk-text-meta">Standard h5 Tag ohne UIKit-Klassen</p>
-                            </div>
-                            
-                            <div class="uk-margin">
-                                <h6>H6 Heading - Kleinste Überschrift</h6>
-                                <p class="uk-text-meta">Standard h6 Tag ohne UIKit-Klassen</p>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="uk-grid-match" uk-grid>
-                        <div class="uk-width-1-2@m">
-                            <div class="uk-card uk-card-default uk-card-body">
-                                <h3 class="uk-card-title">UIKit Heading Classes</h3>
-                                <p class="uk-text-meta">Spezielle UIKit Überschriften-Klassen</p>
-                                <h1 class="uk-heading-small">Heading Small</h1>
-                                <h2 class="uk-heading-medium">Heading Medium</h2>
-                                <h3 class="uk-heading-large">Heading Large</h3>
-                                <h4 class="uk-text-lead">Text Lead</h4>
-                                <p class="uk-text-meta">Text Meta</p>
-                            </div>
-                        </div>
-                        
-                        <div class="uk-width-1-2@m">
-                            <div class="uk-card uk-card-default uk-card-body">
-                                <h3 class="uk-card-title">Text Styles</h3>
-                                <p>This is a <strong>bold text</strong> example.</p>
-                                <p>This is an <em>italic text</em> example.</p>
-                                <p>This is a <span class="uk-text-primary">primary colored</span> text.</p>
-                                <p>This is a <span class="uk-text-success">success colored</span> text.</p>
-                                <p>This is a <span class="uk-text-warning">warning colored</span> text.</p>
-                                <p>This is a <span class="uk-text-danger">danger colored</span> text.</p>
-                                
-                                <h4 class="uk-margin-medium-top">Dropcap</h4>
-                                <p class="uk-dropcap">Überall dieselbe alte Leier. Das Layout ist fertig, der Text lässt auf sich warten. Damit das Layout nun nicht nackt im Raume steht und sich klein und leer vorkommt, springe ich ein: der Blindtext. Genau zu diesem Zwecke erschaffen, immer im Schatten meines großen Bruders »Lorem Ipsum«, freue ich mich jedes Mal, wenn Sie ein paar Zeilen lesen.</p>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Heading Color Comparison -->
-                    <div class="uk-margin-large-top">
-                        <div class="uk-card uk-card-primary uk-card-body uk-light">
-                            <h3 class="uk-card-title">Headings auf farbigem Hintergrund</h3>
-                            <p class="uk-text-meta">Test wie die Heading-Farben auf dunklem Hintergrund wirken</p>
-                            
-                            <h1>H1 auf Primary Background</h1>
-                            <h2>H2 auf Primary Background</h2>
-                            <h3>H3 auf Primary Background</h3>
-                            <h4>H4 auf Primary Background</h4>
-                            <h5>H5 auf Primary Background</h5>
-                            <h6>H6 auf Primary Background</h6>
-                        </div>
-                    </div>
-                    
-                    <!-- Heading Variants -->
-                    <div class="uk-margin-large-top">
-                        <div class="uk-card uk-card-default uk-card-body">
-                            <h3 class="uk-card-title">Heading-Varianten</h3>
-                            <p class="uk-text-meta">Spezielle UIKit Heading-Stile</p>
-                            
-                            <h2 class="uk-heading-divider">Heading Divider</h2>
-                            <p>Überschrift mit Trennlinie darunter</p>
-                            
-                            <h2 class="uk-heading-bullet">Heading Bullet</h2>
-                            <p>Überschrift mit vertikalem Balken davor</p>
-                            
-                            <h2 class="uk-heading-line"><span>Heading Line</span></h2>
-                            <p>Überschrift mit Linien auf beiden Seiten</p>
-                            
-                            <hr class="uk-divider-icon uk-margin-medium">
-                            <p class="uk-text-center uk-text-meta">Divider Icon (konfigurierbar)</p>
-                        </div>
-                    </div>
-                    
-                    <!-- Blockquote -->
-                    <div class="uk-margin-large-top">
-                        <div class="uk-card uk-card-default uk-card-body">
-                            <h3 class="uk-card-title">Blockquote</h3>
-                            <p class="uk-text-meta">Zitate mit individueller Schriftart, -größe und -stil</p>
-                            
-                            <blockquote cite="#">
-                                <p class="uk-margin-small-bottom">Webstandards sind das Regelwerk, auf dem Webseiten aufbauen. So gibt es Regeln für HTML, CSS, JavaScript oder auch XML. Diese Standards sorgen dafür, dass alle Beteiligten aus einer Webseite den größten Nutzen ziehen.</p>
-                                <footer>— Max Mustermann in <cite><a href="#">Eine Quelle</a></cite></footer>
-                            </blockquote>
-                            
-                            <blockquote class="uk-margin-medium-top" cite="#">
-                                <p class="uk-margin-small-bottom">The blockquote element represents content that is quoted from another source, optionally with a citation which must be within a footer or cite element.</p>
-                                <footer>— Someone famous in <cite>Source Title</cite></footer>
-                            </blockquote>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Buttons Section -->
-            <section id="buttons" class="uk-section">
-                <div class="uk-container">
-                    <h2 class="uk-heading-line uk-text-center"><span>Buttons</span></h2>
-                    
-                    <div class="uk-grid-match" uk-grid>
-                        <div class="uk-width-1-2@m">
-                            <div class="uk-card uk-card-default uk-card-body">
-                                <h3 class="uk-card-title">Button Styles</h3>
-                                <p class="uk-margin">
-                                    <button class="uk-button uk-button-default uk-margin-small-right">Default</button>
-                                    <button class="uk-button uk-button-primary uk-margin-small-right">Primary</button>
-                                    <button class="uk-button uk-button-secondary uk-margin-small-right">Secondary</button>
-                                </p>
-                                <p class="uk-margin">
-                                    <button class="uk-button uk-button-danger uk-margin-small-right">Danger</button>
-                                    <button class="uk-button uk-button-text uk-margin-small-right">Text</button>
-                                    <button class="uk-button uk-button-link">Link</button>
-                                </p>
-                            </div>
-                        </div>
-                        
-                        <div class="uk-width-1-2@m">
-                            <div class="uk-card uk-card-default uk-card-body">
-                                <h3 class="uk-card-title">Button Sizes</h3>
-                                <p class="uk-margin">
-                                    <button class="uk-button uk-button-primary uk-button-small uk-margin-small-right">Small</button>
-                                    <button class="uk-button uk-button-primary uk-margin-small-right">Default</button>
-                                    <button class="uk-button uk-button-primary uk-button-large">Large</button>
-                                </p>
-                                <p class="uk-margin">
-                                    <button class="uk-button uk-button-secondary uk-width-1-1">Full Width</button>
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Cards Section -->
-            <section id="cards" class="uk-section">
-                <div class="uk-container">
-                    <h2 class="uk-heading-line uk-text-center"><span>Cards</span></h2>
-                    
-                    <div class="uk-grid-match" uk-grid>
-                        <div class="uk-width-1-3@m">
-                            <div class="uk-card uk-card-default uk-card-hover uk-card-body">
-                                <h3 class="uk-card-title">Default Card</h3>
-                                <p>Das Layout ist fertig, der Text lässt auf sich warten. Damit das Layout nun nicht nackt im Raume steht, springe ich ein.</p>
-                                <p><a class="uk-button uk-button-text" href="#">Read more</a></p>
-                            </div>
-                        </div>
-                        
-                        <div class="uk-width-1-3@m">
-                            <div class="uk-card uk-card-primary uk-card-hover uk-card-body uk-light">
-                                <h3 class="uk-card-title">Primary Card</h3>
-                                <p>Webstandards sind das Regelwerk, auf dem Webseiten aufbauen. So gibt es Regeln für HTML, CSS und JavaScript.</p>
-                                <p><a class="uk-button uk-button-text uk-text-white" href="#">Read more</a></p>
-                            </div>
-                        </div>
-                        
-                        <div class="uk-width-1-3@m">
-                            <div class="uk-card uk-card-secondary uk-card-hover uk-card-body uk-light">
-                                <h3 class="uk-card-title">Secondary Card</h3>
-                                <p>Standards sparen Zeit bei den Entwicklungskosten und sorgen dafür, dass sich Webseiten später leichter pflegen lassen.</p>
-                                <p><a class="uk-button uk-button-text uk-text-white" href="#">Read more</a></p>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Transparent Card Section -->
-                    <div class="uk-margin-large-top">
-                        <h3 class="uk-heading-line"><span>Transparent Card (Core Utility)</span></h3>
-                        <p class="uk-text-meta uk-text-center">Glasmorphism-Effekt ohne Shadow und ohne horizontales Padding</p>
-                        
-                        <div class="uk-grid-match uk-grid-small" uk-grid>
-                            <!-- Transparent Card auf Default Background -->
-                            <div class="uk-width-1-3@m">
-                                <div class="uk-card uk-card-transparent uk-card-hover uk-card-body">
-                                    <h3 class="uk-card-title">Transparent Card</h3>
-                                    <p>Glasmorphism-Effekt mit Backdrop-Filter. Kein horizontales Padding in Title, Body und Footer.</p>
-                                    <p><a class="uk-button uk-button-primary uk-button-small" href="#">Mehr erfahren</a></p>
-                                </div>
-                            </div>
-                            
-                            <!-- Transparent Card auf Bild -->
-                            <div class="uk-width-1-3@m">
-                                <div class="uk-position-relative uk-border-rounded uk-overflow-hidden" style="min-height: 400px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-                                    <div class="uk-position-center uk-width-4-5">
-                                        <div class="uk-card uk-card-transparent uk-card-hover uk-card-body uk-light">
-                                            <h3 class="uk-card-title">Auf Gradient</h3>
-                                            <p>Transparent Card wirkt besonders gut auf farbigen Hintergründen oder Bildern.</p>
-                                            <p><a class="uk-button uk-button-default uk-button-small" href="#">Details</a></p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <!-- Transparent Card auf Primary Section -->
-                            <div class="uk-width-1-3@m">
-                                <div class="uk-section uk-section-primary uk-light uk-padding uk-border-rounded">
-                                    <div class="uk-card uk-card-transparent uk-card-hover uk-card-body">
-                                        <h3 class="uk-card-title">Auf Primary</h3>
-                                        <p>Automatische Anpassung an dunkle Hintergründe mit .uk-light Kontext.</p>
-                                        <p><a class="uk-button uk-button-default uk-button-small" href="#">Ansehen</a></p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="uk-alert-primary uk-margin-top" uk-alert>
-                            <p><strong>uk-card-transparent:</strong> Immer in jedem Theme kompiliert • Kein Drop-Shadow • Kein horizontales Padding in Title/Body/Footer • Glasmorphism mit Backdrop-Filter</p>
-                        </div>
-                    </div>
-                    
-                    <!-- Modal & Offcanvas Trigger Buttons -->
-                    <div id="modals" class="uk-margin-large-top">
-                        <div class="uk-card uk-card-default uk-card-body">
-                            <h3 class="uk-card-title">Modal & Offcanvas Komponenten</h3>
-                            <p class="uk-text-meta">Teste die konfigurierbaren Modal- und Offcanvas-Einstellungen</p>
-                            
-                            <p class="uk-margin">
-                                <button class="uk-button uk-button-primary uk-margin-small-right" type="button" uk-toggle="target: #modal-example">Modal öffnen</button>
-                                <button class="uk-button uk-button-secondary" type="button" uk-toggle="target: #offcanvas-example">Offcanvas öffnen</button>
-                            </p>
-                            
-                            <div class="uk-alert-primary uk-margin-top" uk-alert>
-                                <p><strong>Modal:</strong> Hintergrund, Border-Radius, Header/Footer-Farbe, Titel-Größe konfigurierbar</p>
-                                <p><strong>Offcanvas:</strong> Breite (Standard & Small), Hintergrundfarbe, Textfarbe konfigurierbar</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Forms Section -->
-            <section id="forms" class="uk-section">
-                <div class="uk-container">
-                    <h2 class="uk-heading-line uk-text-center"><span>Forms</span></h2>
-                    
-                    <div class="uk-grid-match" uk-grid>
-                        <div class="uk-width-1-2@m">
-                            <div class="uk-card uk-card-default uk-card-body">
-                                <h3 class="uk-card-title">Basic Form</h3>
-                                <form>
-                                    <fieldset class="uk-fieldset">
-                                        <div class="uk-margin">
-                                            <label class="uk-form-label">Name</label>
-                                            <input class="uk-input" type="text" placeholder="Your name">
-                                        </div>
-                                        
-                                        <div class="uk-margin">
-                                            <label class="uk-form-label">Email</label>
-                                            <input class="uk-input" type="email" placeholder="your@email.com">
-                                        </div>
-                                        
-                                        <div class="uk-margin">
-                                            <label class="uk-form-label">Message</label>
-                                            <textarea class="uk-textarea" rows="4" placeholder="Your message"></textarea>
-                                        </div>
-                                        
-                                        <div class="uk-margin">
-                                            <label><input class="uk-checkbox" type="checkbox"> I agree to the terms</label>
-                                        </div>
-                                        
-                                        <div class="uk-margin">
-                                            <button class="uk-button uk-button-primary">Submit</button>
-                                        </div>
-                                    </fieldset>
-                                </form>
-                            </div>
-                        </div>
-                        
-                        <div class="uk-width-1-2@m">
-                            <div class="uk-card uk-card-default uk-card-body">
-                                <h3 class="uk-card-title">Form Controls</h3>
-                                <form>
-                                    <fieldset class="uk-fieldset">
-                                        <div class="uk-margin">
-                                            <label class="uk-form-label">Select</label>
-                                            <select class="uk-select">
-                                                <option>Option 1</option>
-                                                <option>Option 2</option>
-                                                <option>Option 3</option>
-                                            </select>
-                                        </div>
-                                        
-                                        <div class="uk-margin">
-                                            <label class="uk-form-label">Radio Buttons</label>
-                                            <div class="uk-form-controls">
-                                                <label><input class="uk-radio" type="radio" name="radio" checked> Option A</label><br>
-                                                <label><input class="uk-radio" type="radio" name="radio"> Option B</label>
-                                            </div>
-                                        </div>
-                                        
-                                        <div class="uk-margin">
-                                            <label class="uk-form-label">Range</label>
-                                            <input class="uk-range" type="range" min="0" max="100" value="50">
-                                        </div>
-                                        
-                                        <div class="uk-margin">
-                                            <button class="uk-button uk-button-secondary" type="button">Button</button>
-                                        </div>
-                                    </fieldset>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Alerts & Notifications Section -->
-            <section id="alerts" class="uk-section">
-                <div class="uk-container">
-                    <h2 class="uk-heading-line uk-text-center"><span>Alerts & Notifications</span></h2>
-                    
-                    <div class="uk-grid-match" uk-grid>
-                        <div class="uk-width-1-2@m">
-                            <div class="uk-card uk-card-default uk-card-body">
-                                <h3 class="uk-card-title">Standard Alerts</h3>
-                                
-                                <div class="uk-margin">
-                                    <div class="uk-alert-primary" uk-alert>
-                                        <a href class="uk-alert-close" uk-close></a>
-                                        <p><strong>Primary!</strong> This is a primary alert.</p>
-                                    </div>
-                                </div>
-                                
-                                <div class="uk-margin">
-                                    <div class="uk-alert-success" uk-alert>
-                                        <a href class="uk-alert-close" uk-close></a>
-                                        <p><strong>Success!</strong> This is a success alert.</p>
-                                    </div>
-                                </div>
-                                
-                                <div class="uk-margin">
-                                    <div class="uk-alert-warning" uk-alert>
-                                        <a href class="uk-alert-close" uk-close></a>
-                                        <p><strong>Warning!</strong> This is a warning alert.</p>
-                                    </div>
-                                </div>
-                                
-                                <div class="uk-margin">
-                                    <div class="uk-alert-danger" uk-alert>
-                                        <a href class="uk-alert-close" uk-close></a>
-                                        <p><strong>Danger!</strong> This is a danger alert.</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="uk-width-1-2@m">
-                            <div class="uk-card uk-card-default uk-card-body">
-                                <h3 class="uk-card-title" id="badges">Badges & Labels</h3>
-                                <div class="uk-margin">
-                                    <span class="uk-badge">Badge</span>
-                                    <span class="uk-badge uk-margin-small-left">100</span>
-                                    <span class="uk-label uk-margin-small-left">Label</span>
-                                    <span class="uk-label uk-label-success uk-margin-small-left">Success</span>
-                                    <span class="uk-label uk-label-warning uk-margin-small-left">Warning</span>
-                                    <span class="uk-label uk-label-danger uk-margin-small-left">Danger</span>
-                                </div>
-                                
-                                <h4 id="progress" class="uk-margin-top">Progress Bars</h4>
-                                <div class="uk-margin">
-                                    <progress class="uk-progress" value="30" max="100"></progress>
-                                    <progress class="uk-progress uk-margin-small-top" value="60" max="100"></progress>
-                                    <progress class="uk-progress uk-margin-small-top" value="90" max="100"></progress>
-                                </div>
-                                
-                                <h4 class="uk-margin-top">Notifications</h4>
-                                <div class="uk-margin">
-                                    <button class="uk-button uk-button-primary uk-margin-small-right" onclick="UIkit.notification({message: 'Success notification!', status: 'success'})">Success</button>
-                                    <button class="uk-button uk-button-secondary uk-margin-small-right" onclick="UIkit.notification({message: 'Warning notification!', status: 'warning'})">Warning</button>
-                                    <button class="uk-button uk-button-danger" onclick="UIkit.notification({message: 'Danger notification!', status: 'danger'})">Danger</button>
-                                </div>
-                                
-                                <h4>UIKit Box Shadows</h4>
-                                <div class="uk-margin">
-                                    <div class="uk-card uk-card-default uk-card-body uk-box-shadow-small uk-margin-bottom">
-                                        <p class="uk-margin-remove">Small Shadow</p>
-                                        <code>uk-box-shadow-small</code>
-                                    </div>
-                                    
-                                    <div class="uk-card uk-card-default uk-card-body uk-box-shadow-medium uk-margin-bottom">
-                                        <p class="uk-margin-remove">Medium Shadow</p>
-                                        <code>uk-box-shadow-medium</code>
-                                    </div>
-                                    
-                                    <div class="uk-card uk-card-default uk-card-body uk-box-shadow-large">
-                                        <p class="uk-margin-remove">Large Shadow</p>
-                                        <code>uk-box-shadow-large</code>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Navigation Components Section -->
-            <section id="navigation" class="uk-section">
-                <div class="uk-container">
-                    <h2 class="uk-heading-line uk-text-center"><span>Navigation Components</span></h2>
-                    
-                    <div class="uk-grid-match" uk-grid>
-                        <div class="uk-width-1-2@m">
-                            <div class="uk-card uk-card-default uk-card-body">
-                                <h3 class="uk-card-title">Tabs</h3>
-                                
-                                <ul class="uk-tab uk-margin-bottom" uk-tab>
-                                    <li class="uk-active"><a href="#">Active</a></li>
-                                    <li><a href="#">Item</a></li>
-                                    <li><a href="#">Item</a></li>
-                                </ul>
-                                
-                                <ul class="uk-switcher uk-margin">
-                                    <li>Sehen Sie, Webstandards sind das Regelwerk, auf dem Webseiten aufbauen.</li>
-                                    <li>This is tab item content. Consectetur adipiscing elit.</li>
-                                    <li>This is another tab content. Sed do eiusmod tempor.</li>
-                                </ul>
-                            </div>
-                        </div>
-                        
-                        <div class="uk-width-1-2@m">
-                            <div class="uk-card uk-card-default uk-card-body">
-                                <h3 class="uk-card-title">Accordion</h3>
-                                
-                                <ul uk-accordion>
-                                    <li class="uk-open">
-                                        <a class="uk-accordion-title" href="#">Item 1</a>
-                                        <div class="uk-accordion-content">
-                                            <p>Im Gegensatz zu früheren Webseiten müssen wir nicht mehr zwei verschiedene Webseiten für den Internet Explorer und einen anderen Browser programmieren. Was für eine Erleichterung.</p>
-                                        </div>
-                                    </li>
-                                    <li>
-                                        <a class="uk-accordion-title" href="#">Item 2</a>
-                                        <div class="uk-accordion-content">
-                                            <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-                                        </div>
-                                    </li>
-                                    <li>
-                                        <a class="uk-accordion-title" href="#">Item 3</a>
-                                        <div class="uk-accordion-content">
-                                            <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Slider Section -->
-            <section class="uk-section">
-                <div class="uk-container">
-                    <h2 class="uk-heading-line uk-text-center"><span>Slider Components</span></h2>
-                    
-                    <div class="uk-margin-large">
-                        <div class="uk-position-relative uk-visible-toggle uk-light" tabindex="-1" uk-slider>
-                            <ul class="uk-slider-items uk-child-width-1-3@s uk-grid">
-                                <li>
-                                    <div class="uk-card uk-card-default uk-card-body">
-                                        <h3 class="uk-card-title">Slide 1</h3>
-                                        <p>Fordern Sie von Ihren Designern und Programmieren einfach standardkonforme Webseiten. Ihr Budget wird es Ihnen auf Dauer danken.</p>
-                                    </div>
-                                </li>
-                                <li>
-                                    <div class="uk-card uk-card-primary uk-card-body uk-light">
-                                        <h3 class="uk-card-title">Slide 2</h3>
-                                        <p>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-                                    </div>
-                                </li>
-                                <li>
-                                    <div class="uk-card uk-card-secondary uk-card-body uk-light">
-                                        <h3 class="uk-card-title">Slide 3</h3>
-                                        <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco.</p>
-                                    </div>
-                                </li>
-                                <li>
-                                    <div class="uk-card uk-card-default uk-card-body">
-                                        <h3 class="uk-card-title">Slide 4</h3>
-                                        <p>Excepteur sint occaecat cupidatat non proident.</p>
-                                    </div>
-                                </li>
-                            </ul>
-                            
-                            <a class="uk-position-center-left uk-position-small uk-hidden-hover" href uk-slidenav-previous uk-slider-item="previous"></a>
-                            <a class="uk-position-center-right uk-position-small uk-hidden-hover" href uk-slidenav-next uk-slider-item="next"></a>
-                        </div>
-                        
-                        <ul class="uk-slider-nav uk-dotnav uk-flex-center uk-margin"></ul>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Layout Section -->
-            <section id="layout" class="uk-section">
-                <div class="uk-container">
-                    <h2 class="uk-heading-line uk-text-center"><span>Layout & Grid</span></h2>
-                    
-                    <div class="uk-margin-large">
-                        <h3>Grid System</h3>
-                        <div class="uk-grid-small uk-child-width-1-3@m" uk-grid>
-                            <div>
-                                <div class="uk-card uk-card-default uk-card-body uk-text-center">
-                                    <div class="uk-badge uk-badge-success">1/3</div>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="uk-card uk-card-default uk-card-body uk-text-center">
-                                    <div class="uk-badge uk-badge-warning">1/3</div>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="uk-card uk-card-default uk-card-body uk-text-center">
-                                    <div class="uk-badge uk-badge-danger">1/3</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="uk-margin-large">
-                        <h3>Breakpoints</h3>
-                        <div class="uk-overflow-auto">
-                            <table class="uk-table uk-table-hover uk-table-divider">
-                                <thead>
-                                    <tr>
-                                        <th>Breakpoint</th>
-                                        <th>Suffix</th>
-                                        <th>Description</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td><code>Small</code></td>
-                                        <td><code>@s</code></td>
-                                        <td>Affects device widths of 640px and larger</td>
-                                    </tr>
-                                    <tr>
-                                        <td><code>Medium</code></td>
-                                        <td><code>@m</code></td>
-                                        <td>Affects device widths of 960px and larger</td>
-                                    </tr>
-                                    <tr>
-                                        <td><code>Large</code></td>
-                                        <td><code>@l</code></td>
-                                        <td>Affects device widths of 1200px and larger</td>
-                                    </tr>
-                                    <tr>
-                                        <td><code>XLarge</code></td>
-                                        <td><code>@xl</code></td>
-                                        <td>Affects device widths of 1600px and larger</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Utilities Section -->
-            <section class="uk-section">
-                <div class="uk-container">
-                    <h2 class="uk-heading-line uk-text-center"><span>Utilities & Components</span></h2>
-                    
-                    <div class="uk-grid-match" uk-grid>
-                        <div class="uk-width-1-2@m">
-                            <div class="uk-card uk-card-default uk-card-body">
-                                <h3 class="uk-card-title">Badges & Labels</h3>
-                                <p>
-                                    <span class="uk-badge">Default</span>
-                                    <span class="uk-badge uk-badge-success">Success</span>
-                                    <span class="uk-badge uk-badge-warning">Warning</span>
-                                    <span class="uk-badge uk-badge-danger">Danger</span>
-                                </p>
-                                
-                                <h4>Labels</h4>
-                                <p>
-                                    <span class="uk-label">Default</span>
-                                    <span class="uk-label uk-label-success">Success</span>
-                                    <span class="uk-label uk-label-warning">Warning</span>
-                                    <span class="uk-label uk-label-danger">Danger</span>
-                                </p>
-                            </div>
-                        </div>
-                        
-                        <div class="uk-width-1-2@m">
-                            <div class="uk-card uk-card-default uk-card-body">
-                                <h3 class="uk-card-title">Progress & Loading</h3>
-                                <div class="uk-margin">
-                                    <progress class="uk-progress" value="75" max="100"></progress>
-                                </div>
-                                
-                                <div class="uk-margin">
-                                    <progress class="uk-progress uk-progress-success" value="60" max="100"></progress>
-                                </div>
-                                
-                                <div class="uk-margin">
-                                    <div uk-spinner="ratio: 2"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Icons Section -->
-            <section id="icons" class="uk-section">
-                <div class="uk-container">
-                    <h2 class="uk-heading-line uk-text-center"><span>Icons Showcase</span></h2>
-                    
-                    <div class="uk-grid-match" uk-grid>
-                        <div class="uk-width-1-2@m">
-                            <div class="uk-card uk-card-default uk-card-body">
-                                <h3 class="uk-card-title">UIKit Standard Icons</h3>
-                                <div class="uk-grid-small uk-child-width-auto uk-text-center" uk-grid>
-                                    <div>
-                                        <div class="uk-margin-small">
-                                            <span uk-icon="icon: home; ratio: 2" class="uk-text-primary"></span>
-                                            <div class="uk-text-meta uk-text-small">home</div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div class="uk-margin-small">
-                                            <span uk-icon="icon: heart; ratio: 2" class="uk-text-danger"></span>
-                                            <div class="uk-text-meta uk-text-small">heart</div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div class="uk-margin-small">
-                                            <span uk-icon="icon: star; ratio: 2" class="uk-text-warning"></span>
-                                            <div class="uk-text-meta uk-text-small">star</div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div class="uk-margin-small">
-                                            <span uk-icon="icon: user; ratio: 2" class="uk-text-success"></span>
-                                            <div class="uk-text-meta uk-text-small">user</div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div class="uk-margin-small">
-                                            <span uk-icon="icon: mail; ratio: 2" class="uk-text-primary"></span>
-                                            <div class="uk-text-meta uk-text-small">mail</div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div class="uk-margin-small">
-                                            <span uk-icon="icon: phone; ratio: 2" class="uk-text-secondary"></span>
-                                            <div class="uk-text-meta uk-text-small">phone</div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div class="uk-margin-small">
-                                            <span uk-icon="icon: location; ratio: 2" class="uk-text-danger"></span>
-                                            <div class="uk-text-meta uk-text-small">location</div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div class="uk-margin-small">
-                                            <span uk-icon="icon: calendar; ratio: 2" class="uk-text-primary"></span>
-                                            <div class="uk-text-meta uk-text-small">calendar</div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div class="uk-margin-small">
-                                            <span uk-icon="icon: clock; ratio: 2" class="uk-text-muted"></span>
-                                            <div class="uk-text-meta uk-text-small">clock</div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div class="uk-margin-small">
-                                            <span uk-icon="icon: search; ratio: 2" class="uk-text-primary"></span>
-                                            <div class="uk-text-meta uk-text-small">search</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="uk-margin-large-top">
-                        <div class="uk-card uk-card-default uk-card-body">
-                            <h3 class="uk-card-title">Icons in Buttons</h3>
-                            <p class="uk-margin">
-                                <button class="uk-button uk-button-primary uk-margin-small-right">
-                                    <span uk-icon="icon: home"></span> Home
-                                </button>
-                                <button class="uk-button uk-button-secondary uk-margin-small-right">
-                                    <span uk-icon="icon: heart"></span> Favoriten
-                                </button>
-                                <button class="uk-button uk-button-default uk-margin-small-right">
-                                    <span uk-icon="icon: search"></span> Suchen
-                                </button>
-                                <button class="uk-button uk-button-danger uk-margin-small-right">
-                                    <span uk-icon="icon: trash"></span> Löschen
-                                </button>
-                            </p>
-                            
-                            <h4>Icons mit Ratio</h4>
-                            <p class="uk-margin">
-                                <span uk-icon="icon: star; ratio: 1"></span>
-                                <span uk-icon="icon: star; ratio: 1.5" class="uk-text-primary"></span>
-                                <span uk-icon="icon: star; ratio: 2" class="uk-text-warning"></span>
-                                <span uk-icon="icon: star; ratio: 2.5" class="uk-text-danger"></span>
-                                <span uk-icon="icon: star; ratio: 3" class="uk-text-success"></span>
-                            </p>
-                        </div>
-                    </div>
-                    
-                    <div class="uk-margin-large-top">
-                        <h2 class="uk-heading-line uk-text-center"><span>Icons auf verschiedenen Hintergründen</span></h2>
-                        
-                        <div class="uk-grid-match uk-grid-small" uk-grid>
-                            <!-- Default Background -->
-                            <div class="uk-width-1-3@m">
-                                <div class="uk-card uk-card-default uk-card-body uk-text-center">
-                                    <h4 class="uk-card-title uk-text-small">Default Background</h4>
-                                    <div class="uk-margin">
-                                        <span uk-icon="icon: home; ratio: 2" class="uk-margin-small-right"></span>
-                                        <span uk-icon="icon: heart; ratio: 2" class="uk-text-danger uk-margin-small-right"></span>
-                                        <span uk-icon="icon: star; ratio: 2" class="uk-text-warning uk-margin-small-right"></span>
-                                        <span uk-icon="icon: check; ratio: 2" class="uk-text-success"></span>
-                                    </div>
-                                    <p class="uk-text-meta uk-text-small">Standard Icons mit verschiedenen Farben</p>
-                                </div>
-                            </div>
-                            
-                            <!-- Primary Background -->
-                            <div class="uk-width-1-3@m">
-                                <div class="uk-card uk-card-primary uk-card-body uk-text-center uk-light">
-                                    <h4 class="uk-card-title uk-text-small">Primary Background</h4>
-                                    <div class="uk-margin">
-                                        <span uk-icon="icon: home; ratio: 2" class="uk-margin-small-right"></span>
-                                        <span uk-icon="icon: heart; ratio: 2" class="uk-margin-small-right"></span>
-                                        <span uk-icon="icon: star; ratio: 2" class="uk-margin-small-right"></span>
-                                        <span uk-icon="icon: check; ratio: 2"></span>
-                                    </div>
-                                    <p class="uk-text-meta uk-text-small">Weiße Icons auf Primary</p>
-                                </div>
-                            </div>
-                            
-                            <!-- Secondary Background -->
-                            <div class="uk-width-1-3@m">
-                                <div class="uk-card uk-card-secondary uk-card-body uk-text-center uk-light">
-                                    <h4 class="uk-card-title uk-text-small">Secondary Background</h4>
-                                    <div class="uk-margin">
-                                        <span uk-icon="icon: home; ratio: 2" class="uk-margin-small-right"></span>
-                                        <span uk-icon="icon: heart; ratio: 2" class="uk-margin-small-right"></span>
-                                        <span uk-icon="icon: star; ratio: 2" class="uk-margin-small-right"></span>
-                                        <span uk-icon="icon: check; ratio: 2"></span>
-                                    </div>
-                                    <p class="uk-text-meta uk-text-small">Weiße Icons auf Secondary</p>
-                                </div>
-                            </div>
-                            
-                            <!-- Muted Background -->
-                            <div class="uk-width-1-3@m">
-                                <div class="uk-card uk-card-body uk-text-center" style="background: #f8f8f8;">
-                                    <h4 class="uk-card-title uk-text-small">Muted Background</h4>
-                                    <div class="uk-margin">
-                                        <span uk-icon="icon: home; ratio: 2" class="uk-margin-small-right"></span>
-                                        <span uk-icon="icon: heart; ratio: 2" class="uk-text-danger uk-margin-small-right"></span>
-                                        <span uk-icon="icon: star; ratio: 2" class="uk-text-warning uk-margin-small-right"></span>
-                                        <span uk-icon="icon: check; ratio: 2" class="uk-text-success"></span>
-                                    </div>
-                                    <p class="uk-text-meta uk-text-small">Dunkle Icons auf hellem Grau</p>
-                                </div>
-                            </div>
-                            
-                            <!-- Dark Background -->
-                            <div class="uk-width-1-3@m">
-                                <div class="uk-card uk-card-body uk-text-center uk-light" style="background: #222;">
-                                    <h4 class="uk-card-title uk-text-small">Dark Background</h4>
-                                    <div class="uk-margin">
-                                        <span uk-icon="icon: home; ratio: 2" class="uk-margin-small-right"></span>
-                                        <span uk-icon="icon: heart; ratio: 2" style="color: #ff6b6b;" class="uk-margin-small-right"></span>
-                                        <span uk-icon="icon: star; ratio: 2" style="color: #ffd93d;" class="uk-margin-small-right"></span>
-                                        <span uk-icon="icon: check; ratio: 2" style="color: #6bcf7f;"></span>
-                                    </div>
-                                    <p class="uk-text-meta uk-text-small">Helle/bunte Icons auf Dunkel</p>
-                                </div>
-                            </div>
-                            
-                            <!-- Transparent Background -->
-                            <div class="uk-width-1-3@m">
-                                <div class="uk-card uk-card-body uk-text-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-                                    <h4 class="uk-card-title uk-text-small uk-light">Gradient Background</h4>
-                                    <div class="uk-margin uk-light">
-                                        <span uk-icon="icon: home; ratio: 2" class="uk-margin-small-right"></span>
-                                        <span uk-icon="icon: heart; ratio: 2" class="uk-margin-small-right"></span>
-                                        <span uk-icon="icon: star; ratio: 2" class="uk-margin-small-right"></span>
-                                        <span uk-icon="icon: check; ratio: 2"></span>
-                                    </div>
-                                    <p class="uk-text-meta uk-text-small uk-light">Weiße Icons auf Gradient</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="uk-margin-large-top">
-                        <h2 class="uk-heading-line uk-text-center"><span>Icon Farben im Detail</span></h2>
-                        
-                        <div class="uk-overflow-auto">
-                            <table class="uk-table uk-table-divider uk-table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>Farbe</th>
-                                        <th>CSS Klasse</th>
-                                        <th class="uk-text-center">Beispiel Icons</th>
-                                        <th>Anwendungsfall</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td><span class="uk-badge">Standard</span></td>
-                                        <td><code>-</code></td>
-                                        <td class="uk-text-center">
-                                            <span uk-icon="icon: home; ratio: 1.5" class="uk-margin-small-right"></span>
-                                            <span uk-icon="icon: user; ratio: 1.5" class="uk-margin-small-right"></span>
-                                            <span uk-icon="icon: mail; ratio: 1.5"></span>
-                                        </td>
-                                        <td>Neutrale Navigation, Standard-Aktionen</td>
-                                    </tr>
-                                    <tr>
-                                        <td><span class="uk-badge uk-label-primary">Primary</span></td>
-                                        <td><code>.uk-text-primary</code></td>
-                                        <td class="uk-text-center">
-                                            <span uk-icon="icon: home; ratio: 1.5" class="uk-text-primary uk-margin-small-right"></span>
-                                            <span uk-icon="icon: user; ratio: 1.5" class="uk-text-primary uk-margin-small-right"></span>
-                                            <span uk-icon="icon: mail; ratio: 1.5" class="uk-text-primary"></span>
-                                        </td>
-                                        <td>Hauptaktionen, wichtige Features</td>
-                                    </tr>
-                                    <tr>
-                                        <td><span class="uk-badge uk-label-success">Success</span></td>
-                                        <td><code>.uk-text-success</code></td>
-                                        <td class="uk-text-center">
-                                            <span uk-icon="icon: check; ratio: 1.5" class="uk-text-success uk-margin-small-right"></span>
-                                            <span uk-icon="icon: happy; ratio: 1.5" class="uk-text-success uk-margin-small-right"></span>
-                                            <span uk-icon="icon: push; ratio: 1.5" class="uk-text-success"></span>
-                                        </td>
-                                        <td>Erfolg, Bestätigung, positive Aktionen</td>
-                                    </tr>
-                                    <tr>
-                                        <td><span class="uk-badge uk-label-warning">Warning</span></td>
-                                        <td><code>.uk-text-warning</code></td>
-                                        <td class="uk-text-center">
-                                            <span uk-icon="icon: warning; ratio: 1.5" class="uk-text-warning uk-margin-small-right"></span>
-                                            <span uk-icon="icon: info; ratio: 1.5" class="uk-text-warning uk-margin-small-right"></span>
-                                            <span uk-icon="icon: bell; ratio: 1.5" class="uk-text-warning"></span>
-                                        </td>
-                                        <td>Warnungen, wichtige Hinweise</td>
-                                    </tr>
-                                    <tr>
-                                        <td><span class="uk-badge uk-label-danger">Danger</span></td>
-                                        <td><code>.uk-text-danger</code></td>
-                                        <td class="uk-text-center">
-                                            <span uk-icon="icon: close; ratio: 1.5" class="uk-text-danger uk-margin-small-right"></span>
-                                            <span uk-icon="icon: trash; ratio: 1.5" class="uk-text-danger uk-margin-small-right"></span>
-                                            <span uk-icon="icon: ban; ratio: 1.5" class="uk-text-danger"></span>
-                                        </td>
-                                        <td>Fehler, Löschen, gefährliche Aktionen</td>
-                                    </tr>
-                                    <tr>
-                                        <td><span class="uk-badge">Muted</span></td>
-                                        <td><code>.uk-text-muted</code></td>
-                                        <td class="uk-text-center">
-                                            <span uk-icon="icon: lock; ratio: 1.5" class="uk-text-muted uk-margin-small-right"></span>
-                                            <span uk-icon="icon: question; ratio: 1.5" class="uk-text-muted uk-margin-small-right"></span>
-                                            <span uk-icon="icon: more; ratio: 1.5" class="uk-text-muted"></span>
-                                        </td>
-                                        <td>Deaktiviert, sekundäre Informationen</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Footer -->
-            <footer class="uk-section uk-section-secondary">
-                <div class="uk-container">
-                    <div class="uk-grid-match" uk-grid>
-                        <div class="uk-width-1-3@m">
-                            <h3>About</h3>
-                            <p>This is a comprehensive preview of your UIKit theme showing all major components and styling.</p>
-                        </div>
-                        <div class="uk-width-1-3@m">
-                            <h3>Links</h3>
-                            <ul class="uk-list">
-                                <li><a href="#">Home</a></li>
-                                <li><a href="#">About</a></li>
-                                <li><a href="#">Services</a></li>
-                                <li><a href="#">Contact</a></li>
-                            </ul>
-                        </div>
-                        <div class="uk-width-1-3@m">
-                            <h3>Contact</h3>
-                            <p>
-                                <span uk-icon="mail"></span> info@example.com<br>
-                                <span uk-icon="phone"></span> +49 123 456 789
-                            </p>
-                        </div>
-                    </div>
-                    
-                    <hr class="uk-margin-large">
-                    
-                    <div class="uk-text-center uk-text-muted">
-                        <p>&copy; 2024 UIKit Theme Preview. All rights reserved.</p>
-                    </div>
-                </div>
-            </footer>
-        </div>
-    </div>
-
-    <!-- Modal -->
-    <div id="modal-example" uk-modal>
-        <div class="uk-modal-dialog">
-            <button class="uk-modal-close-default" type="button" uk-close></button>
-            
-            <div class="uk-modal-header">
-                <h2 class="uk-modal-title">Modal Beispiel</h2>
-            </div>
-            
-            <div class="uk-modal-body">
-                <p>Dieses Modal zeigt die konfigurierbaren Einstellungen: Hintergrundfarbe, Border-Radius, Header-/Footer-Hintergrund und Titel-Schriftgröße.</p>
-                
-                <div class="uk-margin">
-                    <label class="uk-form-label" for="modal-input">Beispiel-Eingabe</label>
-                    <input id="modal-input" class="uk-input" type="text" placeholder="Text eingeben">
-                </div>
-                
-                <div class="uk-margin">
-                    <label class="uk-form-label" for="modal-select">Auswahl</label>
-                    <select id="modal-select" class="uk-select">
-                        <option>Option 1</option>
-                        <option>Option 2</option>
-                        <option>Option 3</option>
-                    </select>
-                </div>
-            </div>
-            
-            <div class="uk-modal-footer uk-text-right">
-                <button class="uk-button uk-button-default uk-modal-close uk-margin-small-right" type="button">Abbrechen</button>
-                <button class="uk-button uk-button-primary" type="button">Speichern</button>
+            <div>
+                <h3>Contact</h3>
+                <p><span uk-icon="mail" aria-hidden="true"></span> info@example.com</p>
             </div>
         </div>
     </div>
-    
-    <!-- Offcanvas -->
-    <div id="offcanvas-example" uk-offcanvas="overlay: true">
-        <div class="uk-offcanvas-bar">
-            <button class="uk-offcanvas-close" type="button" uk-close></button>
-            
-            <h3>Offcanvas Beispiel</h3>
-            <p>Dieses Offcanvas zeigt die konfigurierbaren Einstellungen: Breite (Standard & Small), Hintergrundfarbe und Textfarbe.</p>
-            
-            <div class="uk-margin">
-                <label class="uk-form-label" for="offcanvas-input">Beispiel-Eingabe</label>
-                <input id="offcanvas-input" class="uk-input" type="text" placeholder="Text eingeben">
-            </div>
-            
-            <div class="uk-margin">
-                <label class="uk-form-label" for="offcanvas-select">Auswahl</label>
-                <select id="offcanvas-select" class="uk-select">
-                    <option>Option 1</option>
-                    <option>Option 2</option>
-                    <option>Option 3</option>
-                </select>
-            </div>
-            
-            <div class="uk-margin-top">
-                <button class="uk-button uk-button-primary uk-width-1-1">Aktion ausführen</button>
-            </div>
+</footer>
+
+<!-- Modal (live) -->
+<div id="utb-pv-modal" uk-modal>
+    <div class="uk-modal-dialog">
+        <button class="uk-modal-close-default" type="button" uk-close aria-label="Close"></button>
+        <div class="uk-modal-header">
+            <h2 class="uk-modal-title">Modal</h2>
+        </div>
+        <div class="uk-modal-body">
+            <p>Dialog background, border radius, header and footer background and the title size.</p>
+            <input class="uk-input" type="text" placeholder="Input" aria-label="Input in modal">
+        </div>
+        <div class="uk-modal-footer uk-text-right">
+            <button class="uk-button uk-button-default uk-modal-close" type="button">Cancel</button>
+            <button class="uk-button uk-button-primary uk-modal-close" type="button">Save</button>
         </div>
     </div>
+</div>
 
-    <!-- UIKit JavaScript -->
-    <script src="/assets/addons/uikit_theme_builder/compiled_uikit/js/uikit.min.js"></script>
-    <script src="{{UIKIT_ICONS_URL}}"></script>
-    
-    <script>
-        // Demo: Add some interactivity
-        document.addEventListener('DOMContentLoaded', function() {
-            // Add smooth scrolling to anchor links
-            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-                anchor.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    const target = document.querySelector(this.getAttribute('href'));
-                    if (target) {
-                        target.scrollIntoView({
-                            behavior: 'smooth',
-                            block: 'start'
-                        });
-                    }
-                });
-            });
-        });
-    </script>
+<!-- Offcanvas (live) -->
+<div id="utb-pv-offcanvas" uk-offcanvas="overlay: true">
+    <div class="uk-offcanvas-bar">
+        <button class="uk-offcanvas-close" type="button" uk-close aria-label="Close"></button>
+        <h3>Offcanvas</h3>
+        <p>Bar width (default and from @s), background and text colour.</p>
+        <ul class="uk-nav uk-nav-default">
+            <li class="uk-active"><a href="#utb-pv-components">Active</a></li>
+            <li><a href="#utb-pv-components">Item</a></li>
+        </ul>
+    </div>
+</div>
 
+<script src="{{THEME_JS_URL}}"></script>
+<script src="{{UIKIT_ICONS_URL}}"></script>
+<script src="{{PREVIEW_JS_URL}}"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@ class FormWidget extends AbstractWidget
 {
     public function getName(): string
     {
-        return 'Formulare';
+        return self::t('form_name');
     }
 
     public function getKey(): string
@@ -19,7 +19,7 @@ class FormWidget extends AbstractWidget
 
     public function getDescription(): string
     {
-        return 'Einstellungen für Input-Felder, Labels und Radiobuttons.';
+        return self::t('form_desc');
     }
 
     public function getDefaultValues(): array
@@ -47,95 +47,95 @@ class FormWidget extends AbstractWidget
 
         return [
             'form-background' => [
-                'label' => 'Eingabefeld Hintergrund',
+                'label' => self::t('form_form_background_label'),
                 'type' => 'select',
                 'default' => '@global-background',
                 'options' => $colorOptions,
-                'help' => 'Grundfarbe von Input, Select und Textarea.'
+                'help' => self::t('form_form_background_help')
             ],
             'form-focus-background' => [
-                'label' => 'Hintergrund bei Fokus',
+                'label' => self::t('form_form_focus_background_label'),
                 'type' => 'select',
                 'default' => '@global-background',
                 'options' => $colorOptions,
-                'help' => 'Hintergrundfarbe, wenn das Feld aktiv ist.'
+                'help' => self::t('form_form_focus_background_help')
             ],
             'form-border-width' => [
-                'label' => 'Rahmenstärke',
+                'label' => self::t('form_form_border_width_label'),
                 'type' => 'text',
                 'default' => '@global-border-width',
-                'placeholder' => 'z.B. 1px oder @global-border-width',
-                'help' => 'Dicke des Feldrahmens.'
+                'placeholder' => self::t('form_form_border_width_placeholder'),
+                'help' => self::t('form_form_border_width_help')
             ],
             'form-border' => [
-                'label' => 'Rahmenfarbe',
+                'label' => self::t('form_form_border_label'),
                 'type' => 'select',
                 'default' => '@global-border',
                 'options' => $colorOptions,
-                'help' => 'Standardfarbe des Feldrahmens.'
+                'help' => self::t('form_form_border_help')
             ],
             'form-focus-border' => [
-                'label' => 'Rahmenfarbe bei Fokus',
+                'label' => self::t('form_form_focus_border_label'),
                 'type' => 'select',
                 'default' => '@global-primary-background',
                 'options' => $colorOptions,
-                'help' => 'Markierungsfarbe bei Klick in ein Feld.'
+                'help' => self::t('form_form_focus_border_help')
             ],
             'form-disabled-border' => [
-                'label' => 'Rahmenfarbe deaktivierter Felder',
+                'label' => self::t('form_form_disabled_border_label'),
                 'type' => 'select',
                 'default' => '@global-border',
                 'options' => $colorOptions,
-                'help' => 'Wird für disabled Felder verwendet.'
+                'help' => self::t('form_form_disabled_border_help')
             ],
             'form-danger-border' => [
-                'label' => 'Rahmenfarbe Fehlerzustand',
+                'label' => self::t('form_form_danger_border_label'),
                 'type' => 'select',
                 'default' => '@global-danger-background',
                 'options' => $colorOptions,
-                'help' => 'Wird für fehlerhafte Felder genutzt.'
+                'help' => self::t('form_form_danger_border_help')
             ],
             'form-success-border' => [
-                'label' => 'Rahmenfarbe Erfolgszustand',
+                'label' => self::t('form_form_success_border_label'),
                 'type' => 'select',
                 'default' => '@global-success-background',
                 'options' => $colorOptions,
-                'help' => 'Wird für erfolgreich validierte Felder genutzt.'
+                'help' => self::t('form_form_success_border_help')
             ],
             'form-label-color' => [
-                'label' => 'Label-Farbe',
+                'label' => self::t('form_form_label_color_label'),
                 'type' => 'select',
                 'default' => '@global-emphasis-color',
                 'options' => $colorOptions,
-                'help' => 'Textfarbe von Formular-Labels.'
+                'help' => self::t('form_form_label_color_help')
             ],
             'form-label-font-size' => [
-                'label' => 'Label-Schriftgröße',
+                'label' => self::t('form_form_label_font_size_label'),
                 'type' => 'text',
                 'default' => '@global-small-font-size',
-                'placeholder' => 'z.B. 14px oder @global-small-font-size',
-                'help' => 'Größe der Label-Beschriftung.'
+                'placeholder' => self::t('form_form_label_font_size_placeholder'),
+                'help' => self::t('form_form_label_font_size_help')
             ],
             'form-radio-border' => [
-                'label' => 'Radiobutton Rahmenfarbe',
+                'label' => self::t('form_form_radio_border_label'),
                 'type' => 'text',
                 'default' => 'darken(@global-border, 10%)',
-                'placeholder' => 'z.B. @global-border oder darken(...)',
-                'help' => 'Rahmenfarbe für Checkbox/Radio.'
+                'placeholder' => self::t('form_form_radio_border_placeholder'),
+                'help' => self::t('form_form_radio_border_help')
             ],
             'form-radio-focus-border' => [
-                'label' => 'Radiobutton Fokusfarbe',
+                'label' => self::t('form_form_radio_focus_border_label'),
                 'type' => 'select',
                 'default' => '@global-primary-background',
                 'options' => $colorOptions,
-                'help' => 'Farbe bei Fokus auf Checkbox/Radio.'
+                'help' => self::t('form_form_radio_focus_border_help')
             ],
             'form-stacked-margin-bottom' => [
-                'label' => 'Abstand zwischen Feldern',
+                'label' => self::t('form_form_stacked_margin_bottom_label'),
                 'type' => 'text',
                 'default' => '5px',
-                'placeholder' => 'z.B. 5px',
-                'help' => 'Vertikaler Abstand in gestapelten Formularen.'
+                'placeholder' => self::t('form_form_stacked_margin_bottom_placeholder'),
+                'help' => self::t('form_form_stacked_margin_bottom_help')
             ],
         ];
     }
@@ -200,7 +200,7 @@ class FormWidget extends AbstractWidget
     private function getColorOptions(): array
     {
         return [
-            '@global-background' => 'Background (Standard)',
+            '@global-background' => self::t('opt_background_default'),
             '@global-muted-background' => 'Muted Background',
             '@global-primary-background' => 'Primary',
             '@global-secondary-background' => 'Secondary',
@@ -212,8 +212,8 @@ class FormWidget extends AbstractWidget
             '@global-muted-color' => 'Muted',
             '@global-inverse-color' => 'Inverse',
             '@global-border' => 'Border',
-            '#ffffff' => 'Weiss',
-            '#000000' => 'Schwarz',
+            '#ffffff' => self::t('opt_white'),
+            '#000000' => self::t('opt_black'),
         ];
     }
 }

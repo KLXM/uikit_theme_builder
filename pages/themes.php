@@ -106,7 +106,7 @@ $renderFontOptions = static function (array $googleFonts, array $systemFonts, st
     $html = '';
 
     if ([] !== $googleFonts) {
-        $html .= '<optgroup label="Heruntergeladene Google Fonts">';
+        $html .= '<optgroup label="' . rex_i18n::msg('uikit_theme_builder_themes_qs_fonts_downloaded') . '">';
         foreach ($googleFonts as $font) {
             $family = (string) $font['family'];
             $label = $family . ' (Google)';
@@ -117,7 +117,7 @@ $renderFontOptions = static function (array $googleFonts, array $systemFonts, st
     }
 
     if ([] !== $systemFonts) {
-        $html .= '<optgroup label="Systemschriften">';
+        $html .= '<optgroup label="' . rex_i18n::msg('uikit_theme_builder_themes_qs_fonts_system') . '">';
         foreach ($systemFonts as $font) {
             $family = (string) $font['family'];
             $label = $family . ' (System)';
@@ -135,7 +135,7 @@ $quickstartHeadingFontOptionsHtml = $renderFontOptions($quickstartGoogleFonts, $
 
 $quickstartCreatedTheme = rex_request('quickstart_created', 'string', '');
 if ('' !== $quickstartCreatedTheme) {
-    echo rex_view::success('Quickstart erfolgreich: Theme "' . rex_escape($quickstartCreatedTheme) . '" wurde erstellt und kompiliert.');
+    echo rex_view::success(rex_i18n::msg('uikit_theme_builder_themes_qs_created', $quickstartCreatedTheme));
 }
 
 // Theme Quickstart (Einsteiger-Flow)
@@ -212,11 +212,11 @@ if ($func === 'quickstart' && rex_request::post('quickstart_create', 'bool') && 
     $themeKey = trim((string) $themeKey, '_');
 
     if ('' === $themeKey) {
-        echo rex_view::error('Bitte gib einen gültigen Theme-Key an (nur Kleinbuchstaben, Zahlen, Unterstriche).');
+        echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_qs_key_invalid'));
     } elseif ('new_theme' === $themeKey) {
-        echo rex_view::error('Der Theme-Key "new_theme" ist reserviert. Bitte wähle einen anderen Namen.');
+        echo rex_view::error(rex_i18n::msg('uikit_theme_builder_editor_error_key_reserved'));
     } elseif (null !== $themeManager->loadTheme($themeKey)) {
-        echo rex_view::error('Ein Theme mit dem Key "' . rex_escape($themeKey) . '" existiert bereits.');
+        echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_qs_key_exists', $themeKey));
     } else {
         $widgets = [
             'colors' => new \UikitThemeBuilder\Widget\ColorsWidget(),
@@ -301,25 +301,25 @@ if ($func === 'quickstart' && rex_request::post('quickstart_create', 'bool') && 
                 'quickstart_created' => '1',
             ]));
         } catch (Exception $e) {
-            echo rex_view::error('Quickstart konnte nicht abgeschlossen werden: ' . rex_escape($e->getMessage()));
+            echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_qs_failed', $e->getMessage()));
         }
     }
 }
 
 // Theme löschen
 if ($func === 'delete' && !$themeActionToken->isValid()) {
-    echo rex_view::error('Die Aktion konnte nicht ausgeführt werden: Sicherheitstoken ungültig oder abgelaufen. Bitte lade die Seite neu und versuche es noch einmal.');
+    echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_token_invalid'));
 } elseif ($func === 'delete') {
     $themeName = rex_request('theme', 'string');
     if ($themeName) {
         $result = $themeManager->deleteTheme($themeName);
         if ($result) {
-            echo rex_view::success('Theme "' . rex_escape($themeName) . '" wurde gelöscht.');
+            echo rex_view::success(rex_i18n::msg('uikit_theme_builder_themes_deleted', $themeName));
         } else {
-            echo rex_view::error('Theme "' . rex_escape($themeName) . '" konnte nicht gelöscht werden. Prüfe die Dateiberechtigungen.');
+            echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_delete_failed', $themeName));
         }
     } else {
-        echo rex_view::error('Kein Theme-Name angegeben.');
+        echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_no_name'));
     }
 }
 
@@ -336,9 +336,9 @@ if ($func === 'import' && isset($_FILES['theme_file'])) {
         ]);
         
         if ($result['success']) {
-            $message = 'Theme "' . rex_escape($result['theme_name']) . '" wurde erfolgreich importiert.';
+            $message = rex_i18n::msg('uikit_theme_builder_themes_imported', (string) $result['theme_name']);
             if (!empty($result['warnings'])) {
-                $message .= '<br><strong>Warnungen:</strong><ul>';
+                $message .= '<br><strong>' . rex_i18n::msg('uikit_theme_builder_themes_import_warnings') . '</strong><ul>';
                 foreach ($result['warnings'] as $warning) {
                     $message .= '<li>' . rex_escape($warning) . '</li>';
                 }
@@ -346,7 +346,7 @@ if ($func === 'import' && isset($_FILES['theme_file'])) {
             }
             echo rex_view::success($message);
         } else {
-            $message = 'Fehler beim Importieren des Themes.';
+            $message = rex_i18n::msg('uikit_theme_builder_themes_import_failed');
             if (!empty($result['errors'])) {
                 $message .= '<ul>';
                 foreach ($result['errors'] as $error) {
@@ -357,13 +357,13 @@ if ($func === 'import' && isset($_FILES['theme_file'])) {
             echo rex_view::error($message);
         }
     } catch (Exception $e) {
-        echo rex_view::error('Import-Fehler: ' . rex_escape($e->getMessage()));
+        echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_import_error', $e->getMessage()));
     }
 }
 
 // Theme kompilieren
 if ($func === 'compile' && !$themeActionToken->isValid()) {
-    echo rex_view::error('Die Aktion konnte nicht ausgeführt werden: Sicherheitstoken ungültig oder abgelaufen. Bitte lade die Seite neu und versuche es noch einmal.');
+    echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_token_invalid'));
 } elseif ($func === 'compile') {
     $themeName = rex_request('theme', 'string');
     if ($themeName) {
@@ -372,20 +372,20 @@ if ($func === 'compile' && !$themeActionToken->isValid()) {
             try {
                 $result = $themeManager->compileTheme($themeName, $themeData['data']);
                 if ($result['success']) {
-                    echo rex_view::success('Theme "' . rex_escape($themeName) . '" wurde kompiliert. (' . round($result['compilation_info']['compilation_time'], 3) . 's)');
+                    echo rex_view::success(rex_i18n::msg('uikit_theme_builder_themes_compiled', $themeName, rex_formatter::number((float) $result['compilation_info']['compilation_time'], [2])));
                     
                     // Debug-Ausgabe anzeigen wenn verfügbar
                     if (!empty($result['debug_output'])) {
                         echo $result['debug_output'];
                     }
                 } else {
-                    echo rex_view::error('Fehler beim Kompilieren: ' . $result['message']);
+                    echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_compile_failed', (string) $result['message']));
                 }
             } catch (Exception $e) {
-                echo rex_view::error('Fehler beim Kompilieren: ' . rex_escape($e->getMessage()));
+                echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_compile_failed', $e->getMessage()));
             }
         } else {
-            echo rex_view::error('Theme "' . rex_escape($themeName) . '" wurde nicht gefunden.');
+            echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_not_found', $themeName));
         }
     }
 }
@@ -419,745 +419,307 @@ try {
     $themeDomains = [];
 }
 
-// Datum einheitlich als d.m.Y H:i
+// Datum im Format der Backend-Sprache
 $formatThemeDate = static function ($value): string {
     if (is_int($value) || (is_string($value) && ctype_digit($value))) {
-        return date('d.m.Y H:i', (int) $value);
+        $timestamp = (int) $value;
+    } else {
+        $timestamp = is_string($value) ? strtotime($value) : false;
     }
-    $timestamp = is_string($value) ? strtotime($value) : false;
+    if (false === $timestamp || $timestamp <= 0) {
+        return is_scalar($value) ? (string) $value : '';
+    }
 
-    return false !== $timestamp ? date('d.m.Y H:i', $timestamp) : (string) $value;
+    return rex_formatter::intlDateTime($timestamp, [IntlDateFormatter::MEDIUM, IntlDateFormatter::SHORT]);
 };
 
+$t = static fn (string $key, string ...$args): string => rex_i18n::msg('uikit_theme_builder_themes_' . $key, ...$args);
+$raw = static fn (string $key, string ...$args): string => rex_i18n::rawMsg('uikit_theme_builder_themes_' . $key, ...$args);
+
+$pageConfig = [
+    'backendUrl' => rex_url::backendController(),
+    'frontendUrl' => rex_url::frontend(),
+    'previewTheme' => $previewThemeFromRequest,
+    'fontPresets' => $fontPresetValues,
+    'pickerLanguage' => str_starts_with(rex_i18n::getLanguage(), 'de') ? 'de' : 'en',
+    'i18n' => [
+        'copyConfirm' => $raw('copy_confirm'),
+        'copying' => $raw('copying'),
+        'copied' => $raw('copied'),
+        'copyError' => $raw('copy_error'),
+        'error' => $raw('error_prefix'),
+    ],
+];
+
 $content = '';
+$content .= '<div class="utb-page utb-themes-page" id="utb-themes" data-utb-themes="' . rex_escape((string) json_encode($pageConfig)) . '">';
 
-$content .= '<div class="utb-page uk-container uk-container-large uk-margin-top">';
-
-// Header mit Hero-Bereich (vereinfacht)
+// Kopf
 $content .= '<div class="utb-hero uk-card uk-card-body uk-margin-bottom">';
 $content .= '<div class="utb-hero-inner">';
 $content .= '<span class="utb-hero-icon" uk-icon="icon: paint-bucket; ratio: 2.5" aria-hidden="true"></span>';
 $content .= '<div class="utb-hero-text">';
-$content .= '<h1 class="utb-hero-title">UIkit Theme Builder</h1>';
-$content .= '<p class="utb-hero-lead">Erstelle und verwalte deine individuellen UIkit Themes</p>';
+$content .= '<h1 class="utb-hero-title">' . $t('hero_title') . '</h1>';
+$content .= '<p class="utb-hero-lead">' . $t('hero_lead') . '</p>';
 $content .= '</div>';
 $content .= '<div class="utb-hero-actions">';
-$content .= '<button type="button" class="utb-hero-button" onclick="UIkit.modal(\'#quickstart-modal\').show()">';
-$content .= '<span uk-icon="icon: plus; ratio: 0.9" aria-hidden="true"></span>Neues Theme erstellen';
+$content .= '<button type="button" class="utb-hero-button" uk-toggle="target: #quickstart-modal">';
+$content .= '<span uk-icon="icon: plus; ratio: 0.9" aria-hidden="true"></span>' . $t('create');
 $content .= '</button>';
-$content .= '<button type="button" class="utb-hero-button" onclick="UIkit.modal(\'#import-modal\').show()">';
-$content .= '<span uk-icon="icon: cloud-upload; ratio: 0.9" aria-hidden="true"></span>Theme importieren';
+$content .= '<button type="button" class="utb-hero-button" uk-toggle="target: #import-modal">';
+$content .= '<span uk-icon="icon: cloud-upload; ratio: 0.9" aria-hidden="true"></span>' . $t('import');
 $content .= '</button>';
 $content .= '</div>';
 $content .= '</div>';
 $content .= '</div>';
 
 if (empty($themes)) {
-    // Empty State
     $content .= '<div class="utb-card uk-card uk-card-default uk-card-large uk-text-center">';
     $content .= '<div class="uk-card-body">';
     $content .= '<span uk-icon="icon: image; ratio: 4" class="utb-muted uk-margin-bottom" aria-hidden="true"></span>';
-    $content .= '<h3 class="utb-muted">Noch keine Themes vorhanden</h3>';
-    $content .= '<p class="uk-text-large utb-muted">Erstelle dein erstes UIkit Theme, um loszulegen.</p>';
-    $content .= '<button type="button" class="utb-btn-primary uk-button uk-button-primary uk-button-large uk-margin-top" onclick="UIkit.modal(\'#quickstart-modal\').show()">';
-    $content .= '<span uk-icon="icon: plus; ratio: 0.9" class="uk-margin-small-right" aria-hidden="true"></span>Erstes Theme erstellen';
+    $content .= '<h3 class="utb-muted">' . $t('empty_title') . '</h3>';
+    $content .= '<p class="uk-text-large utb-muted">' . $t('empty_text') . '</p>';
+    $content .= '<button type="button" class="utb-btn-primary uk-button uk-button-primary uk-button-large uk-margin-top" uk-toggle="target: #quickstart-modal">';
+    $content .= '<span uk-icon="icon: plus; ratio: 0.9" class="uk-margin-small-right" aria-hidden="true"></span>' . $t('empty_create');
     $content .= '</button>';
     $content .= '</div>';
     $content .= '</div>';
 } else {
-    // Themes Grid
     $content .= '<div class="uk-grid-match uk-child-width-1-1 uk-child-width-1-2@m uk-child-width-1-3@l" uk-grid>';
 
     foreach ($themes as $themeName => $themeInfo) {
         $themeName = (string) $themeName;
-        // Theme-Farben laden
         $themeColors = UikitThemeBuilder\ThemeHelper::getThemeColors($themeManager, $themeName);
+        $themeTitle = (string) ($themeInfo['data']['_meta']['title'] ?? '');
+        $displayName = '' !== $themeTitle ? $themeTitle : $themeName;
+        $primaryColor = (string) ($themeColors['primary'] ?? '#1e87f0');
+        if (!preg_match('/^(#[0-9a-f]{3,8}|rgba?\([0-9.,\s%]+\))$/i', $primaryColor)) {
+            $primaryColor = '#1e87f0';
+        }
 
-        // Theme-Titel extrahieren (falls vorhanden)
-        $themeTitle = $themeInfo['data']['_meta']['title'] ?? '';
-        $displayName = !empty($themeTitle) ? $themeTitle : $themeName;
-
-        // Hauptfarbe des Themes laden
-        $primaryColor = $themeColors['primary'] ?? '#1e87f0';
-
-        // Verwendung des Themes
+        // Verwendung: Backend (Einstellungen) und YRewrite-Domains
         $usageBadges = '';
         $isDomainTheme = isset($themeDomains[$themeName]);
-        if ($backendThemeSetting === $themeName) {
-            $usageBadges .= '<span class="utb-badge utb-badge-backend" uk-tooltip="title: Wird im REDAXO-Backend verwendet (Einstellungen)"><span uk-icon="icon: cog; ratio: 0.7" aria-hidden="true"></span> Backend</span>';
-        } elseif ('__domain__' === $backendThemeSetting && $isDomainTheme) {
-            $usageBadges .= '<span class="utb-badge utb-badge-backend" uk-tooltip="title: Wird im REDAXO-Backend als Theme der jeweiligen Domain verwendet"><span uk-icon="icon: cog; ratio: 0.7" aria-hidden="true"></span> Backend</span>';
-        }
         foreach ($themeDomains[$themeName] ?? [] as $domainLabel) {
-            $usageBadges .= '<span class="utb-badge utb-badge-domain"><span uk-icon="icon: world; ratio: 0.7" aria-hidden="true"></span> Domain: ' . rex_escape($domainLabel) . '</span>';
+            $usageBadges .= '<span class="utb-badge utb-badge-domain" title="' . $t('usage_domain_title') . '"><span uk-icon="icon: world; ratio: 0.7" aria-hidden="true"></span> ' . rex_escape((string) preg_replace('#^https?://#', '', rtrim((string) $domainLabel, '/'))) . '</span>';
+        }
+        if ($backendThemeSetting === $themeName) {
+            $usageBadges .= '<span class="utb-badge utb-badge-backend" title="' . $t('usage_backend_title') . '"><span uk-icon="icon: cog; ratio: 0.7" aria-hidden="true"></span> ' . $t('usage_backend') . '</span>';
+        } elseif ('__domain__' === $backendThemeSetting && $isDomainTheme) {
+            $usageBadges .= '<span class="utb-badge utb-badge-backend" title="' . $t('usage_backend_domain_title') . '"><span uk-icon="icon: cog; ratio: 0.7" aria-hidden="true"></span> ' . $t('usage_backend') . '</span>';
+        }
+        if ('' === $usageBadges) {
+            $usageBadges = '<span class="utb-badge utb-badge-unused">' . $t('usage_none') . '</span>';
         }
 
-        $editLabel = 'Bearbeiten';
-        $previewLabel = 'Vorschau';
-        $compileLabel = 'Kompilieren';
-        $menuLabel = 'Weitere Aktionen';
-
+        $editUrl = rex_url::currentBackendPage(['page' => 'uikit_theme_builder/editor', 'theme' => $themeName]);
         $compileUrl = rex_url::currentBackendPage(['func' => 'compile', 'theme' => $themeName] + $themeActionToken->getUrlParams());
         $deleteUrl = rex_url::currentBackendPage(['func' => 'delete', 'theme' => $themeName] + $themeActionToken->getUrlParams());
+        $exportUrl = rex_url::backendController(['rex-api-call' => 'uikit_theme_export', 'theme' => $themeName]);
 
         $content .= '<div>';
-        $content .= '<div class="utb-card uk-card uk-card-default uk-card-hover uk-height-1-1">';
+        $content .= '<article class="utb-card utb-theme-card uk-card uk-card-default">';
 
-        // Card Header mit Werkzeugleiste (Theme-Hauptfarbe als Hintergrund)
-        $content .= '<div class="utb-card-header uk-card-header uk-padding-small" style="background: ' . rex_escape($primaryColor) . ';">';
-        $content .= '<div class="uk-flex uk-flex-between uk-flex-middle">';
+        // Farbband mit der Hauptfarbe des Themes (Wert aus den Theme-Daten)
+        $content .= '<div class="utb-theme-band" style="background: ' . rex_escape($primaryColor) . ';" aria-hidden="true"></div>';
 
-        // Icon links
-        $content .= '<span class="utb-card-header-icon" uk-icon="icon: palette; ratio: 1.2" aria-hidden="true"></span>';
+        $content .= '<div class="utb-card-title uk-card-body uk-padding-small">';
+        $content .= '<h2 class="utb-theme-name uk-margin-remove uk-text-truncate" title="' . rex_escape($displayName) . '"><a href="' . $editUrl . '">' . rex_escape($displayName) . '</a></h2>';
+        if ('' !== $themeTitle) {
+            $content .= '<p class="uk-margin-remove-bottom uk-margin-small-top"><code class="utb-code">' . rex_escape($themeName) . '</code></p>';
+        }
+        $content .= '<div class="utb-badges" aria-label="' . $t('usage') . '">' . $usageBadges . '</div>';
+        $content .= '</div>';
 
-        // Quick-Actions und Menü rechts
-        $content .= '<div class="utb-card-tools">';
-        $content .= '<a href="' . rex_url::currentBackendPage(['page' => 'uikit_theme_builder/editor', 'theme' => $themeName]) . '" class="utb-tool" uk-tooltip="title: ' . $editLabel . '" aria-label="' . $editLabel . '">';
-        $content .= '<span uk-icon="icon: pencil; ratio: 0.8" aria-hidden="true"></span>';
-        $content .= '</a>';
-        $content .= '<button class="utb-tool" type="button" uk-tooltip="title: ' . $previewLabel . '" aria-label="' . $previewLabel . '" onclick="openPreviewModal(' . htmlspecialchars(json_encode($themeName), ENT_QUOTES) . ')">';
-        $content .= '<span uk-icon="icon: desktop; ratio: 0.8" aria-hidden="true"></span>';
-        $content .= '</button>';
-        $content .= '<a href="' . $compileUrl . '" class="utb-tool" uk-tooltip="title: ' . $compileLabel . '" aria-label="' . $compileLabel . '" onclick="return confirm(' . htmlspecialchars(json_encode('Theme "' . $displayName . '" neu erzeugen? Es ist danach sofort auf der Website aktiv.'), ENT_QUOTES) . ')">';
-        $content .= '<span uk-icon="icon: refresh; ratio: 0.8" aria-hidden="true"></span>';
-        $content .= '</a>';
+        $content .= '<div class="uk-card-body uk-padding-small utb-theme-body">';
+        $content .= '<p class="utb-label uk-margin-small-bottom">' . $t('palette') . '</p>';
+        $content .= '<div class="utb-swatches">';
+        foreach ($themeColors as $colorName => $colorValue) {
+            $swatchLabel = rex_i18n::msg('uikit_theme_builder_color_' . $colorName) . ': ' . $colorValue;
+            $content .= '<span class="utb-swatch" style="background-color: ' . rex_escape((string) $colorValue) . ';" title="' . rex_escape($swatchLabel) . '" role="img" aria-label="' . rex_escape($swatchLabel) . '"></span>';
+        }
+        $content .= '</div>';
+        $content .= '<dl class="utb-meta">';
+        $content .= '<div><dt>' . $t('created') . '</dt><dd>' . rex_escape($formatThemeDate($themeInfo['created'] ?? '')) . '</dd></div>';
+        $content .= '<div><dt>' . $t('modified') . '</dt><dd>' . rex_escape($formatThemeDate($themeInfo['modified'] ?? '')) . '</dd></div>';
+        $content .= '</dl>';
+        $content .= '</div>';
+
+        // Aktionen mit Beschriftung
+        $content .= '<div class="uk-card-footer utb-theme-actions">';
+        $content .= '<a href="' . $editUrl . '" class="uk-button uk-button-primary uk-button-small"><span uk-icon="icon: pencil; ratio: 0.8" aria-hidden="true"></span> ' . $t('edit') . '</a>';
+        $content .= '<button type="button" class="uk-button uk-button-default uk-button-small" data-utb-preview-theme="' . rex_escape($themeName) . '"><span uk-icon="icon: desktop; ratio: 0.8" aria-hidden="true"></span> ' . $t('preview') . '</button>';
         $content .= '<div class="utb-tool-menu">';
-        $content .= '<button class="utb-tool" type="button" uk-tooltip="title: ' . $menuLabel . '" aria-label="' . $menuLabel . '" aria-haspopup="true">';
-        $content .= '<span uk-icon="icon: more-vertical; ratio: 0.8" aria-hidden="true"></span>';
-        $content .= '</button>';
+        $content .= '<button class="uk-button uk-button-default uk-button-small utb-more" type="button" title="' . $t('more') . '" aria-label="' . $t('more_for', $displayName) . '" aria-haspopup="true"><span uk-icon="icon: more; ratio: 0.8" aria-hidden="true"></span></button>';
         $content .= '<div class="utb-dropdown" uk-dropdown="mode: click; pos: bottom-right">';
         $content .= '<ul class="uk-nav uk-dropdown-nav">';
-
-        // Duplizieren
-        $content .= '<li><a href="#" onclick="copyTheme(' . htmlspecialchars(json_encode($themeName), ENT_QUOTES) . '); return false;">';
-        $content .= '<span uk-icon="icon: copy" class="uk-margin-small-right" aria-hidden="true"></span>Duplizieren</a></li>';
-
-        // Exportieren
-        $content .= '<li><a href="' . rex_url::backendController(['rex-api-call' => 'uikit_theme_export', 'theme' => $themeName]) . '">';
-        $content .= '<span uk-icon="icon: cloud-download" class="uk-margin-small-right" aria-hidden="true"></span>Exportieren</a></li>';
-
+        $content .= '<li><a href="' . $compileUrl . '" data-utb-confirm="' . rex_escape($raw('compile_confirm', $displayName)) . '"><span uk-icon="icon: refresh" class="uk-margin-small-right" aria-hidden="true"></span>' . $t('compile') . '</a></li>';
+        $content .= '<li><a href="#" data-utb-copy-theme="' . rex_escape($themeName) . '"><span uk-icon="icon: copy" class="uk-margin-small-right" aria-hidden="true"></span>' . $t('duplicate') . '</a></li>';
+        $content .= '<li><a href="' . $exportUrl . '"><span uk-icon="icon: cloud-download" class="uk-margin-small-right" aria-hidden="true"></span>' . $t('export') . '</a></li>';
         $content .= '<li class="uk-nav-divider"></li>';
-
-        // Löschen
-        $content .= '<li><a href="' . $deleteUrl . '" class="utb-danger" onclick="return confirm(' . htmlspecialchars(json_encode('Theme "' . $themeName . '" wirklich löschen?'), ENT_QUOTES) . ')">';
-        $content .= '<span uk-icon="icon: trash" class="uk-margin-small-right" aria-hidden="true"></span>Löschen</a></li>';
-
+        $content .= '<li><a href="' . $deleteUrl . '" class="utb-danger" data-utb-confirm="' . rex_escape($raw('delete_confirm', $displayName)) . '"><span uk-icon="icon: trash" class="uk-margin-small-right" aria-hidden="true"></span>' . $t('delete') . '</a></li>';
         $content .= '</ul>';
         $content .= '</div>';
         $content .= '</div>';
         $content .= '</div>';
 
+        $content .= '</article>';
         $content .= '</div>';
-        $content .= '</div>';
-
-        // Theme-Name/Titel als separater Titel-Bereich
-        $content .= '<div class="utb-card-title uk-card-body uk-padding-small">';
-        $content .= '<h2 class="utb-theme-name uk-margin-remove uk-text-truncate" title="' . rex_escape($displayName) . '">' . rex_escape($displayName) . '</h2>';
-        if (!empty($themeTitle)) {
-            // Wenn Titel vorhanden: Key klein drunter
-            $content .= '<p class="uk-margin-remove-bottom uk-margin-small-top"><code class="utb-code">' . rex_escape($themeName) . '</code></p>';
-        }
-        if ('' !== $usageBadges) {
-            $content .= '<div class="utb-badges">' . $usageBadges . '</div>';
-        }
-        $content .= '</div>';
-
-        // Card Body mit Farbvorschau und Meta-Info
-        $content .= '<div class="uk-card-body">';
-
-        // Farbpalette
-        $content .= '<div class="uk-margin-bottom">';
-        $content .= '<p class="utb-label uk-margin-small-bottom">Farbpalette</p>';
-        $content .= '<div class="utb-swatches">';
-
-        foreach ($themeColors as $colorName => $colorValue) {
-            $swatchLabel = ucfirst((string) $colorName) . ': ' . rex_escape($colorValue);
-            $content .= '<span class="utb-swatch" style="background-color: ' . rex_escape($colorValue) . ';" uk-tooltip="title: ' . $swatchLabel . '" role="img" aria-label="' . $swatchLabel . '"></span>';
-        }
-
-        $content .= '</div>';
-        $content .= '</div>';
-
-        $content .= '<dl class="utb-meta">';
-        $content .= '<div>';
-        $content .= '<dt>Erstellt</dt>';
-        $content .= '<dd>' . rex_escape($formatThemeDate($themeInfo['created'])) . '</dd>';
-        $content .= '</div>';
-        $content .= '<div>';
-        $content .= '<dt>Bearbeitet</dt>';
-        $content .= '<dd>' . rex_escape($formatThemeDate($themeInfo['modified'])) . '</dd>';
-        $content .= '</div>';
-        $content .= '</dl>';
-        $content .= '</div>';
-
-        $content .= '</div>'; // card
-        $content .= '</div>'; // grid item
     }
 
-    $content .= '</div>'; // grid
+    $content .= '</div>';
 }
 
-$content .= '</div>'; // container
+$content .= '</div>'; // utb-page
 
-// JavaScript Config für Copy-Funktion
-$content .= '<script>';
-$content .= 'const BACKEND_URL = "' . rex_url::backendController() . '";';
-// Frontend-Basis für die Vorschau (funktioniert auch in Unterordner-Installationen)
-$content .= 'const UTB_FRONTEND_URL = ' . json_encode(rex_url::frontend()) . ';';
-$content .= '</script>';
+// Schnellstart
+$palettePresetsView = [
+    'ocean' => ['Ocean Blue', 'qs_palette_ocean', ['#1e87f0', '#324050', '#1e87f0']],
+    'forest' => ['Forest Green', 'qs_palette_forest', ['#2f8f66', '#2f4a3f', '#2f8f66']],
+    'sunset' => ['Sunset Orange', 'qs_palette_sunset', ['#d86a36', '#4b3a34', '#d86a36']],
+];
+$fontPresetsView = ['modern' => 'Modern Pair', 'editorial' => 'Editorial Pair', 'friendly' => 'Friendly Pair'];
 
-// Quickstart Modal
-$content .= '
-<div id="quickstart-modal" class="utb-modal" uk-modal>
-    <div class="uk-modal-dialog uk-modal-body">
-        <button class="uk-modal-close-default" type="button" uk-close></button>
-        <h2 class="uk-modal-title">Theme Schnellstart</h2>
-        <p class="uk-text-meta">In 1 Minute zu einem startklaren Theme. Du kannst danach jederzeit alles im Detail anpassen.</p>
+$content .= '<div id="quickstart-modal" class="utb-modal" uk-modal>';
+$content .= '<div class="uk-modal-dialog uk-modal-body">';
+$content .= '<button class="uk-modal-close-default" type="button" uk-close aria-label="' . $t('close') . '"></button>';
+$content .= '<h2 class="uk-modal-title">' . $t('qs_title') . '</h2>';
+$content .= '<p class="uk-text-meta">' . $t('qs_lead') . '</p>';
+$content .= '<form method="post" action="' . rex_url::currentBackendPage(['func' => 'quickstart']) . '">';
+$content .= rex_csrf_token::factory('uikit-theme-quickstart')->getHiddenField();
+$content .= '<input type="hidden" name="quickstart_create" value="1">';
 
-        <form method="post" action="' . rex_url::currentBackendPage(['func' => 'quickstart']) . '">
-            ' . rex_csrf_token::factory('uikit-theme-quickstart')->getHiddenField() . '
-            <input type="hidden" name="quickstart_create" value="1">
+$content .= '<div class="uk-margin">';
+$content .= '<label class="uk-form-label" for="qs_theme_key">' . $t('qs_key') . ' *</label>';
+$content .= '<input class="uk-input" id="qs_theme_key" name="qs_theme_key" type="text" required pattern="[a-z0-9_]+" placeholder="' . $t('qs_key_placeholder') . '" aria-describedby="qs_theme_key_help">';
+$content .= '<div class="uk-text-meta" id="qs_theme_key_help">' . $t('qs_key_help') . '</div>';
+$content .= '</div>';
 
-            <div class="uk-margin">
-                <label class="uk-form-label" for="qs_theme_key">Theme-Key *</label>
-                <input class="uk-input" id="qs_theme_key" name="qs_theme_key" type="text" required pattern="[a-z0-9_]+" placeholder="z.B. kunden_theme_2026">
-                <div class="uk-text-meta">Nur Kleinbuchstaben, Zahlen und Unterstriche.</div>
-            </div>
+$content .= '<div class="uk-margin">';
+$content .= '<label class="uk-form-label" for="qs_theme_title">' . $t('qs_title_label') . '</label>';
+$content .= '<input class="uk-input" id="qs_theme_title" name="qs_theme_title" type="text" placeholder="' . $t('qs_title_placeholder') . '">';
+$content .= '</div>';
 
-            <div class="uk-margin">
-                <label class="uk-form-label" for="qs_theme_title">Titel (optional)</label>
-                <input class="uk-input" id="qs_theme_title" name="qs_theme_title" type="text" placeholder="z.B. Firmenauftritt Sommer 2026">
-            </div>
-
-            <div class="uk-margin">
-                <label class="uk-form-label">Schnellwahl Preset (optional)</label>
-                <div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-3@s" uk-grid>
-                    <div>
-                        <label class="qs-preset-card" data-qs-group="palette-preset">
-                            <input class="uk-hidden" type="radio" name="qs_palette_preset" value="ocean" checked>
-                            <div class="qs-preset-title">Ocean Blue</div>
-                            <div class="qs-preset-meta">neutral, modern</div>
-                            <div class="qs-preset-swatches">
-                                <span style="background:#1e87f0"></span>
-                                <span style="background:#324050"></span>
-                                <span style="background:#1e87f0"></span>
-                            </div>
-                        </label>
-                    </div>
-                    <div>
-                        <label class="qs-preset-card" data-qs-group="palette-preset">
-                            <input class="uk-hidden" type="radio" name="qs_palette_preset" value="forest">
-                            <div class="qs-preset-title">Forest Green</div>
-                            <div class="qs-preset-meta">ruhig, natürlich</div>
-                            <div class="qs-preset-swatches">
-                                <span style="background:#2f8f66"></span>
-                                <span style="background:#2f4a3f"></span>
-                                <span style="background:#2f8f66"></span>
-                            </div>
-                        </label>
-                    </div>
-                    <div>
-                        <label class="qs-preset-card" data-qs-group="palette-preset">
-                            <input class="uk-hidden" type="radio" name="qs_palette_preset" value="sunset">
-                            <div class="qs-preset-title">Sunset Orange</div>
-                            <div class="qs-preset-meta">warm, aufmerksamkeitsstark</div>
-                            <div class="qs-preset-swatches">
-                                <span style="background:#d86a36"></span>
-                                <span style="background:#4b3a34"></span>
-                                <span style="background:#d86a36"></span>
-                            </div>
-                        </label>
-                    </div>
-                </div>
-                <div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-3@s uk-margin-small-top" uk-grid>
-                    <div>
-                        <label class="qs-preset-card" data-qs-group="font-preset">
-                            <input class="uk-hidden" type="radio" name="qs_font_preset" value="modern" checked>
-                            <div class="qs-preset-title">Modern Pair</div>
-                            <div class="qs-preset-meta">' . rex_escape($fontPresetValues['modern']['body']) . ' + ' . rex_escape($fontPresetValues['modern']['heading']) . '</div>
-                        </label>
-                    </div>
-                    <div>
-                        <label class="qs-preset-card" data-qs-group="font-preset">
-                            <input class="uk-hidden" type="radio" name="qs_font_preset" value="editorial">
-                            <div class="qs-preset-title">Editorial Pair</div>
-                            <div class="qs-preset-meta">' . rex_escape($fontPresetValues['editorial']['body']) . ' + ' . rex_escape($fontPresetValues['editorial']['heading']) . '</div>
-                        </label>
-                    </div>
-                    <div>
-                        <label class="qs-preset-card" data-qs-group="font-preset">
-                            <input class="uk-hidden" type="radio" name="qs_font_preset" value="friendly">
-                            <div class="qs-preset-title">Friendly Pair</div>
-                            <div class="qs-preset-meta">' . rex_escape($fontPresetValues['friendly']['body']) . ' + ' . rex_escape($fontPresetValues['friendly']['heading']) . '</div>
-                        </label>
-                    </div>
-                </div>
-                <div class="uk-text-meta">Tipp: Preset anklicken und darunter bei Bedarf manuell anpassen.</div>
-            </div>
-
-            <div class="uk-margin">
-                <label class="uk-form-label">Grundfarben</label>
-                <div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-3@s" uk-grid>
-                    <div>
-                        <label class="uk-form-label" for="qs_color_primary">Primärfarbe</label>
-                        <input class="uk-input tb-color-input" id="qs_color_primary" name="qs_color_primary" type="text" value="#1e87f0" autocomplete="off">
-                        <div class="uk-text-meta">Hauptfarbe für Buttons und Highlights.</div>
-                    </div>
-                    <div>
-                        <label class="uk-form-label" for="qs_color_secondary">Sekundärfarbe</label>
-                        <input class="uk-input tb-color-input" id="qs_color_secondary" name="qs_color_secondary" type="text" value="#324050" autocomplete="off">
-                        <div class="uk-text-meta">Für Flächen, Header und Kontraste.</div>
-                    </div>
-                    <div>
-                        <label class="uk-form-label" for="qs_color_accent">Akzentfarbe</label>
-                        <input class="uk-input tb-color-input" id="qs_color_accent" name="qs_color_accent" type="text" value="#1e87f0" autocomplete="off">
-                        <div class="uk-text-meta">Für Links und besondere Hinweise.</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="uk-margin">
-                <label class="uk-form-label">Google Fonts</label>
-                <div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-2@s" uk-grid>
-                    <div>
-                        <label class="uk-form-label" for="qs_font_body">Allgemeine Schrift</label>
-                        <select class="uk-select" id="qs_font_body" name="qs_font_body">
-                            ' . $quickstartBodyFontOptionsHtml . '
-                        </select>
-                    </div>
-                    <div>
-                        <label class="uk-form-label" for="qs_font_heading">Überschriften</label>
-                        <select class="uk-select" id="qs_font_heading" name="qs_font_heading">
-                            ' . $quickstartHeadingFontOptionsHtml . '
-                        </select>
-                    </div>
-                </div>
-                <div class="uk-text-meta">Quelle: heruntergeladene Google Fonts + Systemschriften. Nur echte Google Fonts werden als Import hinterlegt.</div>
-            </div>
-
-            <div class="uk-margin">
-                <label class="uk-form-label" for="qs_open_mode">Nach dem Erstellen</label>
-                <select class="uk-select" id="qs_open_mode" name="qs_open_mode">
-                    <option value="details" selected>In die Details springen (Editor)</option>
-                    <option value="preview">Direkt Vorschau öffnen</option>
-                </select>
-            </div>
-
-            <div class="uk-grid-small uk-child-width-1-2" uk-grid>
-                <div>
-                    <button class="uk-button uk-button-primary uk-width-1-1" type="submit">
-                        <span uk-icon="icon: bolt"></span> Schnellstart erstellen
-                    </button>
-                </div>
-                <div>
-                    <a href="' . rex_url::currentBackendPage(['page' => 'uikit_theme_builder/editor']) . '" class="uk-button uk-button-default uk-width-1-1">
-                        Direkt in Details
-                    </a>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
-';
-
-
-// Import Modal
-$content .= '
-<div id="import-modal" class="utb-modal" uk-modal>
-    <div class="uk-modal-dialog">
-        <button class="uk-modal-close-default" type="button" uk-close></button>
-        <div class="uk-modal-header">
-            <h2 class="uk-modal-title">Theme importieren</h2>
-        </div>
-        <div class="uk-modal-body">
-            <form method="post" enctype="multipart/form-data" action="' . rex_url::currentBackendPage(['func' => 'import']) . '">
-                <div class="uk-margin">
-                    <label class="uk-form-label" for="theme_file">Theme-Datei (JSON-Export oder UIkit-LESS-Theme)</label>
-                    <div uk-form-custom="target: true">
-                        <input type="file" name="theme_file" id="theme_file" accept=".json,.less" required>
-                        <button class="uk-button uk-button-default uk-width-1-1" type="button" tabindex="-1">
-                            <span uk-icon="icon: cloud-upload"></span> Datei auswählen
-                        </button>
-                    </div>
-                </div>
-                
-                <div class="uk-margin">
-                    <label class="uk-form-label" for="theme_name">Theme-Name (nur LESS, optional)</label>
-                    <input class="uk-input" type="text" name="theme_name" id="theme_name" placeholder="Standard: Dateiname" pattern="[A-Za-z0-9_-]*">
-                    <div class="uk-text-meta uk-margin-small-top">Ein LESS-Theme (z. B. aus einem UIkit-Build mit <code>@import &quot;…/uikit.theme.less&quot;</code>) wird als Custom LESS übernommen und mit der UIkit-Version des AddOns kompiliert.</div>
-                </div>
-
-                <div class="uk-margin">
-                    <label><input class="uk-checkbox" type="checkbox" name="download_fonts" value="1" checked> Google Fonts automatisch herunterladen</label>
-                </div>
-                
-                <div class="uk-margin">
-                    <label><input class="uk-checkbox" type="checkbox" name="import_style_sets" value="1" checked> Extra Styles (StyleSets) importieren</label>
-                </div>
-                
-                <div class="uk-margin">
-                    <label><input class="uk-checkbox" type="checkbox" name="overwrite_style_sets" value="1"> Bestehende StyleSets überschreiben</label>
-                </div>
-                
-                <div class="uk-margin">
-                    <button class="uk-button uk-button-primary uk-width-1-1" type="submit">
-                        <span uk-icon="icon: upload"></span> Importieren
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-';
-
-// Preview Modal
-$content .= '
-<!-- Preview Modal -->
-<div id="preview-modal" uk-modal="bg-close: true; esc-close: true" style="z-index: 99999 !important;">
-    <div class="uk-modal-dialog uk-modal-body uk-padding-remove" style="width: 90vw; height: 90vh; max-width: none; max-height: none; margin: 5vh auto; z-index: 100000 !important;">
-        
-        <!-- Modal Header -->
-        <div class="uk-modal-header utb-preview-header">
-            <div class="uk-grid-small uk-flex-middle" uk-grid>
-                <div class="uk-width-auto">
-                    <h2 class="uk-modal-title uk-margin-remove">
-                        <span uk-icon="icon: tv; ratio: 1.2" class="uk-margin-small-right" aria-hidden="true"></span>
-                        Theme-Vorschau
-                    </h2>
-                </div>
-                <div class="uk-width-expand">
-                    <span id="preview-theme-name" class="uk-text-large utb-preview-name"></span>
-                </div>
-            </div>
-            
-            <!-- Responsive Controls in eigener Zeile -->
-            <div class="uk-grid-small uk-flex-middle uk-flex-between uk-margin-top" uk-grid>
-                <div class="uk-width-auto">
-                    <div class="uk-button-group">
-                        <button type="button" class="uk-button uk-button-small utb-preview-size" onclick="setPreviewSize(\'desktop\')" id="btn-desktop">
-                            <span uk-icon="icon: desktop"></span> Desktop
-                        </button>
-                        <button type="button" class="uk-button uk-button-small utb-preview-size" onclick="setPreviewSize(\'tablet\')" id="btn-tablet">
-                            <span uk-icon="icon: tablet"></span> Tablet  
-                        </button>
-                        <button type="button" class="uk-button uk-button-small utb-preview-size" onclick="setPreviewSize(\'mobile\')" id="btn-mobile">
-                            <span uk-icon="icon: phone"></span> Mobile
-                        </button>
-                    </div>
-                </div>
-                <div class="uk-width-auto">
-                    <button class="uk-modal-close-default uk-button uk-button-small utb-preview-close" type="button">
-                        <span uk-icon="icon: close"></span> Schließen
-                    </button>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Modal Body -->
-        <div class="uk-modal-body uk-padding-remove uk-background-muted" style="height: calc(90vh - 80px); overflow: hidden; position: relative; z-index: 100001 !important;">
-            <div id="preview-container" class="uk-width-1-1 uk-height-1-1 uk-flex uk-flex-center uk-flex-middle" style="transition: all 0.3s ease;">
-                <div id="preview-frame-container" class="utb-preview-frame">
-                    <iframe id="preview-iframe" 
-                            src=""
-                            title="Theme-Vorschau">
-                    </iframe>
-                </div>
-            </div>
-        </div>
-        
-    </div>
-</div>
-
-<!-- Modal Overlay Style -->
-<style>
-#preview-modal .uk-modal-dialog {
-    z-index: 100000 !important;
+$content .= '<fieldset class="uk-margin uk-fieldset"><legend class="uk-form-label">' . $t('qs_presets') . '</legend>';
+$content .= '<div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-3@s" uk-grid>';
+$first = true;
+foreach ($palettePresetsView as $presetKey => [$presetName, $presetMetaKey, $presetColors]) {
+    $content .= '<div><label class="qs-preset-card" data-qs-group="palette-preset">';
+    $content .= '<input class="uk-hidden" type="radio" name="qs_palette_preset" value="' . $presetKey . '"' . ($first ? ' checked' : '') . '>';
+    $content .= '<div class="qs-preset-title">' . $presetName . '</div>';
+    $content .= '<div class="qs-preset-meta">' . $t($presetMetaKey) . '</div>';
+    $content .= '<div class="qs-preset-swatches">';
+    foreach ($presetColors as $presetColor) {
+        $content .= '<span class="qs-swatch qs-swatch-' . substr($presetColor, 1) . '"></span>';
+    }
+    $content .= '</div></label></div>';
+    $first = false;
 }
-
-#preview-modal {
-    z-index: 99999 !important;
+$content .= '</div>';
+$content .= '<div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-3@s uk-margin-small-top" uk-grid>';
+$first = true;
+foreach ($fontPresetsView as $presetKey => $presetName) {
+    $content .= '<div><label class="qs-preset-card" data-qs-group="font-preset">';
+    $content .= '<input class="uk-hidden" type="radio" name="qs_font_preset" value="' . $presetKey . '"' . ($first ? ' checked' : '') . '>';
+    $content .= '<div class="qs-preset-title">' . $presetName . '</div>';
+    $content .= '<div class="qs-preset-meta">' . rex_escape($fontPresetValues[$presetKey]['body']) . ' + ' . rex_escape($fontPresetValues[$presetKey]['heading']) . '</div>';
+    $content .= '</label></div>';
+    $first = false;
 }
+$content .= '</div>';
+$content .= '<div class="uk-text-meta">' . $t('qs_presets_tip') . '</div>';
+$content .= '</fieldset>';
 
-.uk-modal-page {
-    z-index: 99998 !important;
+$content .= '<fieldset class="uk-margin uk-fieldset"><legend class="uk-form-label">' . $t('qs_colors') . '</legend>';
+$content .= '<div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-3@s" uk-grid>';
+foreach (['primary' => '#1e87f0', 'secondary' => '#324050', 'accent' => '#1e87f0'] as $colorKey => $colorDefault) {
+    $content .= '<div>';
+    $content .= '<label class="uk-form-label" for="qs_color_' . $colorKey . '">' . $t('qs_color_' . $colorKey) . '</label>';
+    $content .= '<input class="uk-input tb-color-input" id="qs_color_' . $colorKey . '" name="qs_color_' . $colorKey . '" type="text" value="' . $colorDefault . '" autocomplete="off">';
+    $content .= '<div class="uk-text-meta">' . $t('qs_color_' . $colorKey . '_help') . '</div>';
+    $content .= '</div>';
 }
+$content .= '</div>';
+$content .= '</fieldset>';
 
-/* REDAXO Backend Override */
-body.rex-backend #preview-modal {
-    z-index: 99999 !important;
+$content .= '<fieldset class="uk-margin uk-fieldset"><legend class="uk-form-label">' . $t('qs_fonts') . '</legend>';
+$content .= '<div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-2@s" uk-grid>';
+$content .= '<div><label class="uk-form-label" for="qs_font_body">' . $t('qs_font_body') . '</label>';
+$content .= '<select class="uk-select" id="qs_font_body" name="qs_font_body">' . $quickstartBodyFontOptionsHtml . '</select></div>';
+$content .= '<div><label class="uk-form-label" for="qs_font_heading">' . $t('qs_font_heading') . '</label>';
+$content .= '<select class="uk-select" id="qs_font_heading" name="qs_font_heading">' . $quickstartHeadingFontOptionsHtml . '</select></div>';
+$content .= '</div>';
+$content .= '<div class="uk-text-meta">' . $t('qs_fonts_help') . '</div>';
+$content .= '</fieldset>';
+
+$content .= '<div class="uk-margin">';
+$content .= '<label class="uk-form-label" for="qs_open_mode">' . $t('qs_after') . '</label>';
+$content .= '<select class="uk-select" id="qs_open_mode" name="qs_open_mode">';
+$content .= '<option value="details" selected>' . $t('qs_after_details') . '</option>';
+$content .= '<option value="preview">' . $t('qs_after_preview') . '</option>';
+$content .= '</select>';
+$content .= '</div>';
+
+$content .= '<div class="uk-grid-small uk-child-width-1-2" uk-grid>';
+$content .= '<div><button class="uk-button uk-button-primary uk-width-1-1" type="submit"><span uk-icon="icon: bolt" aria-hidden="true"></span> ' . $t('qs_submit') . '</button></div>';
+$content .= '<div><a href="' . rex_url::currentBackendPage(['page' => 'uikit_theme_builder/editor']) . '" class="uk-button uk-button-default uk-width-1-1">' . $t('qs_details') . '</a></div>';
+$content .= '</div>';
+$content .= '</form>';
+$content .= '</div>';
+$content .= '</div>';
+
+// Import
+$content .= '<div id="import-modal" class="utb-modal" uk-modal>';
+$content .= '<div class="uk-modal-dialog">';
+$content .= '<button class="uk-modal-close-default" type="button" uk-close aria-label="' . $t('close') . '"></button>';
+$content .= '<div class="uk-modal-header"><h2 class="uk-modal-title">' . $t('import_title') . '</h2></div>';
+$content .= '<div class="uk-modal-body">';
+$content .= '<form method="post" enctype="multipart/form-data" action="' . rex_url::currentBackendPage(['func' => 'import']) . '">';
+$content .= '<div class="uk-margin">';
+$content .= '<label class="uk-form-label" for="theme_file">' . $t('import_file') . '</label>';
+$content .= '<div uk-form-custom="target: true" class="uk-width-1-1">';
+$content .= '<input type="file" name="theme_file" id="theme_file" accept=".json,.less" required>';
+$content .= '<input class="uk-input uk-width-1-1" type="text" placeholder="' . $t('import_choose') . '" aria-hidden="true" tabindex="-1" disabled>';
+$content .= '</div>';
+$content .= '</div>';
+$content .= '<div class="uk-margin">';
+$content .= '<label class="uk-form-label" for="theme_name">' . $t('import_name') . '</label>';
+$content .= '<input class="uk-input" type="text" name="theme_name" id="theme_name" placeholder="' . $t('import_name_placeholder') . '" pattern="[A-Za-z0-9_-]*">';
+$content .= '<div class="uk-text-meta uk-margin-small-top">' . $t('import_name_help') . '</div>';
+$content .= '</div>';
+$content .= '<div class="uk-margin"><label><input class="uk-checkbox" type="checkbox" name="download_fonts" value="1" checked> ' . $t('import_fonts') . '</label></div>';
+$content .= '<div class="uk-margin"><label><input class="uk-checkbox" type="checkbox" name="import_style_sets" value="1" checked> ' . $t('import_style_sets') . '</label></div>';
+$content .= '<div class="uk-margin"><label><input class="uk-checkbox" type="checkbox" name="overwrite_style_sets" value="1"> ' . $t('import_overwrite') . '</label></div>';
+$content .= '<div class="uk-margin"><button class="uk-button uk-button-primary uk-width-1-1" type="submit"><span uk-icon="icon: upload" aria-hidden="true"></span> ' . $t('import_submit') . '</button></div>';
+$content .= '</form>';
+$content .= '</div>';
+$content .= '</div>';
+$content .= '</div>';
+
+// Vorschau (veröffentlichter Stand)
+$content .= '<div id="preview-modal" class="utb-modal utb-themes-preview" uk-modal="bg-close: true; esc-close: true">';
+$content .= '<div class="uk-modal-dialog uk-padding-remove utb-themes-preview-dialog">';
+$content .= '<div class="uk-modal-header utb-preview-header">';
+$content .= '<div class="utb-themes-preview-bar">';
+$content .= '<h2 class="uk-modal-title uk-margin-remove"><span uk-icon="icon: tv; ratio: 1.2" class="uk-margin-small-right" aria-hidden="true"></span>' . $t('preview_title') . ' <span id="preview-theme-name" class="utb-preview-name"></span></h2>';
+$content .= '<div class="uk-button-group" role="group" aria-label="' . $t('preview_sizes') . '">';
+foreach (['desktop' => 'desktop', 'tablet' => 'tablet', 'mobile' => 'phone'] as $size => $icon) {
+    $content .= '<button type="button" class="uk-button uk-button-small utb-preview-size" data-utb-preview-size="' . $size . '" id="btn-' . $size . '" aria-pressed="false"><span uk-icon="icon: ' . $icon . '" aria-hidden="true"></span> ' . rex_i18n::msg('uikit_theme_builder_editor_live_size_' . $size) . '</button>';
 }
-
-body.rex-backend #preview-modal .uk-modal-dialog {
-    z-index: 100000 !important;  
-}
-</style>
-
-<script>
-let currentTheme = "";
-const QUICKSTART_PREVIEW_THEME = ' . json_encode($previewThemeFromRequest) . ';
-const QUICKSTART_FONT_PRESETS = ' . json_encode($fontPresetValues) . ';
-const QUICKSTART_COLORPICKER_INSTANCES = {};
-
-// Theme kopieren
-function copyTheme(themeName) {
-    if (!confirm("Theme \\"" + themeName + "\\" wirklich duplizieren?")) {
-        return;
-    }
-    
-    UIkit.notification("Theme wird kopiert...", {status: "primary"});
-    
-    fetch(BACKEND_URL + "?rex-api-call=uikit_theme_copy&theme=" + encodeURIComponent(themeName))
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                UIkit.notification("Theme \\"" + data.theme_name + "\\" wurde erstellt", {status: "success"});
-                setTimeout(() => location.reload(), 1000);
-            } else {
-                UIkit.notification("Fehler: " + data.error, {status: "danger"});
-            }
-        })
-        .catch(error => {
-            UIkit.notification("Fehler beim Kopieren", {status: "danger"});
-            console.error(error);
-        });
-}
-
-function openPreviewModal(themeName) {
-    currentTheme = themeName;
-    
-    // Modal-Titel setzen
-    document.getElementById("preview-theme-name").textContent = themeName;
-    
-    // iframe URL setzen - einfache URL mit Output Buffer
-    const previewUrl = new URL(UTB_FRONTEND_URL || "./", window.location.href);
-    previewUrl.searchParams.set("previewtheme", themeName);
-    document.getElementById("preview-iframe").src = previewUrl.toString();
-    
-    // Modal öffnen
-    UIkit.modal("#preview-modal").show();
-    
-    // Desktop als Standard setzen
-    setTimeout(() => setPreviewSize("desktop"), 500);
-}
-
-function normalizeQuickstartHex(value, fallbackValue) {
-    const trimmed = (value || "").trim();
-    if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) {
-        return trimmed.toLowerCase();
-    }
-
-    return fallbackValue;
-}
-
-function initQuickstartPresetCards() {
-    const cards = document.querySelectorAll(".qs-preset-card");
-    if (!cards.length) {
-        return;
-    }
-
-    const refreshGroup = (groupName) => {
-        const groupCards = document.querySelectorAll(".qs-preset-card[data-qs-group=\"" + groupName + "\"]");
-        groupCards.forEach((card) => {
-            const input = card.querySelector("input[type=\"radio\"]");
-            if (input && input.checked) {
-                card.classList.add("is-selected");
-            } else {
-                card.classList.remove("is-selected");
-            }
-        });
-    };
-
-    cards.forEach((card) => {
-        const input = card.querySelector("input[type=\"radio\"]");
-        if (!input) {
-            return;
-        }
-
-        card.addEventListener("click", () => {
-            input.checked = true;
-            const group = card.getAttribute("data-qs-group");
-            if (group) {
-                refreshGroup(group);
-            }
-            input.dispatchEvent(new Event("change"));
-        });
-    });
-
-    refreshGroup("palette-preset");
-    refreshGroup("font-preset");
-}
-
-function syncQuickstartColor(fieldId, colorValue) {
-    const picker = QUICKSTART_COLORPICKER_INSTANCES[fieldId];
-    if (!picker || typeof picker.setColor !== "function") {
-        return;
-    }
-
-    try {
-        picker.setColor(colorValue);
-    } catch (error) {
-        console.warn("Quickstart Colorpicker konnte nicht synchronisiert werden:", error);
-    }
-}
-
-function setQuickstartColorFields(fieldId, _textIdUnused, value) {
-    const input = document.getElementById(fieldId);
-    if (!input) {
-        return;
-    }
-
-    const normalized = normalizeQuickstartHex(value, input.value || "#1e87f0");
-    input.value = normalized;
-    syncQuickstartColor(fieldId, normalized);
-}
-
-function applyQuickstartPalettePreset(presetKey) {
-    const presets = {
-        ocean: { primary: "#1e87f0", secondary: "#324050", accent: "#1e87f0" },
-        forest: { primary: "#2f8f66", secondary: "#2f4a3f", accent: "#2f8f66" },
-        sunset: { primary: "#d86a36", secondary: "#4b3a34", accent: "#d86a36" }
-    };
-
-    const preset = presets[presetKey];
-    if (!preset) {
-        return;
-    }
-
-    setQuickstartColorFields("qs_color_primary", null, preset.primary);
-    setQuickstartColorFields("qs_color_secondary", null, preset.secondary);
-    setQuickstartColorFields("qs_color_accent", null, preset.accent);
-}
-
-function applyQuickstartFontPreset(presetKey) {
-    const preset = QUICKSTART_FONT_PRESETS[presetKey];
-    if (!preset) {
-        return;
-    }
-
-    const bodySelect = document.getElementById("qs_font_body");
-    const headingSelect = document.getElementById("qs_font_heading");
-    if (bodySelect) {
-        bodySelect.value = preset.body;
-    }
-    if (headingSelect) {
-        headingSelect.value = preset.heading;
-    }
-}
-
-function initQuickstartColorPicker(fieldId, fallbackColor) {
-    const input = document.getElementById(fieldId);
-    if (!input || typeof window.colorpicker === "undefined") {
-        return;
-    }
-
-    input.value = normalizeQuickstartHex(input.value, fallbackColor);
-
-    const picker = new window.colorpicker.ColorPicker(input, {
-        format: "hex",
-        compact: true,
-        language: "de",
-        presetColors: [
-            "#1e87f0", "#324050", "#d86a36", "#2f8f66", "#f0506e",
-            "#222222", "#666666", "#999999", "#cccccc", "#ffffff"
-        ],
-        onChange: (value) => {
-            input.value = normalizeQuickstartHex(value, fallbackColor);
-        }
-    });
-
-    QUICKSTART_COLORPICKER_INSTANCES[fieldId] = picker;
-}
-
-function setPreviewSize(size) {
-    const container = document.getElementById("preview-frame-container");
-    const iframe = document.getElementById("preview-iframe");
-    const buttons = ["desktop", "tablet", "mobile"];
-    
-    // Button-States zurücksetzen
-    buttons.forEach(btn => {
-        const element = document.getElementById("btn-" + btn);
-        element.classList.toggle("is-active", btn === size);
-        element.setAttribute("aria-pressed", btn === size ? "true" : "false");
-    });
-    
-    // Container und iframe-Größe anpassen
-    switch(size) {
-        case "desktop":
-            container.style.width = "95%";
-            container.style.height = "calc(90vh - 120px)";
-            iframe.style.width = "100%";
-            iframe.style.height = "100%";
-            break;
-        case "tablet":
-            container.style.width = "768px";
-            container.style.height = "1024px";
-            iframe.style.width = "768px";
-            iframe.style.height = "1024px";
-            break;
-        case "mobile":
-            container.style.width = "375px";
-            container.style.height = "812px";
-            iframe.style.width = "375px";
-            iframe.style.height = "812px";
-            break;
-    }
-}
-
-// Modal schließen Event
-UIkit.util.on("#preview-modal", "hidden", function() {
-    document.getElementById("preview-iframe").src = "";
-});
-
-// Modal nach Laden korrekt positionieren
-UIkit.util.on("#preview-modal", "shown", function() {
-    // Sicherstellen dass Modal im Vordergrund ist
-    const modal = document.getElementById("preview-modal");
-    modal.style.zIndex = "99999";
-    const dialog = modal.querySelector(".uk-modal-dialog");
-    if (dialog) {
-        dialog.style.zIndex = "100000";
-    }
-});
-
-document.addEventListener("DOMContentLoaded", function() {
-    initQuickstartPresetCards();
-    initQuickstartColorPicker("qs_color_primary", "#1e87f0");
-    initQuickstartColorPicker("qs_color_secondary", "#324050");
-    initQuickstartColorPicker("qs_color_accent", "#1e87f0");
-
-    const palettePresetInputs = document.querySelectorAll("input[name=\"qs_palette_preset\"]");
-    palettePresetInputs.forEach((input) => {
-        input.addEventListener("change", () => {
-            if (input.checked) {
-                applyQuickstartPalettePreset(input.value);
-            }
-        });
-    });
-
-    const fontPresetInputs = document.querySelectorAll("input[name=\"qs_font_preset\"]");
-    fontPresetInputs.forEach((input) => {
-        input.addEventListener("change", () => {
-            if (input.checked) {
-                applyQuickstartFontPreset(input.value);
-            }
-        });
-    });
-
-    const initialPalettePreset = document.querySelector("input[name=\"qs_palette_preset\"]:checked");
-    if (initialPalettePreset) {
-        applyQuickstartPalettePreset(initialPalettePreset.value);
-    }
-
-    const initialFontPreset = document.querySelector("input[name=\"qs_font_preset\"]:checked");
-    if (initialFontPreset) {
-        applyQuickstartFontPreset(initialFontPreset.value);
-    }
-
-    if (QUICKSTART_PREVIEW_THEME) {
-        openPreviewModal(QUICKSTART_PREVIEW_THEME);
-    }
-});
-</script>
-';
+$content .= '</div>';
+$content .= '<button class="uk-modal-close uk-button uk-button-small utb-preview-close" type="button"><span uk-icon="icon: close" aria-hidden="true"></span> ' . $t('close') . '</button>';
+$content .= '</div>';
+$content .= '<p class="uk-text-meta uk-margin-small-top uk-margin-remove-bottom">' . $t('preview_note') . '</p>';
+$content .= '</div>';
+$content .= '<div class="utb-themes-preview-body">';
+$content .= '<div id="preview-frame-container" class="utb-preview-frame is-desktop">';
+$content .= '<iframe id="preview-iframe" src="" title="' . $t('preview_title') . '"></iframe>';
+$content .= '</div>';
+$content .= '</div>';
+$content .= '</div>';
+$content .= '</div>';
 
 echo $content;
+
+$utbThemesJs = rex_path::addonAssets('uikit_theme_builder', 'js/page-themes.js');
+echo '<script src="' . rex_url::addonAssets('uikit_theme_builder', 'js/page-themes.js') . (is_file($utbThemesJs) ? '?v=' . filemtime($utbThemesJs) : '') . '"></script>';

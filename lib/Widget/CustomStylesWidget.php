@@ -9,7 +9,7 @@ class CustomStylesWidget extends AbstractWidget
 {
     public function getName(): string
     {
-        return 'Eigene Styles';
+        return self::t('custom_styles_name');
     }
 
     public function getKey(): string
@@ -19,7 +19,7 @@ class CustomStylesWidget extends AbstractWidget
 
     public function getDescription(): string
     {
-        return 'Freier LESS-Code für individuelle Anpassungen und Custom Styles';
+        return self::t('custom_styles_desc');
     }
 
     public function getFields(): array
@@ -29,19 +29,19 @@ class CustomStylesWidget extends AbstractWidget
                 'label' => 'Custom LESS Code',
                 'type' => 'textarea',
                 'default' => '',
-                'help' => 'Hier kannst du beliebigen LESS-Code eingeben. Beispiel: .my-custom-class { color: @global-primary-background; }'
+                'help' => self::t('custom_styles_custom_less_code_help')
             ],
             'custom_variables' => [
-                'label' => 'Custom Variablen',
+                'label' => self::t('custom_styles_custom_variables_label'),
                 'type' => 'textarea', 
                 'default' => '',
-                'help' => 'Definiere eigene LESS-Variablen. Beispiel: @my-custom-color: #ff6b6b;'
+                'help' => self::t('custom_styles_custom_variables_help')
             ],
             'custom_mixins' => [
                 'label' => 'Custom Mixins',
                 'type' => 'textarea',
                 'default' => '',
-                'help' => 'Erstelle wiederverwendbare LESS-Mixins. Beispiel: .my-mixin(@color) { background: @color; }'
+                'help' => self::t('custom_styles_custom_mixins_help')
             ]
         ];
     }
@@ -54,12 +54,12 @@ class CustomStylesWidget extends AbstractWidget
         $customCode = $values['custom_less_code'] ?? '';
         $output .= '<div class="uk-margin">';
         $output .= '<label class="uk-form-label uk-text-bold">Custom LESS Code</label>';
-        $output .= '<p class="uk-text-small uk-text-muted">Hier kannst du beliebigen LESS-Code eingeben für individuelle Anpassungen.</p>';
+        $output .= '<p class="uk-text-small uk-text-muted">' . rex_escape(self::t('custom_styles_code_intro')) . '</p>';
         $output .= '<textarea name="custom_styles[custom_less_code]" rows="8" class="uk-textarea uk-width-1-1 codemirror" 
                     data-codemirror-theme="dracula" 
                     data-codemirror-mode="css" 
                     data-codemirror-options=\'{"indentWithTabs": false, "lineNumbers": true, "theme": "dracula", "mode": "text/x-less", "autoCloseBrackets": true, "matchBrackets": true, "indentUnit": 2}\'
-                    placeholder="// Beispiel:
+                    placeholder="// ' . rex_escape(self::t('custom_styles_example')) . '
 .my-custom-button {
     background: @global-primary-background;
     border-radius: 8px;
@@ -73,13 +73,13 @@ class CustomStylesWidget extends AbstractWidget
         // Custom Variables
         $customVars = $values['custom_variables'] ?? '';
         $output .= '<div class="uk-margin">';
-        $output .= '<label class="uk-form-label uk-text-bold">Custom Variablen</label>';
-        $output .= '<p class="uk-text-small uk-text-muted">Definiere eigene LESS-Variablen die du in deinem Custom Code verwenden kannst.</p>';
+        $output .= '<label class="uk-form-label uk-text-bold">' . rex_escape(self::t('custom_styles_custom_variables_label')) . '</label>';
+        $output .= '<p class="uk-text-small uk-text-muted">' . rex_escape(self::t('custom_styles_variables_intro')) . '</p>';
         $output .= '<textarea name="custom_styles[custom_variables]" rows="4" class="uk-textarea uk-width-1-1 codemirror" 
                     data-codemirror-theme="dracula" 
                     data-codemirror-mode="css" 
                     data-codemirror-options=\'{"indentWithTabs": false, "lineNumbers": true, "theme": "dracula", "mode": "text/x-less", "autoCloseBrackets": true, "matchBrackets": true, "indentUnit": 2}\'
-                    placeholder="// Beispiel:
+                    placeholder="// ' . rex_escape(self::t('custom_styles_example')) . '
 @my-brand-color: #ff6b6b;
 @my-spacing: 24px;
 @my-border-radius: 12px;">' . rex_escape($customVars) . '</textarea>';
@@ -89,12 +89,12 @@ class CustomStylesWidget extends AbstractWidget
         $customMixins = $values['custom_mixins'] ?? '';
         $output .= '<div class="uk-margin">';
         $output .= '<label class="uk-form-label uk-text-bold">Custom Mixins</label>';
-        $output .= '<p class="uk-text-small uk-text-muted">Erstelle wiederverwendbare LESS-Mixins für komplexere Styles.</p>';
+        $output .= '<p class="uk-text-small uk-text-muted">' . rex_escape(self::t('custom_styles_mixins_intro')) . '</p>';
         $output .= '<textarea name="custom_styles[custom_mixins]" rows="6" class="uk-textarea uk-width-1-1 codemirror" 
                     data-codemirror-theme="dracula" 
                     data-codemirror-mode="css" 
                     data-codemirror-options=\'{"indentWithTabs": false, "lineNumbers": true, "theme": "dracula", "mode": "text/x-less", "autoCloseBrackets": true, "matchBrackets": true, "indentUnit": 2}\'
-                    placeholder="// Beispiel:
+                    placeholder="// ' . rex_escape(self::t('custom_styles_example')) . '
 .my-gradient-bg(@start, @end) {
     background: linear-gradient(135deg, @start 0%, @end 100%);
 }
@@ -109,12 +109,12 @@ class CustomStylesWidget extends AbstractWidget
 
         // Hilfe-Box
         $output .= '<div class="uk-alert-primary" uk-alert>';
-        $output .= '<h4>💡 Tipps für Custom Styles:</h4>';
+        $output .= '<h4>' . rex_escape(self::t('custom_styles_tips_title')) . '</h4>';
         $output .= '<ul class="uk-list">';
-        $output .= '<li><strong>Variablen nutzen:</strong> Verwende UIkit-Variablen wie <code>@global-primary-background</code></li>';
-        $output .= '<li><strong>Namespacing:</strong> Präfixe deine Klassen (z.B. <code>.my-</code>) um Konflikte zu vermeiden</li>';
-        $output .= '<li><strong>LESS-Features:</strong> Nutze Nesting, Mixins und Funktionen</li>';
-        $output .= '<li><strong>Responsive:</strong> Verwende UIkit-Breakpoints <code>@media (min-width: @breakpoint-small)</code></li>';
+        $output .= '<li>' . self::t('custom_styles_tip_variables') . '</li>';
+        $output .= '<li>' . self::t('custom_styles_tip_namespacing') . '</li>';
+        $output .= '<li>' . self::t('custom_styles_tip_less') . '</li>';
+        $output .= '<li>' . self::t('custom_styles_tip_responsive') . '</li>';
         $output .= '</ul>';
         $output .= '</div>';
 

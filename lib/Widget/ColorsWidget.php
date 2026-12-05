@@ -9,7 +9,7 @@ class ColorsWidget extends AbstractWidget
 {
     public function getName(): string
     {
-        return 'Farben';
+        return self::t('colors_name');
     }
 
     public function getKey(): string
@@ -19,7 +19,7 @@ class ColorsWidget extends AbstractWidget
 
     public function getDescription(): string
     {
-        return 'Konfiguration der UIkit-Standard-Farbpalette';
+        return self::t('colors_desc');
     }
 
     public function getFields(): array
@@ -29,73 +29,73 @@ class ColorsWidget extends AbstractWidget
                 'label' => 'Primary',
                 'type' => 'color',
                 'default' => '#1e87f0',
-                'help' => 'Hauptfarbe für Buttons und Akzente'
+                'help' => self::t('colors_global_primary_background_help')
             ],
             'global-secondary-background' => [
                 'label' => 'Secondary',
                 'type' => 'color',
                 'default' => '#222',
-                'help' => 'Sekundärfarbe für dunkle Bereiche'
+                'help' => self::t('colors_global_secondary_background_help')
             ],
             'global-success-background' => [
                 'label' => 'Success',
                 'type' => 'color',
                 'default' => '#32d296',
-                'help' => 'Farbe für Erfolgs-Meldungen'
+                'help' => self::t('colors_global_success_background_help')
             ],
             'global-warning-background' => [
                 'label' => 'Warning',
                 'type' => 'color',
                 'default' => '#faa05a',
-                'help' => 'Farbe für Warnungen'
+                'help' => self::t('colors_global_warning_background_help')
             ],
             'global-danger-background' => [
                 'label' => 'Danger',
                 'type' => 'color',
                 'default' => '#f0506e',
-                'help' => 'Farbe für Fehler'
+                'help' => self::t('colors_global_danger_background_help')
             ],
             'global-color' => [
                 'label' => 'Text',
                 'type' => 'color',
                 'default' => '#666',
-                'help' => 'Standard-Textfarbe'
+                'help' => self::t('colors_global_color_help')
             ],
             'global-emphasis-color' => [
                 'label' => 'Emphasis',
                 'type' => 'color',
                 'default' => '#333',
-                'help' => 'Farbe für hervorgehobenen Text'
+                'help' => self::t('colors_global_emphasis_color_help')
             ],
             'global-muted-color' => [
                 'label' => 'Muted',
                 'type' => 'color',
                 'default' => '#999',
-                'help' => 'Gedämpfte Textfarbe'
+                'help' => self::t('colors_global_muted_color_help')
             ],
             'global-link-color' => [
                 'label' => 'Link',
                 'type' => 'color',
                 'default' => '#1e87f0',
-                'help' => 'Farbe für Links'
+                'help' => self::t('colors_global_link_color_help')
             ],
             'global-link-hover-color' => [
                 'label' => 'Link Hover',
                 'type' => 'color',
                 'default' => '#0f6ecd',
-                'help' => 'Farbe für Links beim Hover'
+                'help' => self::t('colors_global_link_hover_color_help')
             ],
             'global-inverse-color' => [
                 'label' => 'Inverse',
                 'type' => 'color',
                 'default' => '#fff',
-                'help' => 'Umgekehrte Textfarbe'
+                'help' => self::t('colors_global_inverse_color_help')
             ],
             'global-border' => [
                 'label' => 'Border',
                 'type' => 'color',
                 'default' => '#e5e5e5',
-                'help' => 'Standard-Borderfarbe'
+                'help' => self::t('colors_global_border_help')
             ]
         ];
     }
@@ -128,81 +128,81 @@ class ColorsWidget extends AbstractWidget
         
         // Theme Farben
         $html .= '<div class="uk-width-1-2@m">';
-        $html .= '<h4>Theme-Farben</h4>';
+        $html .= '<h4>' . htmlspecialchars(self::t('colors_group_theme')) . '</h4>';
         
         $html .= $this->renderFormRow(
             'Primary',
             $this->renderColorPicker('global-primary-background', $values['global-primary-background']),
-            'Hauptfarbe für Buttons und Akzente'
+            self::t('colors_global_primary_background_help')
         );
         
         $html .= $this->renderFormRow(
             'Secondary',
             $this->renderColorPicker('global-secondary-background', $values['global-secondary-background']),
-            'Sekundärfarbe für dunkle Bereiche'
+            self::t('colors_global_secondary_background_help')
         );
         
         $html .= $this->renderFormRow(
             'Success',
             $this->renderColorPicker('global-success-background', $values['global-success-background']),
-            'Farbe für Erfolgs-Meldungen'
+            self::t('colors_global_success_background_help')
         );
         
         $html .= $this->renderFormRow(
             'Warning',
             $this->renderColorPicker('global-warning-background', $values['global-warning-background']),
-            'Farbe für Warnungen'
+            self::t('colors_global_warning_background_help')
         );
         
         $html .= $this->renderFormRow(
             'Danger',
             $this->renderColorPicker('global-danger-background', $values['global-danger-background']),
-            'Farbe für Fehler'
+            self::t('colors_global_danger_background_help')
         );
         
         $html .= '</div>';
         
         // Text & Link Farben
         $html .= '<div class="uk-width-1-2@m">';
-        $html .= '<h4>Text & Links</h4>';
+        $html .= '<h4>' . htmlspecialchars(self::t('colors_group_text')) . '</h4>';
         
         $html .= $this->renderFormRow(
             'Text Color',
             $this->renderColorPicker('global-color', $values['global-color']),
-            'Standard-Textfarbe'
+            self::t('colors_global_color_help')
         );
         
         $html .= $this->renderFormRow(
             'Emphasis Color',
             $this->renderColorPicker('global-emphasis-color', $values['global-emphasis-color']),
-            'Farbe für wichtige Texte'
+            self::t('colors_emphasis_help')
         );
         
         $html .= $this->renderFormRow(
             'Muted Color',
             $this->renderColorPicker('global-muted-color', $values['global-muted-color']),
-            'Farbe für weniger wichtige Texte'
+            self::t('colors_muted_help')
         );
         
         $html .= $this->renderFormRow(
             'Link Color',
             $this->renderColorPicker('global-link-color', $values['global-link-color']),
-            'Standard-Linkfarbe'
+            self::t('colors_link_help')
         );
         
         $html .= $this->renderFormRow(
             'Link Hover',
             $this->renderColorPicker('global-link-hover-color', $values['global-link-hover-color']),
-            'Linkfarbe beim Hover'
+            self::t('colors_link_hover_help')
         );
         
         // Hintergrund & Rahmen
-        $html .= '<h4>Hintergrund & Rahmen</h4>';
+        $html .= '<h4>' . htmlspecialchars(self::t('colors_group_background')) . '</h4>';
         
         $html .= $this->renderFormRow(
             'Background',
             $this->renderColorPicker('global-background', $values['global-background']),
-            'Standard-Hintergrundfarbe'
+            self::t('colors_background_help')
         );
         
         $mutedBgColor = $values['global-muted-background'];
@@ -210,19 +210,19 @@ class ColorsWidget extends AbstractWidget
         
         // Prüfe ob Muted Background zu gesättigt ist
         if ($this->isVibrantColor($mutedBgColor)) {
-            $mutedBgWarning = '<div class="uk-alert-warning" uk-alert><p><span uk-icon="warning"></span> <strong>Achtung:</strong> Muted Background sollte ein heller Pastelton sein, keine kräftige Farbe.</p></div>';
+            $mutedBgWarning = '<div class="uk-alert-warning" uk-alert><p><span uk-icon="warning"></span> ' . self::t('colors_muted_background_vibrant') . '</p></div>';
         }
         
         $html .= $this->renderFormRow(
             'Muted Background',
             $this->renderColorPicker('global-muted-background', $mutedBgColor) . $mutedBgWarning,
-            'Sollte ein heller Pastelton sein (z.B. #f3f6fb, #fafafa). Wird für sanfte Hintergründe verwendet.'
+            self::t('colors_muted_background_help')
         );
         
         $html .= $this->renderFormRow(
             'Border Color',
             $this->renderColorPicker('global-border', $values['global-border']),
-            'Standard-Rahmenfarbe'
+            self::t('colors_border_help')
         );
         
         // Kontrast-Prüfungen
@@ -239,9 +239,9 @@ class ColorsWidget extends AbstractWidget
             $level = $contrastEmphasisBg < 3.0 ? 'danger' : 'warning';
             $warnings[] = [
                 'level' => $level,
-                'title' => $contrastEmphasisBg < 3.0 ? 'Kontrast-Warnung' : 'Kontrast-Hinweis',
-                'message' => 'Der Kontrast zwischen <strong>Emphasis Color</strong> und <strong>Background</strong> ist ' . ($contrastEmphasisBg < 3.0 ? 'zu gering' : 'ausreichend für große Texte') . ' (Verhältnis: ' . number_format($contrastEmphasisBg, 2) . ':1).',
-                'recommendation' => $contrastEmphasisBg < 3.0 ? 'Mindestens 3:1 für größere Texte empfohlen.' : 'Für kleine Texte wird 4.5:1 empfohlen.'
+                'title' => $contrastEmphasisBg < 3.0 ? self::t('colors_contrast_warning') : self::t('colors_contrast_notice'),
+                'message' => self::t($contrastEmphasisBg < 3.0 ? 'colors_contrast_too_low' : 'colors_contrast_large_only', 'Emphasis Color', 'Background', number_format($contrastEmphasisBg, 2)),
+                'recommendation' => $contrastEmphasisBg < 3.0 ? self::t('colors_contrast_rec_min') : self::t('colors_contrast_rec_small')
             ];
         }
         
@@ -251,9 +251,9 @@ class ColorsWidget extends AbstractWidget
             $level = $contrastTextBg < 3.0 ? 'danger' : 'warning';
             $warnings[] = [
                 'level' => $level,
-                'title' => $contrastTextBg < 3.0 ? 'Kontrast-Warnung' : 'Kontrast-Hinweis',
-                'message' => 'Der Kontrast zwischen <strong>Text Color</strong> und <strong>Background</strong> ist ' . ($contrastTextBg < 3.0 ? 'zu gering' : 'ausreichend für große Texte') . ' (Verhältnis: ' . number_format($contrastTextBg, 2) . ':1).',
-                'recommendation' => $contrastTextBg < 3.0 ? 'Mindestens 3:1 für größere Texte empfohlen.' : 'Für kleine Texte wird 4.5:1 empfohlen.'
+                'title' => $contrastTextBg < 3.0 ? self::t('colors_contrast_warning') : self::t('colors_contrast_notice'),
+                'message' => self::t($contrastTextBg < 3.0 ? 'colors_contrast_too_low' : 'colors_contrast_large_only', 'Text Color', 'Background', number_format($contrastTextBg, 2)),
+                'recommendation' => $contrastTextBg < 3.0 ? self::t('colors_contrast_rec_min') : self::t('colors_contrast_rec_small')
             ];
         }
         
@@ -263,9 +263,9 @@ class ColorsWidget extends AbstractWidget
             $level = $contrastTextMutedBg < 3.0 ? 'danger' : 'warning';
             $warnings[] = [
                 'level' => $level,
-                'title' => $contrastTextMutedBg < 3.0 ? 'Kontrast-Warnung' : 'Kontrast-Hinweis',
-                'message' => 'Der Kontrast zwischen <strong>Text Color</strong> und <strong>Muted Background</strong> ist ' . ($contrastTextMutedBg < 3.0 ? 'zu gering' : 'ausreichend für große Texte') . ' (Verhältnis: ' . number_format($contrastTextMutedBg, 2) . ':1).',
-                'recommendation' => $contrastTextMutedBg < 3.0 ? 'Mindestens 3:1 für größere Texte empfohlen.' : 'Für kleine Texte wird 4.5:1 empfohlen.'
+                'title' => $contrastTextMutedBg < 3.0 ? self::t('colors_contrast_warning') : self::t('colors_contrast_notice'),
+                'message' => self::t($contrastTextMutedBg < 3.0 ? 'colors_contrast_too_low' : 'colors_contrast_large_only', 'Text Color', 'Muted Background', number_format($contrastTextMutedBg, 2)),
+                'recommendation' => $contrastTextMutedBg < 3.0 ? self::t('colors_contrast_rec_min') : self::t('colors_contrast_rec_small')
             ];
         }
         
@@ -275,10 +275,10 @@ class ColorsWidget extends AbstractWidget
                 $alertClass = $warning['level'] === 'danger' ? 'uk-alert-danger' : 'uk-alert-warning';
                 $icon = $warning['level'] === 'danger' ? 'warning' : 'info';
                 
-                $html .= '<div class="' . $alertClass . '" uk-alert style="margin-top: 20px;">';
+                $html .= '<div class="' . $alertClass . ' uk-margin-top" uk-alert>';
                 $html .= '<p><span uk-icon="' . $icon . '"></span> <strong>' . $warning['title'] . ':</strong> ' . $warning['message'] . '</p>';
                 $html .= '<p>' . $warning['recommendation'] . '</p>';
-                $html .= '<p><em>Hinweis: Diese Prüfung basiert auf den zuletzt gespeicherten Werten und aktualisiert sich erst nach dem Speichern/Kompilieren.</em></p>';
+                $html .= '<p><em>' . htmlspecialchars(self::t('colors_contrast_note')) . '</em></p>';
                 $html .= '</div>';
             }
         }

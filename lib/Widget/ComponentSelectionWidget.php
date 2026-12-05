@@ -84,7 +84,7 @@ class ComponentSelectionWidget extends AbstractWidget
 
     public function getName(): string
     {
-        return 'Komponenten-Auswahl';
+        return self::t('component_selection_name');
     }
 
     public function getKey(): string
@@ -94,7 +94,7 @@ class ComponentSelectionWidget extends AbstractWidget
 
     public function getDescription(): string
     {
-        return 'Nicht benötigte UIkit-Komponenten abwählen – sie werden nicht ins CSS kompiliert (kleinere Datei).';
+        return self::t('component_selection_desc');
     }
 
     public function getDefaultValues(): array
@@ -104,7 +104,7 @@ class ComponentSelectionWidget extends AbstractWidget
 
     public function getFields(): array
     {
-        return ['disabled' => ['label' => 'Abgewählte Komponenten', 'type' => 'checkbox', 'default' => []]];
+        return ['disabled' => ['label' => self::t('component_selection_disabled_label'), 'type' => 'checkbox', 'default' => []]];
     }
 
     /** @return list<string> */
@@ -124,18 +124,18 @@ class ComponentSelectionWidget extends AbstractWidget
         foreach (self::OPTIONAL as $name => [$label, $group, $hint]) {
             $groups[$group][$name] = [$label, $hint];
         }
-        $html = '<div class="uk-alert uk-alert-primary uk-margin-small-bottom" style="padding:10px 14px"><p class="uk-margin-remove">Haken weg = Komponente wird nicht kompiliert. Vorher prüfen, welche <code>uk-*</code>-Klassen und Attribute Templates, Module und eigene Skripte verwenden (auch Klassen, die UIkit-JS zur Laufzeit setzt, z.&nbsp;B. <code>uk-open</code>, <code>uk-active</code>, <code>uk-animation-*</code>). Grundbausteine (variables, base, utility, flex, margin, padding, width, height, visibility, text, position, transition) bleiben immer enthalten.</p></div>';
-        $html .= '<p class="uk-text-meta"><a href="#" data-component-select="all">Alle aktivieren</a> · <a href="#" data-component-select="none">Alle abwählen</a> · <span data-component-count></span></p>';
+        $html = '<div class="uk-alert uk-alert-primary uk-margin-small-bottom"><p class="uk-margin-remove">' . self::t('component_selection_intro') . '</p></div>';
+        $html .= '<p class="uk-text-meta"><a href="#" data-component-select="all">' . rex_escape(self::t('component_selection_all')) . '</a> · <a href="#" data-component-select="none">' . rex_escape(self::t('component_selection_none')) . '</a> · <span data-component-count data-component-count-text="' . rex_escape(self::t('component_selection_count')) . '"></span></p>';
         foreach ($groups as $group => $items) {
-            $html .= '<h5 class="uk-margin-small-top uk-margin-small-bottom">' . rex_escape($group) . '</h5><div class="uk-grid-small uk-child-width-1-2@s uk-child-width-1-3@m uk-child-width-1-4@l" uk-grid>';
+            $html .= '<h5 class="uk-margin-small-top uk-margin-small-bottom">' . rex_escape(self::t('component_group_' . strtolower($group))) . '</h5><div class="uk-grid-small uk-child-width-1-2@s uk-child-width-1-3@m uk-child-width-1-4@l" uk-grid>';
             foreach ($items as $name => [$label, $hint]) {
                 $checked = isset($disabled[$name]) ? '' : ' checked';
-                $html .= '<div><label class="uk-text-small"><input type="checkbox" class="uk-checkbox uk-margin-small-right" name="component_selection[enabled][]" value="' . rex_escape($name) . '"' . $checked . '> <strong>' . rex_escape($label) . '</strong> <span class="uk-text-muted">' . rex_escape($hint) . '</span></label></div>';
+                $html .= '<div><label class="uk-text-small"><input type="checkbox" class="uk-checkbox uk-margin-small-right" name="component_selection[enabled][]" value="' . rex_escape($name) . '"' . $checked . '> <strong>' . rex_escape($label) . '</strong> <span class="uk-text-muted">' . rex_escape(in_array($name, ['drop', 'inverse'], true) ? self::t('component_hint_' . $name) : $hint) . '</span></label></div>';
             }
             $html .= '</div>';
         }
         $html .= '<input type="hidden" name="component_selection[submitted]" value="1">';
-        $html .= '<script>(function(){var boxes=function(){return document.querySelectorAll(\'input[name="component_selection[enabled][]"]\');};var count=function(){var all=boxes(),on=0;all.forEach(function(b){if(b.checked)on++;});var c=document.querySelector("[data-component-count]");if(c){c.textContent=on+" von "+all.length+" Komponenten aktiv";}};document.querySelectorAll("[data-component-select]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var on=a.getAttribute("data-component-select")==="all";boxes().forEach(function(b){b.checked=on;});count();});});boxes().forEach(function(b){b.addEventListener("change",count);});count();})();</script>';
+        $html .= '<script>(function(){var boxes=function(){return document.querySelectorAll(\'input[name="component_selection[enabled][]"]\');};var count=function(){var all=boxes(),on=0;all.forEach(function(b){if(b.checked)on++;});var c=document.querySelector("[data-component-count]");if(c){c.textContent=(c.getAttribute("data-component-count-text")||"{0}/{1}").replace("{0}",on).replace("{1}",all.length);}};document.querySelectorAll("[data-component-select]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var on=a.getAttribute("data-component-select")==="all";boxes().forEach(function(b){b.checked=on;});count();});});boxes().forEach(function(b){b.addEventListener("change",count);});count();})();</script>';
         return $html;
     }
 

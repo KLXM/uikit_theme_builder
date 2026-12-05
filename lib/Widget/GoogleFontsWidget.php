@@ -20,7 +20,7 @@ class GoogleFontsWidget extends AbstractWidget
 
     public function getDescription(): string
     {
-        return 'Verwalte und integriere Google Fonts in dein Theme.';
+        return self::t('google_fonts_desc');
     }
 
     public function getFields(): array

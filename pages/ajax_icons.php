@@ -29,7 +29,7 @@ if ($action === 'load_icons') {
         http_response_code(500);
         header('Content-Type: application/json');
         echo json_encode([
-            'error' => 'Fehler beim Laden der Icons: ' . $e->getMessage()
+            'error' => rex_i18n::rawMsg('uikit_theme_builder_icons_load_error', $e->getMessage())
         ]);
     }
     

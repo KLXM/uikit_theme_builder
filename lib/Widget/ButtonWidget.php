@@ -19,7 +19,7 @@ class ButtonWidget extends AbstractWidget
 
     public function getDescription(): string
     {
-        return 'Darstellung und Farben der Buttons anpassen.';
+        return self::t('buttons_desc');
     }
 
     public function getDefaultValues(): array
@@ -62,31 +62,31 @@ class ButtonWidget extends AbstractWidget
 
         return [
             'button-font-size' => [
-                'label' => 'Schriftgröße',
+                'label' => self::t('buttons_button_font_size_label'),
                 'type' => 'text',
                 'default' => '@global-small-font-size',
-                'placeholder' => 'z.B. @global-small-font-size, 14px',
+                'placeholder' => self::t('buttons_button_font_size_placeholder'),
             ],
             'button-text-transform' => [
-                'label' => 'Text Transformation',
+                'label' => self::t('buttons_button_text_transform_label'),
                 'type' => 'text',
                 'default' => 'uppercase',
                 'placeholder' => 'none, uppercase, lowercase',
             ],
             'button-border-radius' => [
-                'label' => 'Border Radius (Rundung)',
+                'label' => self::t('buttons_button_border_radius_label'),
                 'type' => 'text',
                 'default' => '0',
                 'placeholder' => '0, 4px, 500px',
             ],
             'button-border-width' => [
-                'label' => 'Rahmenbreite',
+                'label' => self::t('buttons_button_border_width_label'),
                 'type' => 'text',
                 'default' => '@global-border-width',
                 'placeholder' => '1px, 2px',
             ],
             'button-padding-horizontal' => [
-                'label' => 'Innenabstand (Horizontal)',
+                'label' => self::t('buttons_button_padding_horizontal_label'),
                 'type' => 'text',
                 'default' => '@global-gutter',
                 'placeholder' => '15px',
@@ -94,25 +94,25 @@ class ButtonWidget extends AbstractWidget
 
             // Primary
             'button-primary-background' => [
-                'label' => 'Hintergrund (Primary)',
+                'label' => self::t('buttons_button_primary_background_label'),
                 'type' => 'select',
                 'default' => '@global-primary-background',
                 'options' => $colorOptions,
             ],
             'button-primary-color' => [
-                'label' => 'Textfarbe (Primary)',
+                'label' => self::t('buttons_button_primary_color_label'),
                 'type' => 'select',
                 'default' => '@global-inverse-color',
                 'options' => $colorOptions,
             ],
             'button-primary-hover-background' => [
-                'label' => 'Hover Hintergrund (Primary)',
+                'label' => self::t('buttons_button_primary_hover_background_label'),
                 'type' => 'select',
                 'default' => 'darken(@button-primary-background, 5%)',
                 'options' => $colorOptions,
             ],
             'button-primary-hover-color' => [
-                'label' => 'Hover Textfarbe (Primary)',
+                'label' => self::t('buttons_button_primary_hover_color_label'),
                 'type' => 'select',
                 'default' => '@global-inverse-color',
                 'options' => $colorOptions,
@@ -120,25 +120,25 @@ class ButtonWidget extends AbstractWidget
 
             // Secondary
             'button-secondary-background' => [
-                'label' => 'Hintergrund (Secondary)',
+                'label' => self::t('buttons_button_secondary_background_label'),
                 'type' => 'select',
                 'default' => '@global-secondary-background',
                 'options' => $colorOptions,
             ],
             'button-secondary-color' => [
-                'label' => 'Textfarbe (Secondary)',
+                'label' => self::t('buttons_button_secondary_color_label'),
                 'type' => 'select',
                 'default' => '@global-inverse-color',
                 'options' => $colorOptions,
             ],
             'button-secondary-hover-background' => [
-                'label' => 'Hover Hintergrund (Secondary)',
+                'label' => self::t('buttons_button_secondary_hover_background_label'),
                 'type' => 'select',
                 'default' => 'darken(@button-secondary-background, 5%)',
                 'options' => $colorOptions,
             ],
             'button-secondary-hover-color' => [
-                'label' => 'Hover Textfarbe (Secondary)',
+                'label' => self::t('buttons_button_secondary_hover_color_label'),
                 'type' => 'select',
                 'default' => '@global-inverse-color',
                 'options' => $colorOptions,
@@ -146,37 +146,37 @@ class ButtonWidget extends AbstractWidget
 
             // Default
             'button-default-background' => [
-                'label' => 'Hintergrund (Default)',
+                'label' => self::t('buttons_button_default_background_label'),
                 'type' => 'text', // using text for transparent, default is a select with primary/secondary.
                 'default' => 'transparent',
                 'placeholder' => 'transparent, #fff',
             ],
             'button-default-color' => [
-                'label' => 'Textfarbe (Default)',
+                'label' => self::t('buttons_button_default_color_label'),
                 'type' => 'select',
                 'default' => '@global-emphasis-color',
                 'options' => $colorOptions,
             ],
             'button-default-hover-background' => [
-                'label' => 'Hover Hintergrund (Default)',
+                'label' => self::t('buttons_button_default_hover_background_label'),
                 'type' => 'text',
                 'default' => 'transparent',
                 'placeholder' => 'transparent, #f8f8f8',
             ],
             'button-default-hover-color' => [
-                'label' => 'Hover Textfarbe (Default)',
+                'label' => self::t('buttons_button_default_hover_color_label'),
                 'type' => 'select',
                 'default' => '@global-emphasis-color',
                 'options' => $colorOptions,
             ],
             'button-default-border' => [
-                'label' => 'Rahmenfarbe (Default)',
+                'label' => self::t('buttons_button_default_border_label'),
                 'type' => 'text',
                 'default' => '@global-border',
                 'placeholder' => '@global-border, #ddd',
             ],
             'button-default-hover-border' => [
-                'label' => 'Hover Rahmenfarbe (Default)',
+                'label' => self::t('buttons_button_default_hover_border_label'),
                 'type' => 'text',
                 'default' => 'darken(@global-border, 20%)',
                 'placeholder' => 'darken(@global-border, 20%)',
@@ -190,7 +190,7 @@ class ButtonWidget extends AbstractWidget
 
         $categories = [
             'general' => [
-                'label' => 'Allgemein',
+                'label' => self::t('buttons_general_label'),
                 'fields' => [
                     'button-font-size', 'button-text-transform',
                     'button-border-radius', 'button-border-width',
@@ -326,7 +326,7 @@ class ButtonWidget extends AbstractWidget
     private function getColorOptions(): array
     {
         $colorOptions = [
-            '@global-background' => 'Background (Standard)',
+            '@global-background' => self::t('opt_background_default'),
             '@global-muted-background' => 'Muted Background',
             '@global-primary-background' => 'Primary',
             '@global-secondary-background' => 'Secondary',
@@ -336,9 +336,9 @@ class ButtonWidget extends AbstractWidget
             '@global-color' => 'Text',
             '@global-emphasis-color' => 'Emphasis',
             '@global-muted-color' => 'Muted',
-            '@global-inverse-color' => 'Inverse (Hell auf Dunkel)',
-            '#ffffff' => 'Weiß',
-            '#000000' => 'Schwarz'
+            '@global-inverse-color' => self::t('opt_inverse_light_on_dark'),
+            '#ffffff' => self::t('opt_white'),
+            '#000000' => self::t('opt_black')
         ];
 
         return $colorOptions;

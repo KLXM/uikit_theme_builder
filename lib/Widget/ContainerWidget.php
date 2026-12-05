@@ -19,20 +19,20 @@ class ContainerWidget extends AbstractWidget
 
     public function getDescription(): string
     {
-        return 'Konfiguration der UIkit-Container-Größen für verschiedene Breakpoints';
+        return self::t('container_desc');
     }
 
     public function getFields(): array
     {
         return [
             'container-max-width' => [
-                'label' => 'Standard Container',
+                'label' => self::t('container_container_max_width_label'),
                 'type' => 'number',
                 'default' => '1200',
                 'unit' => 'px',
                 'min' => 800,
                 'max' => 2000,
-                'help' => 'Standard Container max-width (Default: 1200px)'
+                'help' => self::t('container_container_max_width_help')
             ],
             'container-xsmall-max-width' => [
                 'label' => 'XSmall Container',
@@ -41,7 +41,7 @@ class ContainerWidget extends AbstractWidget
                 'unit' => 'px',
                 'min' => 500,
                 'max' => 1000,
-                'help' => 'XSmall Container max-width (Default: 750px)'
+                'help' => self::t('container_container_xsmall_max_width_help')
             ],
             'container-small-max-width' => [
                 'label' => 'Small Container',
@@ -50,7 +50,7 @@ class ContainerWidget extends AbstractWidget
                 'unit' => 'px',
                 'min' => 600,
                 'max' => 1200,
-                'help' => 'Small Container max-width (Default: 960px)'
+                'help' => self::t('container_container_small_max_width_help')
             ],
             'container-large-max-width' => [
                 'label' => 'Large Container',
@@ -59,7 +59,7 @@ class ContainerWidget extends AbstractWidget
                 'unit' => 'px',
                 'min' => 1200,
                 'max' => 1800,
-                'help' => 'Large Container max-width (Default: 1400px)'
+                'help' => self::t('container_container_large_max_width_help')
             ],
             'container-xlarge-max-width' => [
                 'label' => 'XLarge Container',
@@ -68,7 +68,7 @@ class ContainerWidget extends AbstractWidget
                 'unit' => 'px',
                 'min' => 1400,
                 'max' => 2000,
-                'help' => 'XLarge Container max-width (Default: 1600px)'
+                'help' => self::t('container_container_xlarge_max_width_help')
             ]
         ];
     }

@@ -1,5 +1,29 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **Theme-Editor mit Live-Vorschau:** Seitenleiste mit den Bereichen (wie Systemeinstellungen), Einstellungen in der
+  Mitte, rechts eine Vorschau, die jede Änderung nach kurzer Pause zeigt – ohne zu speichern. Die ungespeicherten Werte
+  werden über `rex-api-call=uikit_theme_preview` nur für die Vorschau kompiliert; Theme-JSON und veröffentlichtes CSS
+  bleiben unverändert, bis „Speichern & veröffentlichen“ gedrückt wird.
+- Vorschau wahlweise mit der Musterseite oder einer **Seite der Website** (Artikelauswahl über die Linkmap). Die Seite
+  wird mit `?utb_live_preview=1` geladen (nur für angemeldete Benutzer mit Editor-Recht: `no-store`, `noindex`);
+  ersetzt wird im Browser nur der Link auf das Theme-CSS (`themes/compiled/<name>(.min).css`).
+- Musterseite deckt alle Einstellungen der Widgets ab (Abschnitte je Bereich, Klick in der Seitenleiste springt dorthin).
+- Einstellungen: Seitenleiste (Backend, Schriften, Protokoll), Auswahl der Schriftquelle (`font_source`:
+  Fontsource oder Google Fonts). Schriften-Liste zeigt Quelle, Version, Lizenz und Zeichensätze.
+- Theme-Übersicht: Verwendung (Domains, Backend, „Nicht zugewiesen“), Datum im Format der Backend-Sprache,
+  beschriftete Aktionen.
+
+### Changed
+
+- **Alle Texte der Backend-Seiten und Widgets übersetzbar** (de_de, en_gb), Unterseiten-Titel übersetzt.
+- Kein Inline-JavaScript mehr in den Seiten: Skripte liegen unter `assets/js/` (Texte per `data`-Attribut).
+- Dunkelmodus für alle Seiten (REDAXO-Einstellung und Systemeinstellung).
+- YRewrite-Domains und Extra Styles mit CSRF-Schutz.
+
 ## [2.11.0] – 2026-12-05
 
 ### Changed

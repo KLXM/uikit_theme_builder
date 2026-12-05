@@ -6,6 +6,32 @@ let extraStyleIndex = 0;
 let activeColorPicker = null;
 
 /**
+ * Übersetzungen: JSON im Attribut data-utb-xs-i18n (ausgegeben von pages/extra_styles/form.php).
+ * Fehlt das Element, gelten die deutschen Standardtexte.
+ */
+let utbXsI18nCache = null;
+function utbXsT(key, fallback) {
+    if (utbXsI18nCache === null) {
+        utbXsI18nCache = {};
+        const holder = document.querySelector('[data-utb-xs-i18n]');
+        if (holder) {
+            try {
+                utbXsI18nCache = JSON.parse(holder.getAttribute('data-utb-xs-i18n') || '{}') || {};
+            } catch (e) {
+                utbXsI18nCache = {};
+            }
+        }
+    }
+    return Object.prototype.hasOwnProperty.call(utbXsI18nCache, key) ? utbXsI18nCache[key] : fallback;
+}
+
+/** Text für die Ausgabe in HTML-Vorlagen escapen */
+function utbXsE(key, fallback) {
+    return String(utbXsT(key, fallback))
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/**
  * Initialisiert Pickit Color (https://github.com/skerbis/pickit_color) auf einem der
  * Extra-Style-Farbfelder. Das Feld ist ein normales <input type="text"> mit dem echten
  * Formular-Namen - kein separates Hidden-Input mehr nötig, Pickit schreibt direkt in
@@ -30,7 +56,7 @@ function initExtraStyleColorPicker(inputId, styleIndex) {
         format: 'hex',
         showAlpha: true,
         compact: true,
-        language: 'de',
+        language: (document.documentElement.lang || 'de').slice(0, 2) === 'de' ? 'de' : 'en',
         onChange: () => { setColorEmptyState(el, false); updatePreview(styleIndex); }
     });
     if (wasEmpty) {
@@ -41,8 +67,8 @@ function initExtraStyleColorPicker(inputId, styleIndex) {
     const clear = document.createElement('button');
     clear.type = 'button';
     clear.className = 'uk-button uk-button-link uk-text-small uk-margin-small-left tb-color-clear';
-    clear.textContent = 'keine';
-    clear.title = 'Farbe entfernen – es gilt das Theme';
+    clear.textContent = utbXsT('color_none', 'keine');
+    clear.title = utbXsT('color_none_title', 'Farbe entfernen – es gilt das Theme');
     clear.addEventListener('click', () => {
         el.value = '';
         setColorEmptyState(el, true);
@@ -169,15 +195,15 @@ function generateStyleItemHTML(index) {
         <div class="uk-card-header">
             <div class="uk-flex uk-flex-between uk-flex-middle">
                 <div class="uk-flex uk-flex-middle">
-                    <label class="uk-margin-small-right" title="Aktiviert/Deaktiviert">
+                    <label class="uk-margin-small-right" title="${utbXsE('enabled', 'Aktiviert/Deaktiviert')}">
                         <input type="checkbox" name="extra_styles[styles][${index}][enabled]" value="1" checked class="uk-checkbox" onchange="toggleExtraStyle(${index})">
                     </label>
                     <div>
-                        <h4 class="uk-margin-remove uk-text-bold">Unbenannt</h4>
-                        <span class="uk-label uk-label-default uk-margin-small-left">Background</span>
+                        <h4 class="uk-margin-remove uk-text-bold">${utbXsE('unnamed', 'Unbenannt')}</h4>
+                        <span class="uk-label uk-label-default uk-margin-small-left">${utbXsE('type_background', 'Background')}</span>
                     </div>
                 </div>
-                <button type="button" class="uk-button uk-button-danger uk-button-small" onclick="removeExtraStyle(${index})" title="Löschen">
+                <button type="button" class="uk-button uk-button-danger uk-button-small" onclick="removeExtraStyle(${index})" title="${utbXsE('delete', 'Löschen')}" aria-label="${utbXsE('delete', 'Löschen')}">
                     <span uk-icon="trash"></span>
                 </button>
             </div>
@@ -188,56 +214,56 @@ function generateStyleItemHTML(index) {
                 <div class="uk-width-2-3@m">
                     <div class="uk-grid uk-grid-small uk-child-width-1-2@s" uk-grid>
                         <div class="uk-width-1-1">
-                            <label class="uk-form-label">Name</label>
-                            <input type="text" name="extra_styles[styles][${index}][name]" value="" class="uk-input uk-form-small" placeholder="z.B. Hero Section" oninput="updateStyleName(${index}, this.value); generateSlug(${index})">
+                            <label class="uk-form-label">${utbXsE('name', 'Name')}</label>
+                            <input type="text" name="extra_styles[styles][${index}][name]" value="" class="uk-input uk-form-small" placeholder="${utbXsE('name_placeholder', 'z.B. Hero Section')}" oninput="updateStyleName(${index}, this.value); generateSlug(${index})">
                         </div>
                         <div>
-                            <label class="uk-form-label">Slug</label>
+                            <label class="uk-form-label">${utbXsE('slug', 'Slug')}</label>
                             <input type="text" name="extra_styles[styles][${index}][slug]" value="" class="uk-input uk-form-small" placeholder="hero-section" oninput="updatePreview(${index})">
                         </div>
                         <div>
-                            <label class="uk-form-label">Typ</label>
+                            <label class="uk-form-label">${utbXsE('type', 'Typ')}</label>
                             <select name="extra_styles[styles][${index}][type]" class="uk-select uk-form-small" onchange="updateStyleType(${index}); updatePreview(${index})">
-                                <option value="background">Background</option>
-                                <option value="card">Card</option>
-                                <option value="section">Section</option>
-                                <option value="button">Button</option>
-                                <option value="text">Text (nur Textfarbe)</option>
+                                <option value="background">${utbXsE('type_background', 'Background')}</option>
+                                <option value="card">${utbXsE('type_card', 'Card')}</option>
+                                <option value="section">${utbXsE('type_section', 'Section')}</option>
+                                <option value="button">${utbXsE('type_button', 'Button')}</option>
+                                <option value="text">${utbXsE('type_text_only', 'Text (nur Textfarbe)')}</option>
                             </select>
                         </div>
                         
                         <div>
-                            <label class="uk-form-label">Schrift</label>
+                            <label class="uk-form-label">${utbXsE('color_mode', 'Schrift')}</label>
                             <select name="extra_styles[styles][${index}][color_mode]" class="uk-select uk-form-small" onchange="updatePreview(${index})">
-                                <option value="">wie Theme</option>
-                                <option value="light">hell (für dunkle Flächen)</option>
-                                <option value="dark">dunkel (für helle Flächen)</option>
+                                <option value="">${utbXsE('color_mode_theme', 'wie Theme')}</option>
+                                <option value="light">${utbXsE('color_mode_light', 'hell (für dunkle Flächen)')}</option>
+                                <option value="dark">${utbXsE('color_mode_dark', 'dunkel (für helle Flächen)')}</option>
                             </select>
                             <input type="hidden" name="extra_styles[styles][${index}][v]" value="2">
                         </div>
 
                         <div class="tb-color-field">
-                            <label class="uk-form-label" for="extrastyle-${index}-background-color">Hintergrundfarbe <small class="uk-text-meta">(optional)</small></label>
+                            <label class="uk-form-label" for="extrastyle-${index}-background-color">${utbXsE('background_color', 'Hintergrundfarbe')} <small class="uk-text-meta">(${utbXsE('optional', 'optional')})</small></label>
                             <input type="text" id="extrastyle-${index}-background-color" name="extra_styles[styles][${index}][background_color]" value="" class="uk-input tb-color-input" autocomplete="off">
                         </div>
 
                         <div class="tb-color-field">
-                            <label class="uk-form-label" for="extrastyle-${index}-text-color">Textfarbe <small class="uk-text-meta">(optional)</small></label>
+                            <label class="uk-form-label" for="extrastyle-${index}-text-color">${utbXsE('text_color', 'Textfarbe')} <small class="uk-text-meta">(${utbXsE('optional', 'optional')})</small></label>
                             <input type="text" id="extrastyle-${index}-text-color" name="extra_styles[styles][${index}][text_color]" value="" class="uk-input tb-color-input" autocomplete="off">
                         </div>
 
                         <div class="tb-color-field">
-                            <label class="uk-form-label" for="extrastyle-${index}-link-color">Linkfarbe <small class="uk-text-meta">(optional)</small></label>
+                            <label class="uk-form-label" for="extrastyle-${index}-link-color">${utbXsE('link_color', 'Linkfarbe')} <small class="uk-text-meta">(${utbXsE('optional', 'optional')})</small></label>
                             <input type="text" id="extrastyle-${index}-link-color" name="extra_styles[styles][${index}][link_color]" value="" class="uk-input tb-color-input" autocomplete="off">
                         </div>
 
                         <div class="tb-color-field">
-                            <label class="uk-form-label" for="extrastyle-${index}-border-color">Rahmenfarbe <small class="uk-text-meta">(optional)</small></label>
+                            <label class="uk-form-label" for="extrastyle-${index}-border-color">${utbXsE('border_color', 'Rahmenfarbe')} <small class="uk-text-meta">(${utbXsE('optional', 'optional')})</small></label>
                             <input type="text" id="extrastyle-${index}-border-color" name="extra_styles[styles][${index}][border_color]" value="" class="uk-input tb-color-input" autocomplete="off">
                         </div>
 
                         <div>
-                            <label class="uk-form-label">Rahmenstärke</label>
+                            <label class="uk-form-label">${utbXsE('border_width', 'Rahmenstärke')}</label>
                             <div class="uk-flex uk-flex-middle">
                                 <input type="number" name="extra_styles[styles][${index}][border_width]" value="0" class="uk-input uk-form-small uk-width-expand" min="0" max="20" oninput="updatePreview(${index})">
                                 <span class="uk-text-small uk-margin-small-left">px</span>
@@ -245,12 +271,12 @@ function generateStyleItemHTML(index) {
                         </div>
                         
                         <div>
-                            <label class="uk-form-label">Eckenradius</label>
+                            <label class="uk-form-label">${utbXsE('border_radius', 'Eckenradius')}</label>
                             <input type="text" name="extra_styles[styles][${index}][border_radius]" value="8px" class="uk-input uk-form-small" placeholder="8px" oninput="updatePreview(${index})">
                         </div>
                         
                         <div>
-                            <label class="uk-form-label">Backdrop Blur</label>
+                            <label class="uk-form-label">${utbXsE('backdrop_blur', 'Backdrop Blur')}</label>
                             <div class="uk-flex uk-flex-middle">
                                 <input type="number" name="extra_styles[styles][${index}][backdrop_blur]" value="0" class="uk-input uk-form-small uk-width-expand" min="0" max="50" oninput="updatePreview(${index})">
                                 <span class="uk-text-small uk-margin-small-left">px</span>
@@ -261,19 +287,19 @@ function generateStyleItemHTML(index) {
                 
                 <div class="uk-width-1-3@m">
                     <div class="uk-margin-bottom">
-                        <h5 class="uk-text-center uk-margin-remove">Live-Vorschau</h5>
+                        <h5 class="uk-text-center uk-margin-remove">${utbXsE('preview', 'Live-Vorschau')}</h5>
                         <div id="preview-${index}" class="extra-style-preview uk-padding uk-margin-small-top uk-text-center" style="min-height: 150px; border: 1px solid #e5e5e5; border-radius: 5px;">
-                            <h6 class="uk-h6 uk-margin-small">Beispiel Titel</h6>
-                            <p class="uk-text-small uk-margin-small">Live-Vorschau deines Extra Styles.</p>
-                            <a href="#" class="uk-link uk-text-small">Beispiel Link</a>
+                            <h6 class="uk-h6 uk-margin-small">${utbXsE('preview_title', 'Beispiel Titel')}</h6>
+                            <p class="uk-text-small uk-margin-small">${utbXsE('preview_text', 'Live-Vorschau deines Extra Styles.')}</p>
+                            <a href="#" class="uk-link uk-text-small">${utbXsE('preview_link', 'Beispiel Link')}</a>
                             <div class="uk-margin-small-top">
-                                <span class="uk-label uk-label-success uk-text-small">Preview</span>
+                                <span class="uk-label uk-label-success uk-text-small">${utbXsE('preview_badge', 'Preview')}</span>
                             </div>
                         </div>
                     </div>
                     
                     <details>
-                        <summary class="uk-text-small uk-text-meta">CSS-Code</summary>
+                        <summary class="uk-text-small uk-text-meta">${utbXsE('css_code', 'CSS-Code')}</summary>
                         <pre id="css-${index}" class="uk-background-muted uk-padding-small uk-text-small" style="font-size: 10px; max-height: 150px; overflow: auto;"></pre>
                     </details>
                 </div>
@@ -284,7 +310,7 @@ function generateStyleItemHTML(index) {
 }
 
 function removeExtraStyle(index) {
-    if (confirm("Extra Style wirklich löschen?")) {
+    if (confirm(utbXsT('confirm_delete', "Extra Style wirklich löschen?"))) {
         const item = document.querySelector(`[data-index="${index}"]`);
         if (item) {
             item.remove();
@@ -296,7 +322,7 @@ function updateStyleName(index, name) {
     const item = document.querySelector(`[data-index="${index}"]`);
     const nameDisplay = item.querySelector("h4");
     if (nameDisplay) {
-        nameDisplay.textContent = name || "Unbenannt";
+        nameDisplay.textContent = name || utbXsT('unnamed', "Unbenannt");
     }
     updatePreview(index);
 }
@@ -431,11 +457,11 @@ function getBrightness(color) {
 
 function getTypeLabel(type) {
     const labels = {
-        background: "Background",
-        card: "Card", 
-        section: "Section",
-        button: "Button",
-        text: "Text"
+        background: utbXsT('type_background', "Background"),
+        card: utbXsT('type_card', "Card"),
+        section: utbXsT('type_section', "Section"),
+        button: utbXsT('type_button', "Button"),
+        text: utbXsT('type_text', "Text")
     };
     return labels[type] || type;
 }
@@ -451,7 +477,7 @@ function getTypeBadgeColor(type) {
 }
 
 function generateCSSCode(style) {
-    if (!style.slug) return "/* Slug fehlt */";
+    if (!style.slug) return "/* " + utbXsT('slug_missing', "Slug fehlt") + " */";
     
     const className = `.uk-${style.type}-${style.slug}`;
     let css = `${className} {\n`;

@@ -822,3 +822,175 @@ body.rex-theme-dark .utb-editor-actions .utb-btn-cancel:focus {
         background: #2a1d22;
     }
 }
+
+/* ==========================================================================
+   Editor-Arbeitsfläche („Studio“): Seitenleiste | Einstellungen | Live-Vorschau
+   Aufbau wie die Systemeinstellungen (Seitenleiste mit Gruppen und Trennern).
+   ========================================================================== */
+
+/* Kopf */
+.utb-studio-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 20px;
+    margin: 4px 0 18px;
+}
+.utb-studio-head .utb-studio-back {
+    order: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--utb-s-muted);
+}
+.utb-studio-head .utb-studio-back:hover,
+.utb-studio-head .utb-studio-back:focus { color: var(--utb-s-text); text-decoration: none; }
+.utb-studio-title { display: flex; gap: 14px; align-items: center; min-width: 0; }
+.utb-studio-title h2 { margin: 0; font-size: 20px; font-weight: 600; color: var(--utb-s-text); }
+.utb-studio-title p { margin: 2px 0 0; color: var(--utb-s-muted); }
+
+/* Raster */
+.utb-studio {
+    display: grid;
+    grid-template-columns: 196px minmax(340px, 1fr) minmax(380px, 1.15fr);
+    gap: 16px;
+    align-items: start;
+}
+
+/* Einstellungen */
+.utb-studio-settings { min-width: 0; }
+.utb-panel {
+    background: var(--utb-s-bg);
+    border: 1px solid var(--utb-s-border);
+    border-radius: var(--utb-s-radius) var(--utb-s-radius) 0 0;
+    box-shadow: var(--utb-s-shadow);
+}
+.utb-panel[hidden] { display: none; }
+.utb-panel-head { padding: 16px 20px 12px; border-bottom: 1px solid var(--utb-s-sep); }
+.utb-panel-head h3 { margin: 0; font-size: 18px; font-weight: 600; color: var(--utb-s-text); }
+.utb-panel-head h3:focus { outline: none; }
+.utb-panel-head p { margin: 4px 0 0; color: var(--utb-s-muted); font-size: 13px; }
+.utb-panel-body { padding: 16px 20px 20px; min-width: 0; overflow-wrap: anywhere; }
+.utb-studio-page .utb-editor-meta { padding: 16px 20px 20px; border: 0; border-radius: 0; background: transparent; }
+.utb-studio-page .utb-editor-meta .uk-input { max-width: 480px; }
+.utb-panel-tip {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-top: 20px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--utb-s-bg-soft);
+    color: var(--utb-s-muted);
+}
+.utb-panel-tip p { margin: 0; }
+
+/* Widgets in der schmaleren Spalte: Beschriftung über dem Feld */
+.utb-studio-settings .uk-form-horizontal .uk-form-label,
+.utb-studio-settings .uk-form-label { float: none; width: auto; margin-top: 0; }
+.utb-studio-settings .uk-form-horizontal .uk-form-controls { margin-left: 0; }
+.utb-studio-settings .uk-form-width-large { width: 100%; }
+
+/* Aktionsleiste unter dem Bereich */
+.utb-studio-page .utb-editor-actions {
+    border: 1px solid var(--utb-s-border);
+    border-top-color: var(--utb-s-sep);
+    border-radius: 0 0 var(--utb-s-radius) var(--utb-s-radius);
+}
+
+/* Live-Vorschau */
+.utb-live {
+    position: sticky;
+    top: 70px;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 90px);
+    min-height: 520px;
+    background: var(--utb-s-bg);
+    border: 1px solid var(--utb-s-border);
+    border-radius: var(--utb-s-radius);
+    box-shadow: var(--utb-s-shadow);
+    overflow: hidden;
+}
+.utb-live-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--utb-s-sep);
+}
+.utb-live-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    max-width: 260px;
+    font-size: 12px;
+    color: var(--utb-s-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.utb-live-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--utb-s-muted); }
+.utb-live-status.is-live .utb-live-dot { background: #2f8f47; }
+.utb-live-status.is-updating .utb-live-dot { background: #d89614; animation: utb-pulse 1s ease-in-out infinite; }
+.utb-live-status.is-error { color: var(--utb-s-danger); }
+.utb-live-status.is-error .utb-live-dot { background: var(--utb-s-danger); }
+@keyframes utb-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) {
+    .utb-live-status.is-updating .utb-live-dot { animation: none; }
+}
+.utb-live-open { color: var(--utb-s-muted); display: inline-flex; padding: 4px; border-radius: 6px; }
+.utb-live-open:hover, .utb-live-open:focus { color: var(--utb-s-text); background: var(--utb-s-bg-soft); }
+.utb-live-article { padding: 8px 12px; border-bottom: 1px solid var(--utb-s-sep); }
+.utb-live-article[hidden] { display: none; }
+.utb-live-article-label { display: block; margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--utb-s-muted); }
+.utb-live-notice {
+    margin: 0;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--utb-s-warn);
+    background: var(--utb-s-warn-bg);
+    border-bottom: 1px solid var(--utb-s-sep);
+}
+.utb-live-notice[hidden] { display: none; }
+.utb-live-stage {
+    flex: 1 1 auto;
+    display: flex;
+    justify-content: center;
+    min-height: 0;
+    padding: 12px;
+    background: var(--utb-s-stage);
+    overflow: auto;
+}
+.utb-live-frame {
+    flex: 0 0 auto;
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+    overflow: hidden;
+    transition: width .2s ease;
+}
+.utb-live-frame.is-tablet { width: 768px; max-width: none; }
+.utb-live-frame.is-mobile { width: 375px; }
+.utb-live-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.utb-live-foot { margin: 0; padding: 6px 12px; font-size: 12px; color: var(--utb-s-muted); border-top: 1px solid var(--utb-s-sep); }
+
+/* Mittlere Breiten: Vorschau unter die Einstellungen */
+@media (max-width: 1199px) {
+    .utb-studio { grid-template-columns: 196px minmax(0, 1fr); }
+    .utb-live { grid-column: 1 / -1; position: relative; top: 0; height: 80vh; }
+}
+
+/* Schmal: Seitenleiste als Leiste oben */
+@media (max-width: 767px) {
+    .utb-studio { grid-template-columns: minmax(0, 1fr); }
+    .utb-sidebar { position: static; display: flex; flex-wrap: wrap; gap: 4px; }
+    .utb-sidebar-item { width: auto; flex: 0 0 auto; }
+    .utb-sidebar-sep, .utb-sidebar-group { display: none; }
+    .utb-live { height: 70vh; }
+}

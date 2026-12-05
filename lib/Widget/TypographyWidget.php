@@ -16,7 +16,7 @@ class TypographyWidget extends AbstractWidget
     
     public function getName(): string
     {
-        return 'Typografie';
+        return self::t('typography_name');
     }
 
     public function getKey(): string
@@ -26,7 +26,7 @@ class TypographyWidget extends AbstractWidget
 
     public function getDescription(): string
     {
-        return 'Typografie-Einstellungen für Schriftarten, Größen und Zeilenhöhen';
+        return self::t('typography_desc');
     }
 
     public function getDefaultValues(): array
@@ -101,7 +101,7 @@ class TypographyWidget extends AbstractWidget
         
         // Font-Optionen dynamisch erstellen
         $fontOptions = [
-            '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' => 'System Font Stack (empfohlen)',
+            '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' => self::t('opt_system_font_stack_recommended'),
             'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' => 'Modern System UI'
         ];
         
@@ -140,7 +140,7 @@ class TypographyWidget extends AbstractWidget
                 };
                 
                 $fontValue = '"' . $fontFamily . '"' . $defaultFallback;
-                $fontOptions[$fontValue] = $fontFamily . ' (von Google)';
+                $fontOptions[$fontValue] = self::t('opt_font_from_google', $fontFamily);
             }
         }
         
@@ -170,13 +170,13 @@ class TypographyWidget extends AbstractWidget
         return [
             // Global Typography
             'global-font-family' => [
-                'label' => 'Hauptschrift',
+                'label' => self::t('typography_global_font_family_label'),
                 'type' => 'select',
                 'default' => '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
                 'options' => $fontOptions
             ],
             'global-font-weight' => [
-                'label' => 'Standard-Schriftstärke',
+                'label' => self::t('typography_global_font_weight_label'),
                 'type' => 'select',
                 'default' => 'normal',
                 'options' => [
@@ -188,29 +188,29 @@ class TypographyWidget extends AbstractWidget
                 ]
             ],
             'global-font-size' => [
-                'label' => 'Basis-Schriftgröße',
+                'label' => self::t('typography_global_font_size_label'),
                 'type' => 'text',
                 'default' => '16px',
-                'placeholder' => 'z.B. 16px, 1rem'
+                'placeholder' => self::t('typography_global_font_size_placeholder')
             ],
             'global-line-height' => [
-                'label' => 'Zeilenhöhe',
+                'label' => self::t('typography_global_line_height_label'),
                 'type' => 'text',
                 'default' => '1.5',
-                'placeholder' => 'z.B. 1.5, 1.2'
+                'placeholder' => self::t('typography_global_line_height_placeholder')
             ],
             
             // Headings
             'base-heading-font-family' => [
-                'label' => 'Überschriften-Schrift',
+                'label' => self::t('typography_base_heading_font_family_label'),
                 'type' => 'select',
                 'default' => 'inherit',
                 'options' => array_merge([
-                    'inherit' => 'Von Hauptschrift erben'
+                    'inherit' => self::t('opt_inherit_from_main_font')
                 ], $fontOptions)
             ],
             'base-heading-font-weight' => [
-                'label' => 'Überschriften-Gewicht',
+                'label' => self::t('typography_base_heading_font_weight_label'),
                 'type' => 'select',
                 'default' => 'normal',
                 'options' => [
@@ -222,94 +222,94 @@ class TypographyWidget extends AbstractWidget
                 ]
             ],
             'base-heading-color' => [
-                'label' => 'Überschriften-Farbe (Standard)',
+                'label' => self::t('typography_base_heading_color_label'),
                 'type' => 'select',
                 'default' => 'inherit',
                 'options' => $colorOptions
             ],
             'base-h1-color' => [
-                'label' => 'H1-Farbe',
+                'label' => self::t('typography_base_h1_color_label'),
                 'type' => 'select',
                 'default' => 'inherit',
                 'options' => $colorOptions
             ],
             'base-h2-color' => [
-                'label' => 'H2-Farbe',
+                'label' => self::t('typography_base_h2_color_label'),
                 'type' => 'select',
                 'default' => 'inherit',
                 'options' => $colorOptions
             ],
             'base-h3-color' => [
-                'label' => 'H3-Farbe',
+                'label' => self::t('typography_base_h3_color_label'),
                 'type' => 'select',
                 'default' => 'inherit',
                 'options' => $colorOptions
             ],
             'base-h4-color' => [
-                'label' => 'H4-Farbe',
+                'label' => self::t('typography_base_h4_color_label'),
                 'type' => 'select',
                 'default' => 'inherit',
                 'options' => $colorOptions
             ],
             'base-h5-color' => [
-                'label' => 'H5-Farbe',
+                'label' => self::t('typography_base_h5_color_label'),
                 'type' => 'select',
                 'default' => 'inherit',
                 'options' => $colorOptions
             ],
             'base-h6-color' => [
-                'label' => 'H6-Farbe',
+                'label' => self::t('typography_base_h6_color_label'),
                 'type' => 'select',
                 'default' => 'inherit',
                 'options' => $colorOptions
             ],
             'base-heading-text-transform' => [
-                'label' => 'Überschriften-Transformation',
+                'label' => self::t('typography_base_heading_text_transform_label'),
                 'type' => 'select',
                 'default' => 'none',
                 'options' => [
                     'none' => 'Normal',
-                    'uppercase' => 'GROSSBUCHSTABEN',
-                    'lowercase' => 'kleinbuchstaben',
-                    'capitalize' => 'Erster Buchstabe Groß'
+                    'uppercase' => self::t('opt_uppercase_2'),
+                    'lowercase' => self::t('opt_lowercase_2'),
+                    'capitalize' => self::t('opt_capitalise_first_letter')
                 ]
             ],
             
             // Base Heading Sizes
             'base-h1-font-size-m' => [
-                'label' => 'H1 Größe',
-                'help' => 'Standardgröße ab Tablet. Mobile wird automatisch skaliert (0.85x).',
+                'label' => self::t('typography_base_h1_font_size_m_label'),
+                'help' => self::t('typography_base_h1_font_size_m_help'),
                 'type' => 'text',
                 'default' => '2.625rem',
-                'placeholder' => '2.625rem oder px'
+                'placeholder' => self::t('typography_base_h1_font_size_m_placeholder')
             ],
             'base-h2-font-size-m' => [
-                'label' => 'H2 Größe',
-                'help' => 'Standardgröße ab Tablet. Mobile wird automatisch skaliert (0.85x).',
+                'label' => self::t('typography_base_h2_font_size_m_label'),
+                'help' => self::t('typography_base_h1_font_size_m_help'),
                 'type' => 'text',
                 'default' => '2rem',
-                'placeholder' => '2rem oder px'
+                'placeholder' => self::t('typography_base_h2_font_size_m_placeholder')
             ],
             'base-h3-font-size' => [
-                'label' => 'H3 Größe',
+                'label' => self::t('typography_base_h3_font_size_label'),
                 'type' => 'text',
                 'default' => '1.5rem',
-                'placeholder' => '1.5rem oder px'
+                'placeholder' => self::t('typography_base_h3_font_size_placeholder')
             ],
             'base-h4-font-size' => [
-                'label' => 'H4 Größe',
+                'label' => self::t('typography_base_h4_font_size_label'),
                 'type' => 'text',
                 'default' => '1.25rem',
-                'placeholder' => '1.25rem oder px'
+                'placeholder' => self::t('typography_base_h4_font_size_placeholder')
             ],
             'base-h5-font-size' => [
-                'label' => 'H5 Größe',
+                'label' => self::t('typography_base_h5_font_size_label'),
                 'type' => 'text',
                 'default' => '16px',
                 'placeholder' => '16px'
             ],
             'base-h6-font-size' => [
-                'label' => 'H6 Größe',
+                'label' => self::t('typography_base_h6_font_size_label'),
                 'type' => 'text',
                 'default' => '0.875rem',
                 'placeholder' => '0.875rem'
@@ -318,35 +318,35 @@ class TypographyWidget extends AbstractWidget
             // UIkit Heading Sizes
             'heading-small-font-size-m' => [
                 'label' => 'Heading Small (.uk-heading-small)',
-                'help' => 'Größe ab Tablet. Mobile wird skaliert.',
+                'help' => self::t('typography_heading_small_font_size_m_help'),
                 'type' => 'text',
                 'default' => '3.25rem',
                 'placeholder' => '3.25rem'
             ],
             'heading-medium-font-size-l' => [
                 'label' => 'Heading Medium (.uk-heading-medium)',
-                'help' => 'Größe ab Desktop. Tablet/Mobile werden skaliert.',
+                'help' => self::t('typography_heading_medium_font_size_l_help'),
                 'type' => 'text',
                 'default' => '4rem',
                 'placeholder' => '4rem'
             ],
             'heading-large-font-size-l' => [
                 'label' => 'Heading Large (.uk-heading-large)',
-                'help' => 'Größe ab Desktop. Tablet/Mobile werden skaliert.',
+                'help' => self::t('typography_heading_medium_font_size_l_help'),
                 'type' => 'text',
                 'default' => '6rem',
                 'placeholder' => '6rem'
             ],
             'heading-xlarge-font-size-l' => [
                 'label' => 'Heading XLarge (.uk-heading-xlarge)',
-                'help' => 'Größe ab Desktop. Tablet/Mobile werden skaliert.',
+                'help' => self::t('typography_heading_medium_font_size_l_help'),
                 'type' => 'text',
                 'default' => '8rem',
                 'placeholder' => '8rem'
             ],
             'heading-2xlarge-font-size-l' => [
                 'label' => 'Heading 2XLarge (.uk-heading-2xlarge)',
-                'help' => 'Größe ab Desktop. Tablet/Mobile werden skaliert.',
+                'help' => self::t('typography_heading_medium_font_size_l_help'),
                 'type' => 'text',
                 'default' => '11rem',
                 'placeholder' => '11rem'
@@ -354,31 +354,31 @@ class TypographyWidget extends AbstractWidget
             
             // Font Sizes
             'global-small-font-size' => [
-                'label' => 'Kleine Schrift',
+                'label' => self::t('typography_global_small_font_size_label'),
                 'type' => 'text',
                 'default' => '0.875rem',
                 'placeholder' => '0.875rem (14px)'
             ],
             'global-medium-font-size' => [
-                'label' => 'Mittlere Schrift',
+                'label' => self::t('typography_global_medium_font_size_label'),
                 'type' => 'text',
                 'default' => '1.25rem',
                 'placeholder' => '1.25rem (20px)'
             ],
             'global-large-font-size' => [
-                'label' => 'Große Schrift',
+                'label' => self::t('typography_global_large_font_size_label'),
                 'type' => 'text',
                 'default' => '1.5rem',
                 'placeholder' => '1.5rem (24px)'
             ],
             'global-xlarge-font-size' => [
-                'label' => 'Extra große Schrift',
+                'label' => self::t('typography_global_xlarge_font_size_label'),
                 'type' => 'text',
                 'default' => '2rem',
                 'placeholder' => '2rem (32px)'
             ],
             'global-2xlarge-font-size' => [
-                'label' => '2x große Schrift',
+                'label' => self::t('typography_global_2xlarge_font_size_label'),
                 'type' => 'text',
                 'default' => '2.625rem',
                 'placeholder' => '2.625rem (42px)'
@@ -386,52 +386,52 @@ class TypographyWidget extends AbstractWidget
             
             // Text Utility Classes
             'text-lead-font-size' => [
-                'label' => 'Lead Text Größe',
+                'label' => self::t('typography_text_lead_font_size_label'),
                 'type' => 'text',
                 'default' => '@global-large-font-size',
-                'placeholder' => '@global-large-font-size oder 1.5rem'
+                'placeholder' => self::t('typography_text_lead_font_size_placeholder')
             ],
             'text-lead-color' => [
-                'label' => 'Lead Text Farbe',
+                'label' => self::t('typography_text_lead_color_label'),
                 'type' => 'select',
                 'default' => '@global-emphasis-color',
                 'options' => array_merge(
-                    ['@global-emphasis-color' => 'Emphasis (Standard)', '@global-color' => 'Text', '@global-muted-color' => 'Muted'],
+                    ['@global-emphasis-color' => self::t('opt_emphasis_default'), '@global-color' => 'Text', '@global-muted-color' => 'Muted'],
                     $colorOptions
                 )
             ],
             'text-meta-font-size' => [
-                'label' => 'Meta Text Größe',
+                'label' => self::t('typography_text_meta_font_size_label'),
                 'type' => 'text',
                 'default' => '@global-small-font-size',
-                'placeholder' => '@global-small-font-size oder 0.875rem'
+                'placeholder' => self::t('typography_text_meta_font_size_placeholder')
             ],
             'text-small-font-size' => [
-                'label' => 'Small Text Größe',
+                'label' => self::t('typography_text_small_font_size_label'),
                 'type' => 'text',
                 'default' => '@global-small-font-size',
-                'placeholder' => '@global-small-font-size oder 0.875rem'
+                'placeholder' => self::t('typography_text_meta_font_size_placeholder')
             ],
             'text-large-font-size' => [
-                'label' => 'Large Text Größe',
+                'label' => self::t('typography_text_large_font_size_label'),
                 'type' => 'text',
                 'default' => '@global-large-font-size',
-                'placeholder' => '@global-large-font-size oder 1.5rem'
+                'placeholder' => self::t('typography_text_lead_font_size_placeholder')
             ],
             'dropcap-font-size' => [
-                'label' => 'Dropcap Größe',
+                'label' => self::t('typography_dropcap_font_size_label'),
                 'type' => 'text',
                 'default' => '((@global-line-height * 3) * 1em)',
-                'placeholder' => '4.5em oder ((@global-line-height * 3) * 1em)'
+                'placeholder' => self::t('typography_dropcap_font_size_placeholder')
             ],
             'dropcap-margin-right' => [
-                'label' => 'Dropcap Abstand',
+                'label' => self::t('typography_dropcap_margin_right_label'),
                 'type' => 'text',
                 'default' => '10px',
                 'placeholder' => '10px'
             ],
             'dropcap-color' => [
-                'label' => 'Dropcap Farbe',
+                'label' => self::t('typography_dropcap_color_label'),
                 'type' => 'select',
                 'default' => 'inherit',
                 'options' => $colorOptions
@@ -439,91 +439,91 @@ class TypographyWidget extends AbstractWidget
             
             // Heading Variants
             'heading-divider-border' => [
-                'label' => 'Heading Divider - Farbe',
+                'label' => self::t('typography_heading_divider_border_label'),
                 'type' => 'select',
                 'default' => '@global-border',
                 'options' => array_merge(
-                    ['@global-border' => 'Global Border (Standard)'],
+                    ['@global-border' => self::t('opt_global_border_default')],
                     $colorOptions
                 )
             ],
             'heading-divider-border-width' => [
-                'label' => 'Heading Divider - Breite',
+                'label' => self::t('typography_heading_divider_border_width_label'),
                 'type' => 'text',
                 'default' => '~"calc(0.2px + 0.05em)"',
-                'placeholder' => '~"calc(0.2px + 0.05em)" oder 1px'
+                'placeholder' => self::t('typography_heading_divider_border_width_placeholder')
             ],
             'heading-bullet-border' => [
-                'label' => 'Heading Bullet - Farbe',
+                'label' => self::t('typography_heading_bullet_border_label'),
                 'type' => 'select',
                 'default' => '@global-border',
                 'options' => array_merge(
-                    ['@global-border' => 'Global Border (Standard)'],
+                    ['@global-border' => self::t('opt_global_border_default')],
                     $colorOptions
                 )
             ],
             'heading-bullet-border-width' => [
-                'label' => 'Heading Bullet - Breite',
+                'label' => self::t('typography_heading_bullet_border_width_label'),
                 'type' => 'text',
                 'default' => '~"calc(5px + 0.1em)"',
-                'placeholder' => '~"calc(5px + 0.1em)" oder 5px'
+                'placeholder' => self::t('typography_heading_bullet_border_width_placeholder')
             ],
             'heading-line-border' => [
-                'label' => 'Heading Line - Farbe',
+                'label' => self::t('typography_heading_line_border_label'),
                 'type' => 'select',
                 'default' => '@global-border',
                 'options' => array_merge(
-                    ['@global-border' => 'Global Border (Standard)'],
+                    ['@global-border' => self::t('opt_global_border_default')],
                     $colorOptions
                 )
             ],
             'heading-line-border-width' => [
-                'label' => 'Heading Line - Breite',
+                'label' => self::t('typography_heading_line_border_width_label'),
                 'type' => 'text',
                 'default' => '~"calc(0.2px + 0.05em)"',
-                'placeholder' => '~"calc(0.2px + 0.05em)" oder 1px'
+                'placeholder' => self::t('typography_heading_divider_border_width_placeholder')
             ],
             
             // Blockquote
             'base-blockquote-font-size' => [
-                'label' => 'Blockquote Schriftgröße',
+                'label' => self::t('typography_base_blockquote_font_size_label'),
                 'type' => 'text',
                 'default' => '@global-medium-font-size',
-                'placeholder' => '@global-medium-font-size oder 1.25rem'
+                'placeholder' => self::t('typography_base_blockquote_font_size_placeholder')
             ],
             'base-blockquote-font-style' => [
-                'label' => 'Blockquote Schriftstil',
+                'label' => self::t('typography_base_blockquote_font_style_label'),
                 'type' => 'select',
                 'default' => 'italic',
                 'options' => [
                     'normal' => 'Normal',
-                    'italic' => 'Kursiv'
+                    'italic' => self::t('opt_italic')
                 ]
             ],
             'base-blockquote-font-family' => [
-                'label' => 'Blockquote Schriftart',
+                'label' => self::t('typography_base_blockquote_font_family_label'),
                 'type' => 'select',
                 'default' => 'inherit',
                 'options' => array_merge([
-                    'inherit' => 'Von Hauptschrift erben'
+                    'inherit' => self::t('opt_inherit_from_main_font')
                 ], $fontOptions)
             ],
             'base-blockquote-color' => [
-                'label' => 'Blockquote Farbe',
+                'label' => self::t('typography_base_blockquote_color_label'),
                 'type' => 'select',
                 'default' => 'inherit',
                 'options' => array_merge([
-                    'inherit' => 'Von Text-Farbe erben'
+                    'inherit' => self::t('opt_inherit_from_text_colour')
                 ], $colorOptions)
             ],
             
             // Divider Icon
             'divider-icon-color' => [
-                'label' => 'Divider Icon Farbe',
+                'label' => self::t('typography_divider_icon_color_label'),
                 'type' => 'select',
                 'default' => '@global-border',
                 'options' => array_merge(
-                    ['@global-border' => 'Global Border (Standard)'],
+                    ['@global-border' => self::t('opt_global_border_default')],
                     $colorOptions
                 )
             ],
@@ -540,7 +540,7 @@ class TypographyWidget extends AbstractWidget
                     '"Arial", "Helvetica Neue", Helvetica, sans-serif' => 'Arial Stack',
                     '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif' => 'Windows Stack',
                     '"Ubuntu", "Liberation Sans", "DejaVu Sans", sans-serif' => 'Linux Stack',
-                    'sans-serif' => 'Nur Browser-Standard'
+                    'sans-serif' => self::t('opt_browser_default_only')
                 ]
             ],
             'font-fallback-serif' => [
@@ -552,7 +552,7 @@ class TypographyWidget extends AbstractWidget
                     'Georgia, "Times New Roman", Times, serif' => 'Georgia Stack',
                     '"Book Antiqua", Palatino, "Palatino Linotype", serif' => 'Palatino Stack',
                     '"Baskerville", "Libre Baskerville", serif' => 'Baskerville Stack',
-                    'serif' => 'Nur Browser-Standard'
+                    'serif' => self::t('opt_browser_default_only')
                 ]
             ],
             'font-fallback-monospace' => [
@@ -563,7 +563,7 @@ class TypographyWidget extends AbstractWidget
                     '"SF Mono", Monaco, "Cascadia Code", "Roboto Mono", Consolas, "Courier New", monospace' => 'Modern Monospace Stack',
                     '"Consolas", "Monaco", "Lucida Console", monospace' => 'Classic Stack',
                     '"Courier New", Courier, monospace' => 'Courier Stack',
-                    'monospace' => 'Nur Browser-Standard'
+                    'monospace' => self::t('opt_browser_default_only')
                 ]
             ],
             'font-fallback-cursive' => [
@@ -571,9 +571,9 @@ class TypographyWidget extends AbstractWidget
                 'type' => 'select',
                 'default' => 'cursive',
                 'options' => [
-                    '"Apple Chancery", "Bradley Hand", "Brush Script MT", cursive' => 'Handschrift Stack',
+                    '"Apple Chancery", "Bradley Hand", "Brush Script MT", cursive' => self::t('opt_handwriting_stack'),
                     '"Brush Script MT", "Lucida Handwriting", cursive' => 'Script Stack',
-                    'cursive' => 'Nur Browser-Standard'
+                    'cursive' => self::t('opt_browser_default_only')
                 ]
             ]
         ];
@@ -586,11 +586,11 @@ class TypographyWidget extends AbstractWidget
         // Felder in Kategorien gruppieren
         $categories = [
             'basics' => [
-                'label' => 'Basis-Einstellungen',
+                'label' => self::t('typography_basics_label'),
                 'fields' => ['global-font-family', 'global-font-weight', 'global-font-size', 'global-line-height']
             ],
             'sizes' => [
-                'label' => 'Schriftgrößen',
+                'label' => self::t('typography_sizes_label'),
                 'fields' => [
                     'global-small-font-size', 'global-medium-font-size', 'global-large-font-size', 
                     'global-xlarge-font-size', 'global-2xlarge-font-size',
@@ -599,7 +599,7 @@ class TypographyWidget extends AbstractWidget
                 ]
             ],
             'headings' => [
-                'label' => 'Überschriften',
+                'label' => self::t('typography_headings_label'),
                 'fields' => [
                     'base-heading-font-family', 'base-heading-font-weight', 'base-heading-text-transform',
                     'base-heading-color', 
@@ -612,7 +612,7 @@ class TypographyWidget extends AbstractWidget
                 ]
             ],
             'heading-variants' => [
-                'label' => 'Heading-Stile',
+                'label' => self::t('typography_heading_variants_label'),
                 'fields' => [
                     'heading-divider-border', 'heading-divider-border-width',
                     'heading-bullet-border', 'heading-bullet-border-width',
@@ -627,7 +627,7 @@ class TypographyWidget extends AbstractWidget
                 ]
             ],
             'text-utilities' => [
-                'label' => 'Text-Klassen',
+                'label' => self::t('typography_text_utilities_label'),
                 'fields' => [
                     'text-lead-font-size', 'text-lead-color', 'text-meta-font-size',
                     'text-small-font-size', 'text-large-font-size',
@@ -960,13 +960,13 @@ class TypographyWidget extends AbstractWidget
     private function getColorOptions(): array
     {
         $colorOptions = [
-            'inherit' => 'Erben (Standardfarbe verwenden)'
+            'inherit' => self::t('opt_inherit_default_color')
         ];
 
         // UIkit Standardfarben als LESS-Variablen-Referenzen
         $colorOptions['@global-primary-background'] = 'Primary';
         $colorOptions['@global-secondary-background'] = 'Secondary';
-        $colorOptions['@global-emphasis-color'] = 'Emphasis (Standard)';
+        $colorOptions['@global-emphasis-color'] = self::t('opt_emphasis_default');
         $colorOptions['@global-color'] = 'Text';
         $colorOptions['@global-muted-color'] = 'Muted';
         $colorOptions['@global-danger-background'] = 'Danger/Error';

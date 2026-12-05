@@ -23,7 +23,13 @@ class ThemeSelectionWidget extends AbstractWidget
 
     public function getDescription(): string
     {
-        return 'Wählen Sie ein kompiliertes UIKit Theme für diese Domain/Sprache';
+        return self::utbT('tm_theme_desc');
+    }
+
+    /** Übersetzter Text (Schlüssel ohne Präfix „uikit_theme_builder_w_“), Rohtext */
+    private static function utbT(string $key, string ...$args): string
+    {
+        return \rex_i18n::rawMsg('uikit_theme_builder_w_' . $key, ...$args);
     }
 
     public function getCategory(): string
@@ -50,7 +56,7 @@ class ThemeSelectionWidget extends AbstractWidget
         $themes = $themeManager->listThemes();
         
         // Theme-Optionen für Select aufbereiten
-        $themeOptions = ['' => '-- Kein Theme --'];
+        $themeOptions = ['' => '-- ' . self::utbT('tm_theme_none') . ' --'];
         foreach ($themes as $themeName => $themeData) {
             $themeOptions[$themeName] = $themeName . ' (v' . $themeData['version'] . ')';
         }
@@ -63,15 +69,15 @@ class ThemeSelectionWidget extends AbstractWidget
             $themeOptions,
             $currentTheme
         );
-        $html .= $this->renderFormRow('Theme', $themeSelect, 'Wählen Sie ein kompiliertes Theme aus');
+        $html .= $this->renderFormRow('Theme', $themeSelect, self::utbT('tm_theme_select_help'));
         
         // Auto-Load Checkbox - Field-Name mit clang_id!
         $autoLoadCheckbox = $this->renderCheckbox(
             'settings[' . $clangId . '][' . $key . '][auto_load]',
-            'Theme automatisch im Frontend laden',
+            self::utbT('tm_theme_autoload'),
             $autoLoad
         );
-        $html .= $this->renderFormRow('', $autoLoadCheckbox, 'CSS wird automatisch im &lt;head&gt; eingebunden');
+        $html .= $this->renderFormRow('', $autoLoadCheckbox, self::utbT('tm_theme_autoload_help'));
         
         // Theme-Vorschau (wenn Theme gewählt)
         if ($currentTheme && isset($themes[$currentTheme])) {
@@ -79,7 +85,7 @@ class ThemeSelectionWidget extends AbstractWidget
             $html .= '<div class="form-group">';
             $html .= '<div class="col-sm-9 col-sm-offset-3">';
             $html .= '<a href="' . $previewUrl . '" class="btn btn-sm btn-default" target="_blank">';
-            $html .= '<i class="rex-icon fa-eye"></i> Theme bearbeiten';
+            $html .= '<i class="rex-icon fa-eye"></i> ' . \rex_escape(self::utbT('tm_theme_edit'));
             $html .= '</a>';
             $html .= '</div>';
             $html .= '</div>';

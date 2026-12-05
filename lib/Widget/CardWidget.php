@@ -9,7 +9,7 @@ class CardWidget extends AbstractWidget
 {
     public function getName(): string
     {
-        return 'Karten';
+        return self::t('card_name');
     }
 
     public function getKey(): string
@@ -19,7 +19,7 @@ class CardWidget extends AbstractWidget
 
     public function getDescription(): string
     {
-        return 'Einstellungen für Karten, Header/Footer und Hover-Effekte.';
+        return self::t('card_desc');
     }
 
     public function getDefaultValues(): array
@@ -46,93 +46,93 @@ class CardWidget extends AbstractWidget
 
         return [
             'card-default-background' => [
-                'label' => 'Card Hintergrund',
+                'label' => self::t('card_card_default_background_label'),
                 'type' => 'select',
                 'default' => '@global-background',
                 'options' => $colorOptions,
-                'help' => 'Grundhintergrund für Standard-Cards.'
+                'help' => self::t('card_card_default_background_help')
             ],
             'card-default-box-shadow' => [
-                'label' => 'Card Schatten',
+                'label' => self::t('card_card_default_box_shadow_label'),
                 'type' => 'text',
                 'default' => '@global-medium-box-shadow',
-                'placeholder' => 'z.B. @global-medium-box-shadow',
-                'help' => 'Schatten im Normalzustand.'
+                'placeholder' => self::t('card_card_default_box_shadow_placeholder'),
+                'help' => self::t('card_card_default_box_shadow_help')
             ],
             'card-default-header-border' => [
-                'label' => 'Header Rahmenfarbe',
+                'label' => self::t('card_card_default_header_border_label'),
                 'type' => 'select',
                 'default' => '@global-border',
                 'options' => $colorOptions,
-                'help' => 'Trennlinie zwischen Header und Inhalt.'
+                'help' => self::t('card_card_default_header_border_help')
             ],
             'card-default-header-border-width' => [
-                'label' => 'Header Rahmenstärke',
+                'label' => self::t('card_card_default_header_border_width_label'),
                 'type' => 'text',
                 'default' => '@global-border-width',
-                'placeholder' => 'z.B. 1px',
-                'help' => 'Dicke der Header-Trennlinie.'
+                'placeholder' => self::t('card_card_default_header_border_width_placeholder'),
+                'help' => self::t('card_card_default_header_border_width_help')
             ],
             'card-default-footer-border' => [
-                'label' => 'Footer Rahmenfarbe',
+                'label' => self::t('card_card_default_footer_border_label'),
                 'type' => 'select',
                 'default' => '@global-border',
                 'options' => $colorOptions,
-                'help' => 'Trennlinie zwischen Inhalt und Footer.'
+                'help' => self::t('card_card_default_footer_border_help')
             ],
             'card-default-footer-border-width' => [
-                'label' => 'Footer Rahmenstärke',
+                'label' => self::t('card_card_default_footer_border_width_label'),
                 'type' => 'text',
                 'default' => '@global-border-width',
-                'placeholder' => 'z.B. 1px',
-                'help' => 'Dicke der Footer-Trennlinie.'
+                'placeholder' => self::t('card_card_default_header_border_width_placeholder'),
+                'help' => self::t('card_card_default_footer_border_width_help')
             ],
             'card-default-hover-background' => [
-                'label' => 'Hover Hintergrund (Standard Card)',
+                'label' => self::t('card_card_default_hover_background_label'),
                 'type' => 'select',
                 'default' => '@global-background',
                 'options' => $colorOptions,
-                'help' => 'Hintergrund, wenn die Karte gehovert wird.'
+                'help' => self::t('card_card_default_hover_background_help')
             ],
             'card-default-hover-box-shadow' => [
-                'label' => 'Hover Schatten (Standard Card)',
+                'label' => self::t('card_card_default_hover_box_shadow_label'),
                 'type' => 'text',
                 'default' => '@global-large-box-shadow',
-                'placeholder' => 'z.B. @global-large-box-shadow',
-                'help' => 'Schatten beim Hover.'
+                'placeholder' => self::t('card_card_default_hover_box_shadow_placeholder'),
+                'help' => self::t('card_card_default_hover_box_shadow_help')
             ],
             'card-primary-hover-background' => [
-                'label' => 'Hover Hintergrund (Primary Card)',
+                'label' => self::t('card_card_primary_hover_background_label'),
                 'type' => 'select',
                 'default' => '@global-primary-background',
                 'options' => $colorOptions,
-                'help' => 'Hover-Hintergrund für Primary-Karten.'
+                'help' => self::t('card_card_primary_hover_background_help')
             ],
             'card-secondary-hover-background' => [
-                'label' => 'Hover Hintergrund (Secondary Card)',
+                'label' => self::t('card_card_secondary_hover_background_label'),
                 'type' => 'select',
                 'default' => '@global-secondary-background',
                 'options' => $colorOptions,
-                'help' => 'Hover-Hintergrund für Secondary-Karten.'
+                'help' => self::t('card_card_secondary_hover_background_help')
             ],
             'card-badge-border-radius' => [
-                'label' => 'Badge Rundung',
+                'label' => self::t('card_card_badge_border_radius_label'),
                 'type' => 'text',
                 'default' => '500px',
-                'placeholder' => 'z.B. 500px',
-                'help' => 'Macht Badges eher rund oder eckig.'
+                'placeholder' => self::t('card_card_badge_border_radius_placeholder'),
+                'help' => self::t('card_card_badge_border_radius_help')
             ],
             'card-badge-text-transform' => [
-                'label' => 'Badge Textstil',
+                'label' => self::t('card_card_badge_text_transform_label'),
                 'type' => 'select',
                 'default' => 'uppercase',
                 'options' => [
-                    'uppercase' => 'Grossbuchstaben',
+                    'uppercase' => self::t('opt_uppercase'),
                     'none' => 'Normal',
-                    'lowercase' => 'Kleinbuchstaben',
-                    'capitalize' => 'Wortanfang gross',
+                    'lowercase' => self::t('opt_lowercase'),
+                    'capitalize' => self::t('opt_capitalise_words'),
                 ],
-                'help' => 'Textdarstellung für Badges.'
+                'help' => self::t('card_options_help')
             ],
         ];
     }
@@ -197,7 +197,7 @@ class CardWidget extends AbstractWidget
     private function getColorOptions(): array
     {
         return [
-            '@global-background' => 'Background (Standard)',
+            '@global-background' => self::t('opt_background_default'),
             '@global-muted-background' => 'Muted Background',
             '@global-primary-background' => 'Primary',
             '@global-secondary-background' => 'Secondary',
@@ -209,8 +209,8 @@ class CardWidget extends AbstractWidget
             '@global-muted-color' => 'Muted',
             '@global-inverse-color' => 'Inverse',
             '@global-border' => 'Border',
-            '#ffffff' => 'Weiss',
-            '#000000' => 'Schwarz',
+            '#ffffff' => self::t('opt_white'),
+            '#000000' => self::t('opt_black'),
         ];
     }
 }
