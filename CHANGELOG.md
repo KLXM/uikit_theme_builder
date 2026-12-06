@@ -42,8 +42,6 @@ Abwärtskompatibel: bestehende Themes, gespeicherte Werte und das kompilierte CS
 - Inline-Skripte und -Stile der Widgets in `theme-editor-widgets.js` / `theme-editor-actions.css` ausgelagert
   (Schriftvorschau lädt jede Schrift einmal).
 - Erstelldatum und weitere Metadaten (`_meta`) bleiben beim Speichern erhalten.
-- Google-Fonts-Widget: Das alte Formular samt eingebettetem Skript ist entfallen (im Editor ohnehin nicht genutzt),
-  stattdessen ein Hinweis auf die Seite „Schriften“; gespeicherte Auswahl bleibt erhalten.
 - Editor verlustfrei: unberührte Felder (auch leere Farbfelder) werden unverändert gespeichert.
 
 ### Security
@@ -54,11 +52,16 @@ Abwärtskompatibel: bestehende Themes, gespeicherte Werte und das kompilierte CS
 - Theme-Namen und Dateizugriffe aus LESS geprüft, Eingaben von Buttons/Schatten/Farben ohne `; { } < >`,
   Icon-Namen in den Icon-Auswahlen maskiert.
 - **CSP-Nonce wie im REDAXO-Kern:** alle `<script>`/`<style>`-Ausgaben des Builders (Backend-Seiten, Frontend-Assets
-  über `TemplateHelper`, Galerie in `ThemeHelper`, Icon-Link-Widget, Extra Styles, Vorschau-Fehlerseite) tragen
+  über `TemplateHelper`, Icon-Link-Widget, Extra Styles, Vorschau-Fehlerseite) tragen
   `nonce="rex_response::getNonce()"`. Schriftnamen im Google-Fonts-Widget werden geprüft.
 
 ### Removed
 
+- `ThemeHelper::renderMediaContent()` (Medien-Galerie mit Slideshow, Masonry, Grid): undokumentiert, ungenutzt, fügte
+  CSS und JavaScript per `OUTPUT_FILTER` direkt in die Seite ein. Wer sie verwendet hat, gibt die Medien im Modul mit
+  UIkit-Komponenten (`uk-slideshow`, `uk-grid`, `uk-lightbox`) selbst aus.
+- Google-Fonts-Widget: das alte Formular samt eingebettetem Skript (im Editor nicht mehr angezeigt). Schriften werden
+  auf der Seite „Schriften“ verwaltet; die LESS-Ausgabe gespeicherter Auswahlen bleibt unverändert.
 - Toter Code (alte Schatten-Designer, Farbfeld-Hilfen, Debug-Ausgaben ins Systemlog). pickit bleibt für Fremdcode
   geladen, der Builder nutzt es nicht mehr.
 
