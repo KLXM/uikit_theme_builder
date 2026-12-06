@@ -1232,3 +1232,17 @@ uikit_theme_builder_color_js_instruction = Sättigung und Helligkeit wählen, mi
 uikit_theme_builder_color_js_invalid = Bitte die markierten Farbfelder korrigieren – der Wert ist keine gültige Farbe.
 
 uikit_theme_builder_size_js_unit = Einheit
+
+# Schatten-Designer
+uikit_theme_builder_w_shadows_designer_button = Designer
+uikit_theme_builder_w_shadows_spread = Ausdehnung (Spread)
+uikit_theme_builder_w_shadows_presets = Vorlagen
+uikit_theme_builder_w_shadows_preset_subtle = Dezent
+uikit_theme_builder_w_shadows_preset_raised = Erhöht
+uikit_theme_builder_w_shadows_preset_floating = Schwebend
+uikit_theme_builder_w_shadows_preset_pressed = Eingedrückt
+uikit_theme_builder_w_shadows_preset_none = Kein Schatten
+uikit_theme_builder_w_shadows_css_value = Wert
+uikit_theme_builder_w_shadows_complex_hint = Das Feld enthält mehrere Schatten. Der Designer bearbeitet den ersten; „Übernehmen“ ersetzt alle durch diesen.
+uikit_theme_builder_w_shadows_cancel = Abbrechen
+uikit_theme_builder_w_shadows_apply = Übernehmen

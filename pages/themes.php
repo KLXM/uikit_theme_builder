@@ -324,7 +324,9 @@ if ($func === 'delete' && !$themeActionToken->isValid()) {
 }
 
 // Theme importieren
-if ($func === 'import' && isset($_FILES['theme_file'])) {
+if ($func === 'import' && isset($_FILES['theme_file']) && !rex_csrf_token::factory('uikit-theme-import')->isValid()) {
+    echo rex_view::error(rex_i18n::msg('csrf_token_invalid'));
+} elseif ($func === 'import' && isset($_FILES['theme_file'])) {
     try {
         $importer = new UikitThemeBuilder\ThemeImporter();
         $result = $importer->importThemeFromUpload($_FILES['theme_file'], [
@@ -438,6 +440,8 @@ $raw = static fn (string $key, string ...$args): string => rex_i18n::rawMsg('uik
 
 $pageConfig = [
     'backendUrl' => rex_url::backendController(),
+    // Duplizieren: API mit CSRF-Token
+    'copyUrl' => rex_url::backendController(rex_api_uikit_theme_copy::getUrlParams(), false),
     'frontendUrl' => rex_url::frontend(),
     'previewTheme' => $previewThemeFromRequest,
     'fontPresets' => $fontPresetValues,
@@ -674,6 +678,7 @@ $content .= '<button class="uk-modal-close-default" type="button" uk-close aria-
 $content .= '<div class="uk-modal-header"><h2 class="uk-modal-title">' . $t('import_title') . '</h2></div>';
 $content .= '<div class="uk-modal-body">';
 $content .= '<form method="post" enctype="multipart/form-data" action="' . rex_url::currentBackendPage(['func' => 'import']) . '">';
+$content .= rex_csrf_token::factory('uikit-theme-import')->getHiddenField();
 $content .= '<div class="uk-margin">';
 $content .= '<label class="uk-form-label" for="theme_file">' . $t('import_file') . '</label>';
 $content .= '<div uk-form-custom="target: true" class="uk-width-1-1">';

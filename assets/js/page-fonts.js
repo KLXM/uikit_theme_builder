@@ -209,7 +209,7 @@
         form.method = 'POST';
         form.action = actionUrl;
 
-        var fields = [['func', func], ['font_family', fontFamily]];
+        var fields = [['func', func], ['font_family', fontFamily], ['_csrf_token', config.csrf || '']];
         (variants || []).forEach(function (variant) {
             fields.push(['variants[]', variant]);
         });

@@ -1015,3 +1015,66 @@ body.rex-theme-dark .utb-editor-actions .utb-btn-cancel:focus {
 .utb-var-fields > div > .uk-margin {
     margin-top: 12px;
 }
+
+/* Schatten: Vorschaufläche | Wert | Designer (js/shadow-designer.js) */
+.utb-shadow-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.utb-shadow-field .utb-shadow-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+}
+
+.utb-shadow-swatch {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 28px;
+    margin: 0 4px;
+    border-radius: 4px;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+}
+
+.utb-shadow-designer .utb-shadow-control {
+    margin-bottom: 14px;
+}
+
+.utb-shadow-designer .utb-shadow-control output {
+    margin-left: 6px;
+    font-family: SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.utb-shadow-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.utb-shadow-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    border-radius: 6px;
+    background: #f3f5f8;
+}
+
+.utb-shadow-sample {
+    width: 140px;
+    height: 90px;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.utb-shadow-css {
+    display: block;
+    padding: 8px 10px;
+    word-break: break-all;
+    white-space: normal;
+}

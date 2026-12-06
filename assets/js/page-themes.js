@@ -42,7 +42,7 @@
             return;
         }
         notify(i18n.copying, 'primary');
-        fetch(config.backendUrl + '?rex-api-call=uikit_theme_copy&theme=' + encodeURIComponent(themeName), { credentials: 'same-origin' })
+        fetch(config.copyUrl + '&theme=' + encodeURIComponent(themeName), { credentials: 'same-origin' })
             .then(function (response) {
                 return response.json();
             })

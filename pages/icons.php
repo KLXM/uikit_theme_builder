@@ -26,6 +26,12 @@ $iconActionToken = rex_csrf_token::factory('uikit-icon-actions');
 $action = rex_request('action', 'string');
 
 // Import Icons
+// Import, Hochladen, Neuaufbau verändern Dateien: nur mit gültigem CSRF-Token
+if (in_array($action, ['import', 'upload_code', 'upload', 'rebuild', 'renormalize'], true) && !$iconActionToken->isValid()) {
+    echo rex_view::error(rex_i18n::msg('csrf_token_invalid'));
+    $action = '';
+}
+
 if ($action === 'import' && rex_post('submit_import', 'boolean')) {
     if (isset($_FILES['icon_import_file']) && $_FILES['icon_import_file']['error'] === UPLOAD_ERR_OK) {
         $importer = new IconImporter();
@@ -265,10 +271,10 @@ $content .= '<section class="uk-section uk-section-small">
                 <div class="uk-width-1-1 uk-width-auto@m">
                     <div class="utb-icon-actions">
                         <div class="uk-button-group">
-                            <a href="' . rex_url::currentBackendPage(['action' => 'rebuild']) . '" class="utb-btn-primary uk-button uk-button-primary" uk-tooltip="title: ' . $addon->i18n('icons_rebuild_help') . '">
+                            <a href="' . rex_url::currentBackendPage(['action' => 'rebuild'] + $iconActionToken->getUrlParams()) . '" class="utb-btn-primary uk-button uk-button-primary" uk-tooltip="title: ' . $addon->i18n('icons_rebuild_help') . '">
                                 <span uk-icon="refresh" aria-hidden="true"></span> ' . $addon->i18n('icons_rebuild') . '
                             </a>
-                            <a href="' . rex_url::currentBackendPage(['action' => 'renormalize']) . '" class="utb-btn-primary uk-button uk-button-primary" uk-tooltip="title: ' . $addon->i18n('icons_renormalize_help') . '">
+                            <a href="' . rex_url::currentBackendPage(['action' => 'renormalize'] + $iconActionToken->getUrlParams()) . '" class="utb-btn-primary uk-button uk-button-primary" uk-tooltip="title: ' . $addon->i18n('icons_renormalize_help') . '">
                                 <span uk-icon="cog" aria-hidden="true"></span> ' . $addon->i18n('icons_renormalize') . '
                             </a>
                         </div>
@@ -309,6 +315,7 @@ $content .= '<section class="uk-section uk-section-small">
                     <div class="uk-card-body">
                         <form method="post" enctype="multipart/form-data">
                             <input type="hidden" name="action" value="upload" />
+                            ' . $iconActionToken->getHiddenField() . '
 
                             <div class="uk-grid-small" uk-grid>
                                 <div class="uk-width-1-1 uk-width-1-3@m">
@@ -361,6 +368,7 @@ $content .= '<section class="uk-section uk-section-small">
                     <div class="uk-card-body">
                         <form method="post">
                             <input type="hidden" name="action" value="upload_code" />
+                            ' . $iconActionToken->getHiddenField() . '
 
                             <div class="uk-margin">
                                 <label class="uk-form-label" for="utb-svg-code">' . $addon->i18n('icons_svg_code') . '</label>
@@ -496,6 +504,7 @@ $content .= '
         </div>
         <div class="uk-modal-body">
             <form method="post" enctype="multipart/form-data" action="' . rex_url::currentBackendPage(['action' => 'import']) . '">
+                ' . $iconActionToken->getHiddenField() . '
                 <div class="uk-margin">
                     <label class="uk-form-label" for="icon_import_file">' . $addon->i18n('icons_import_file') . '</label>
                     <div uk-form-custom="target: true" class="uk-width-1-1">

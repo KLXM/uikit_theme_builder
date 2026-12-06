@@ -179,6 +179,10 @@ class CustomIconManager
      */
     private function validateSvg(string $content): array
     {
+        if (null === SvgSanitizer::sanitize($content)) {
+            return ['valid' => false, 'message' => 'Ungültiges SVG-Format'];
+        }
+
         // XML-Validierung
         libxml_use_internal_errors(true);
         $xml = simplexml_load_string($content);
@@ -208,6 +212,9 @@ class CustomIconManager
      */
     private function normalizeSvg(string $content): string
     {
+        // Positivliste: Skripte, Event-Attribute, externe Verweise usw. entfernen (siehe SvgSanitizer)
+        $content = SvgSanitizer::sanitize($content) ?? '';
+
         // XML-Deklaration entfernen
         $content = preg_replace('/<\?xml[^?]+\?>\s*/', '', $content);
         

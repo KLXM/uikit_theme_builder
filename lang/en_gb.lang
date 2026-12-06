@@ -1232,3 +1232,17 @@ uikit_theme_builder_color_js_instruction = Choose saturation and brightness, mov
 uikit_theme_builder_color_js_invalid = Please correct the highlighted color fields – the value is not a valid color.
 
 uikit_theme_builder_size_js_unit = Unit
+
+# Shadow designer
+uikit_theme_builder_w_shadows_designer_button = Designer
+uikit_theme_builder_w_shadows_spread = Spread
+uikit_theme_builder_w_shadows_presets = Presets
+uikit_theme_builder_w_shadows_preset_subtle = Subtle
+uikit_theme_builder_w_shadows_preset_raised = Raised
+uikit_theme_builder_w_shadows_preset_floating = Floating
+uikit_theme_builder_w_shadows_preset_pressed = Pressed
+uikit_theme_builder_w_shadows_preset_none = No shadow
+uikit_theme_builder_w_shadows_css_value = Value
+uikit_theme_builder_w_shadows_complex_hint = The field contains several shadows. The designer edits the first one; “Apply” replaces all of them with it.
+uikit_theme_builder_w_shadows_cancel = Cancel
+uikit_theme_builder_w_shadows_apply = Apply

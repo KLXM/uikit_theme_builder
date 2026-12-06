@@ -7,6 +7,12 @@ class rex_api_uikit_theme_import extends rex_api_function
 {
     protected $published = false;
 
+    /** verändert Daten: nur mit gültigem CSRF-Token (Aufruf über ::getUrlParams() bzw. ::getHiddenFields()) */
+    protected function requiresCsrfProtection()
+    {
+        return true;
+    }
+
     public function execute()
     {
         \UikitThemeBuilder\ApiGuard::check(['themes']);
