@@ -1258,3 +1258,5 @@ uikit_theme_builder_w_buttons_text_transform_none = Unverändert
 uikit_theme_builder_w_buttons_text_transform_capitalize = Wortanfänge groß
 uikit_theme_builder_w_buttons_text_transform_lowercase = Kleinbuchstaben
 uikit_theme_builder_w_opt_auto_uikit = Automatisch (UIkit: {0})
+uikit_theme_builder_w_google_fonts_form_moved = Schriften werden auf der Seite „Schriften“ geladen und verwaltet.
+uikit_theme_builder_w_google_fonts_form_link = Zu den Schriften

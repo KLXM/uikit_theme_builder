@@ -726,4 +726,4 @@ $content .= '</div>';
 echo $content;
 
 $utbThemesJs = rex_path::addonAssets('uikit_theme_builder', 'js/page-themes.js');
-echo '<script src="' . rex_url::addonAssets('uikit_theme_builder', 'js/page-themes.js') . (is_file($utbThemesJs) ? '?v=' . filemtime($utbThemesJs) : '') . '"></script>';
+echo '<script src="' . rex_url::addonAssets('uikit_theme_builder', 'js/page-themes.js') . (is_file($utbThemesJs) ? '?v=' . filemtime($utbThemesJs) : '') . '" nonce="' . rex_response::getNonce() . '"></script>';

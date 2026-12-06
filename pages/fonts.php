@@ -333,4 +333,4 @@ echo '</div>'; // grid
 
 echo '</div>'; // container
 
-echo '<script src="' . rex_escape($utbAsset('js/page-fonts.js')) . '"></script>';
+echo '<script src="' . rex_escape($utbAsset('js/page-fonts.js')) . '" nonce="' . rex_response::getNonce() . '"></script>';

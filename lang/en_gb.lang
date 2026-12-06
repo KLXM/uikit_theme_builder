@@ -1258,3 +1258,5 @@ uikit_theme_builder_w_buttons_text_transform_none = None
 uikit_theme_builder_w_buttons_text_transform_capitalize = Capitalize
 uikit_theme_builder_w_buttons_text_transform_lowercase = Lowercase
 uikit_theme_builder_w_opt_auto_uikit = Automatic (UIkit: {0})
+uikit_theme_builder_w_google_fonts_form_moved = Fonts are downloaded and managed on the “Fonts” page.
+uikit_theme_builder_w_google_fonts_form_link = Go to fonts

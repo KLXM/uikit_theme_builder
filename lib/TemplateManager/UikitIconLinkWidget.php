@@ -173,9 +173,10 @@ class UikitIconLinkWidget extends RepeaterWidget
     {
         // UIKit Icon Picker JS
         $iconsJsUrl = \rex_url::addonAssets('uikit_theme_builder', 'js/uikit-icon-picker.js');
-        
+        $nonce = \rex_response::getNonce();
+
         return <<<HTML
-<script>
+<script nonce="{$nonce}">
 // UIKit Icon Picker laden und initialisieren
 (function() {
     if (typeof window.uikitIconPickerLoaded === 'undefined') {

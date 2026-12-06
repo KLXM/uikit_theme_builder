@@ -431,7 +431,7 @@ class ThemeHelper
 
     private static function getGalleryCss(): string
     {
-        return '<style>
+        return '<style nonce="' . \rex_response::getNonce() . '">
         :root { --thumb-width: 120px; --thumb-height: 80px; }
         
         /* Wrapper: Light transparency & Shadow */
@@ -526,7 +526,7 @@ class ThemeHelper
 
     private static function getGalleryScript(): string
     {
-        return '<script>
+        return '<script nonce="' . \rex_response::getNonce() . '">
         (function() {
             function initSlideshows() {
                 if (typeof UIkit === "undefined") { setTimeout(initSlideshows, 100); return; }

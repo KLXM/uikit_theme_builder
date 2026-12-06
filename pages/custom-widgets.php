@@ -20,7 +20,7 @@ echo '<link rel="stylesheet" href="' . rex_escape($utbAsset('css/backend-pages.c
 // Icon-Liste für den Icon-Picker (die Extended-Icons-Datei lädt boot.php bereits global)
 $iconBuilder = new UikitThemeBuilder\CustomIconBuilder();
 echo '<div hidden data-utb-available-icons="' . rex_escape(json_encode($iconBuilder->getAllAvailableIcons())) . '"></div>';
-echo '<script src="' . rex_escape($utbAsset('js/page-custom-widgets.js')) . '"></script>';
+echo '<script src="' . rex_escape($utbAsset('js/page-custom-widgets.js')) . '" nonce="' . rex_response::getNonce() . '"></script>';
 
 $codeSnippet = static function (string $code) use ($addon): string {
     return '<details class="utb-cw-code">'

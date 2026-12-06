@@ -29,7 +29,7 @@ $utbAsset = static function (string $file) use ($addon): string {
     return $addon->getAssetsUrl($file) . (is_file($path) ? '?v=' . filemtime($path) : '');
 };
 echo '<link rel="stylesheet" href="' . rex_escape($utbAsset('css/backend-pages.css')) . '">';
-echo '<script src="' . rex_escape($utbAsset('js/page-debug.js')) . '"></script>';
+echo '<script src="' . rex_escape($utbAsset('js/page-debug.js')) . '" nonce="' . rex_response::getNonce() . '"></script>';
 
 // Theme-Auswahl
 $content = '<div class="rex-form">';

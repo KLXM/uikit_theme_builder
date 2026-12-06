@@ -179,7 +179,7 @@ class PreviewController
 <head>
     <meta charset="utf-8">
     <title>Preview Error</title>
-    <style>
+    <style nonce="' . \rex_response::getNonce() . '">
         body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #f8f9fa; }
         .error { background: white; padding: 30px; border-radius: 8px; max-width: 500px; margin: 0 auto; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         h1 { color: #dc3545; margin-bottom: 20px; }

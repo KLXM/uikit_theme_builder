@@ -275,8 +275,10 @@ class ExtraStylesWidget extends AbstractWidget
         // JavaScript aus separater Datei laden
         $jsFile = self::assetUrl('js/extra-styles-widget.js');
         
-        return '<script src="' . $jsFile . '"></script>' .
-               '<script>extraStyleIndex = ' . $maxIndex . ';</script>';
+        $nonce = \rex_response::getNonce();
+
+        return '<script src="' . rex_escape($jsFile) . '" nonce="' . $nonce . '"></script>' .
+               '<script nonce="' . $nonce . '">extraStyleIndex = ' . (int) $maxIndex . ';</script>';
     }
 
     private function getTypeLabel(string $type): string

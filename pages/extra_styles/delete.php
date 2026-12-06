@@ -111,4 +111,4 @@ echo '<form action="' . rex_url::currentBackendPage(['func' => 'delete', 'id' =>
     . $styleSetToken->getHiddenField()
     . $fragment->parse('core/page/section.php')
     . '</form>';
-echo '<script src="' . rex_escape($utbAsset('js/page-extra-styles.js')) . '"></script>';
+echo '<script src="' . rex_escape($utbAsset('js/page-extra-styles.js')) . '" nonce="' . rex_response::getNonce() . '"></script>';

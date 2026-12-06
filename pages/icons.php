@@ -543,5 +543,5 @@ echo $fragment->parse('core/page/section.php');
 
 // Extended Icons laden (enthält ALLE Icons: UIkit Standard + Custom)
 if ($iconBuilder->hasExtendedIcons()) {
-    echo '<script src="' . rex_escape($iconBuilder->getExtendedIconsUrl()) . '"></script>';
+    echo '<script src="' . rex_escape($iconBuilder->getExtendedIconsUrl()) . '" nonce="' . rex_response::getNonce() . '"></script>';
 }

@@ -42,6 +42,8 @@ Abwärtskompatibel: bestehende Themes, gespeicherte Werte und das kompilierte CS
 - Inline-Skripte und -Stile der Widgets in `theme-editor-widgets.js` / `theme-editor-actions.css` ausgelagert
   (Schriftvorschau lädt jede Schrift einmal).
 - Erstelldatum und weitere Metadaten (`_meta`) bleiben beim Speichern erhalten.
+- Google-Fonts-Widget: Das alte Formular samt eingebettetem Skript ist entfallen (im Editor ohnehin nicht genutzt),
+  stattdessen ein Hinweis auf die Seite „Schriften“; gespeicherte Auswahl bleibt erhalten.
 - Editor verlustfrei: unberührte Felder (auch leere Farbfelder) werden unverändert gespeichert.
 
 ### Security
@@ -51,6 +53,9 @@ Abwärtskompatibel: bestehende Themes, gespeicherte Werte und das kompilierte CS
   externen Verweise, Entitäten).
 - Theme-Namen und Dateizugriffe aus LESS geprüft, Eingaben von Buttons/Schatten/Farben ohne `; { } < >`,
   Icon-Namen in den Icon-Auswahlen maskiert.
+- **CSP-Nonce wie im REDAXO-Kern:** alle `<script>`/`<style>`-Ausgaben des Builders (Backend-Seiten, Frontend-Assets
+  über `TemplateHelper`, Galerie in `ThemeHelper`, Icon-Link-Widget, Extra Styles, Vorschau-Fehlerseite) tragen
+  `nonce="rex_response::getNonce()"`. Schriftnamen im Google-Fonts-Widget werden geprüft.
 
 ### Removed
 

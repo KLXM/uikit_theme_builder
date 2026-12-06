@@ -351,7 +351,7 @@ $content .= '</div>'; // studio
 $content .= '</div>'; // page
 
 echo $content;
-echo '<script src="' . rex_escape($editorAsset('js/theme-editor-save-state.js')) . '"></script>';
-echo '<script src="' . rex_escape($editorAsset('js/theme-editor-widgets.js')) . '"></script>';
-echo '<script src="' . rex_escape($editorAsset('js/shadow-designer.js')) . '"></script>';
-echo '<script src="' . rex_escape($editorAsset('js/theme-editor-studio.js')) . '"></script>';
+echo '<script src="' . rex_escape($editorAsset('js/theme-editor-save-state.js')) . '" nonce="' . rex_response::getNonce() . '"></script>';
+echo '<script src="' . rex_escape($editorAsset('js/theme-editor-widgets.js')) . '" nonce="' . rex_response::getNonce() . '"></script>';
+echo '<script src="' . rex_escape($editorAsset('js/shadow-designer.js')) . '" nonce="' . rex_response::getNonce() . '"></script>';
+echo '<script src="' . rex_escape($editorAsset('js/theme-editor-studio.js')) . '" nonce="' . rex_response::getNonce() . '"></script>';
