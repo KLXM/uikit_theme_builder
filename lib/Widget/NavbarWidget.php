@@ -2,6 +2,8 @@
 
 namespace UikitThemeBuilder\Widget;
 
+use UikitThemeBuilder\ColorValue;
+
 /**
  * Navbar Widget - UIkit Navbar Styling
  */
@@ -144,7 +146,7 @@ class NavbarWidget extends AbstractWidget
             'navbar-nav-item-hover-color' => [
                 'label' => self::t('navbar_navbar_nav_item_hover_color_label'),
                 'type' => 'color',
-                'default' => '#005d40',
+                'default' => '',
                 'help' => self::t('navbar_navbar_nav_item_hover_color_help')
             ],
             'navbar-nav-item-padding-horizontal' => [
@@ -217,7 +219,7 @@ class NavbarWidget extends AbstractWidget
             'navbar-dropdown-nav-item-hover-color' => [
                 'label' => self::t('navbar_navbar_dropdown_nav_item_hover_color_label'),
                 'type' => 'color',
-                'default' => '#005d40',
+                'default' => '',
                 'help' => self::t('navbar_navbar_dropdown_nav_item_hover_color_help')
             ],
             'navbar-dropdown-nav-sublist-item-color' => [
@@ -247,7 +249,7 @@ class NavbarWidget extends AbstractWidget
             'navbar-nav-item-font-size' => '1rem',
             'navbar-nav-item-font-weight' => '400',
             'navbar-nav-item-font-family' => 'inherit',
-            'navbar-nav-item-hover-color' => '#005d40',
+            'navbar-nav-item-hover-color' => '',
             'navbar-nav-item-padding-horizontal' => '16px',
             'navbar-dropdown-background' => 'rgba(255, 255, 255, 0.95)',
             'navbar-dropdown-width' => '220px',
@@ -255,7 +257,7 @@ class NavbarWidget extends AbstractWidget
             'navbar-dropdown-color' => '#333333',
             'navbar-dropdown-font-size' => '0.875rem',
             'navbar-dropdown-font-weight' => '400',
-            'navbar-dropdown-nav-item-hover-color' => '#005d40'
+            'navbar-dropdown-nav-item-hover-color' => ''
         ];
     }
 
@@ -283,7 +285,7 @@ class NavbarWidget extends AbstractWidget
         $output .= '<div>';
         $output .= $this->renderFormRow(
             self::t('navbar_r_container_bg'),
-            $this->renderColorPicker('navbar-container-background', $values['navbar-container-background'] ?? $fields['navbar-container-background']['default'], ['alpha' => true]),
+            $this->renderColorPicker('navbar-container-background', $values['navbar-container-background'] ?? $fields['navbar-container-background']['default'], ['alpha' => true, 'placeholder' => self::t('color_empty_uikit')]),
             self::t('navbar_r_container_bg_help')
         );
         $output .= '</div>';
@@ -318,31 +320,28 @@ class NavbarWidget extends AbstractWidget
         // Navbar Background
         $output .= $this->renderFormRow(
             self::t('navbar_r_bg'),
-            $this->renderColorPicker('navbar-background', $values['navbar-background'] ?? $fields['navbar-background']['default'], ['alpha' => true]),
+            $this->renderColorPicker('navbar-background', $values['navbar-background'] ?? $fields['navbar-background']['default'], ['alpha' => true, 'placeholder' => self::t('color_empty_uikit')]),
             self::t('navbar_r_bg_help')
         );
         
         // Navigation Item Height
-        $value = $values['navbar-nav-item-height'] ?? $fields['navbar-nav-item-height']['default'];
-        if (is_string($value) && substr($value, -2) === 'px') {
-            $value = (int) str_replace('px', '', $value);
-        }
+        $value = (string) ($values['navbar-nav-item-height'] ?? $fields['navbar-nav-item-height']['default']);
         $output .= $this->renderFormRow(
             self::t('navbar_r_item_height'),
-            $this->renderNumberInput('navbar-nav-item-height', $value, $fields['navbar-nav-item-height']),
+            $this->navbarSize('navbar-nav-item-height', $value, $fields['navbar-nav-item-height']),
             self::t('navbar_r_item_height_help')
         );
         
         // Navigation Colors
         $output .= $this->renderFormRow(
             self::t('navbar_r_text_color'),
-            $this->renderColorPicker('navbar-nav-item-color', $values['navbar-nav-item-color'] ?? $fields['navbar-nav-item-color']['default'], ['alpha' => true]),
+            $this->renderColorPicker('navbar-nav-item-color', $values['navbar-nav-item-color'] ?? $fields['navbar-nav-item-color']['default'], ['alpha' => true, 'placeholder' => self::t('color_empty_uikit')]),
             self::t('navbar_r_text_color_help')
         );
         
         $output .= $this->renderFormRow(
             self::t('navbar_r_hover_color'),
-            $this->renderColorPicker('navbar-nav-item-hover-color', $values['navbar-nav-item-hover-color'] ?? $fields['navbar-nav-item-hover-color']['default'], ['alpha' => true]),
+            $this->renderColorPicker('navbar-nav-item-hover-color', $values['navbar-nav-item-hover-color'] ?? $fields['navbar-nav-item-hover-color']['default'], ['alpha' => true, 'placeholder' => self::t('color_empty_uikit')]),
             self::t('navbar_r_hover_color_help')
         );
         
@@ -355,7 +354,9 @@ class NavbarWidget extends AbstractWidget
         // Font Size (freie Eingabe)
         $output .= $this->renderFormRow(
             self::t('navbar_r_font_size'),
-            '<input type="text" class="uk-input uk-form-small" name="navbar-nav-item-font-size" value="' . rex_escape($values['navbar-nav-item-font-size'] ?? $fields['navbar-nav-item-font-size']['default']) . '" placeholder="' . rex_escape(self::t('navbar_r_ph_font_size')) . '">',
+            self::sizeField('navbar-nav-item-font-size', (string) ($values['navbar-nav-item-font-size'] ?? $fields['navbar-nav-item-font-size']['default']), [
+                'min' => 10, 'max' => 32, 'units' => ['rem', 'px', 'em'], 'placeholder' => self::t('navbar_r_ph_font_size'),
+            ]),
             self::t('navbar_r_font_size_help')
         );
         
@@ -374,13 +375,10 @@ class NavbarWidget extends AbstractWidget
         );
         
         // Padding
-        $paddingValue = $values['navbar-nav-item-padding-horizontal'] ?? $fields['navbar-nav-item-padding-horizontal']['default'];
-        if (is_string($paddingValue) && substr($paddingValue, -2) === 'px') {
-            $paddingValue = (int) str_replace('px', '', $paddingValue);
-        }
+        $paddingValue = (string) ($values['navbar-nav-item-padding-horizontal'] ?? $fields['navbar-nav-item-padding-horizontal']['default']);
         $output .= $this->renderFormRow(
             'Item Padding',
-            $this->renderNumberInput('navbar-nav-item-padding-horizontal', $paddingValue, $fields['navbar-nav-item-padding-horizontal']),
+            $this->navbarSize('navbar-nav-item-padding-horizontal', $paddingValue, $fields['navbar-nav-item-padding-horizontal']),
             self::t('navbar_r_item_padding_help')
         );
         
@@ -396,7 +394,7 @@ class NavbarWidget extends AbstractWidget
         $output .= '<div>';
         $output .= $this->renderFormRow(
             self::t('navbar_r_dropdown_bg'),
-            $this->renderColorPicker('navbar-dropdown-background', $values['navbar-dropdown-background'] ?? $fields['navbar-dropdown-background']['default'], ['alpha' => true]),
+            $this->renderColorPicker('navbar-dropdown-background', $values['navbar-dropdown-background'] ?? $fields['navbar-dropdown-background']['default'], ['alpha' => true, 'placeholder' => self::t('color_empty_uikit')]),
             self::t('navbar_r_dropdown_bg_help')
         );
         $output .= '</div>';
@@ -405,7 +403,7 @@ class NavbarWidget extends AbstractWidget
         $output .= '<div>';
         $output .= $this->renderFormRow(
             'Dropdown Text',
-            $this->renderColorPicker('navbar-dropdown-color', $values['navbar-dropdown-color'] ?? $fields['navbar-dropdown-color']['default'], ['alpha' => true]),
+            $this->renderColorPicker('navbar-dropdown-color', $values['navbar-dropdown-color'] ?? $fields['navbar-dropdown-color']['default'], ['alpha' => true, 'placeholder' => self::t('color_empty_uikit')]),
             self::t('navbar_r_dropdown_text_help')
         );
         $output .= '</div>';
@@ -414,7 +412,7 @@ class NavbarWidget extends AbstractWidget
         $output .= '<div>';
         $output .= $this->renderFormRow(
             'Dropdown Hover',
-            $this->renderColorPicker('navbar-dropdown-nav-item-hover-color', $values['navbar-dropdown-nav-item-hover-color'] ?? $fields['navbar-dropdown-nav-item-hover-color']['default'], ['alpha' => true]),
+            $this->renderColorPicker('navbar-dropdown-nav-item-hover-color', $values['navbar-dropdown-nav-item-hover-color'] ?? $fields['navbar-dropdown-nav-item-hover-color']['default'], ['alpha' => true, 'placeholder' => self::t('color_empty_uikit')]),
             self::t('navbar_r_dropdown_hover_help')
         );
         $output .= '</div>';
@@ -423,7 +421,7 @@ class NavbarWidget extends AbstractWidget
         $output .= '<div>';
         $output .= $this->renderFormRow(
             'Sub-Level Text',
-            $this->renderColorPicker('navbar-dropdown-nav-sublist-item-color', $values['navbar-dropdown-nav-sublist-item-color'] ?? $fields['navbar-dropdown-nav-sublist-item-color']['default'], ['alpha' => true]),
+            $this->renderColorPicker('navbar-dropdown-nav-sublist-item-color', $values['navbar-dropdown-nav-sublist-item-color'] ?? $fields['navbar-dropdown-nav-sublist-item-color']['default'], ['alpha' => true, 'placeholder' => self::t('color_empty_uikit')]),
             self::t('navbar_r_sublevel_help')
         );
         $output .= '</div>';
@@ -432,7 +430,7 @@ class NavbarWidget extends AbstractWidget
         $output .= '<div>';
         $output .= $this->renderFormRow(
             'Sub-Level Hover',
-            $this->renderColorPicker('navbar-dropdown-nav-sublist-item-hover-color', $values['navbar-dropdown-nav-sublist-item-hover-color'] ?? $fields['navbar-dropdown-nav-sublist-item-hover-color']['default'], ['alpha' => true]),
+            $this->renderColorPicker('navbar-dropdown-nav-sublist-item-hover-color', $values['navbar-dropdown-nav-sublist-item-hover-color'] ?? $fields['navbar-dropdown-nav-sublist-item-hover-color']['default'], ['alpha' => true, 'placeholder' => self::t('color_empty_uikit')]),
             self::t('navbar_r_sublevel_hover_help')
         );
         $output .= '</div>';
@@ -457,24 +455,25 @@ class NavbarWidget extends AbstractWidget
         
         // Dropdown Width & Padding
         $output .= '<div>';
-        $dropdownWidthValue = $values['navbar-dropdown-width'] ?? $fields['navbar-dropdown-width']['default'];
-        if (is_string($dropdownWidthValue) && substr($dropdownWidthValue, -2) === 'px') {
-            $dropdownWidthValue = (int) str_replace('px', '', $dropdownWidthValue);
-        }
+        $dropdownWidthValue = (string) ($values['navbar-dropdown-width'] ?? $fields['navbar-dropdown-width']['default']);
         $output .= $this->renderFormRow(
             self::t('navbar_r_dropdown_width'),
-            $this->renderNumberInput('navbar-dropdown-width', $dropdownWidthValue, $fields['navbar-dropdown-width']),
+            $this->navbarSize('navbar-dropdown-width', $dropdownWidthValue, $fields['navbar-dropdown-width']),
             self::t('navbar_r_dropdown_width_help')
         );
         
-        $dropdownPaddingValue = $values['navbar-dropdown-padding'] ?? $fields['navbar-dropdown-padding']['default'];
-        if (is_string($dropdownPaddingValue) && substr($dropdownPaddingValue, -2) === 'px') {
-            $dropdownPaddingValue = (int) str_replace('px', '', $dropdownPaddingValue);
-        }
+        $dropdownPaddingValue = (string) ($values['navbar-dropdown-padding'] ?? $fields['navbar-dropdown-padding']['default']);
         $output .= $this->renderFormRow(
             'Dropdown Padding',
-            $this->renderNumberInput('navbar-dropdown-padding', $dropdownPaddingValue, $fields['navbar-dropdown-padding']),
+            $this->navbarSize('navbar-dropdown-padding', $dropdownPaddingValue, $fields['navbar-dropdown-padding']),
             self::t('navbar_r_dropdown_padding_help')
+        );
+
+        $dropdownMarginValue = (string) ($values['navbar-dropdown-margin'] ?? $fields['navbar-dropdown-margin']['default']);
+        $output .= $this->renderFormRow(
+            $fields['navbar-dropdown-margin']['label'],
+            $this->navbarSize('navbar-dropdown-margin', $dropdownMarginValue, $fields['navbar-dropdown-margin']),
+            (string) ($fields['navbar-dropdown-margin']['help'] ?? '')
         );
         $output .= '</div>';
         
@@ -484,72 +483,6 @@ class NavbarWidget extends AbstractWidget
         $output .= '</div>';
 
         return $output;
-    }
-
-    /**
-     * Rendert ein Input-Feld das sowohl Farben als auch Text (rgba) akzeptiert.
-     * Aktuell ungenutzt (renderForm() nutzt durchgehend renderColorPicker()).
-     */
-    private function renderColorOrTextInput(string $name, string $value): string
-    {
-        $id = 'colorinput-' . str_replace(['[', ']', '.'], ['-', '-', '-'], $name) . '-' . uniqid();
-        
-        $output = '<div class="uk-position-relative">';
-        
-        // Text-Input für direkten Wert
-        $output .= '<input type="text" name="' . rex_escape($name) . '" id="' . $id . '-input" value="' . rex_escape($value) . '" class="uk-input" placeholder="z.B. rgba(255, 255, 255, 0.95) oder #ffffff">';
-        
-        // Native Color Picker Button rechts im Input
-        $output .= '<input type="color" id="' . $id . '-color" value="' . $this->extractHexColor($value) . '" class="uk-position-absolute uk-position-center-right" style="right: 5px; height: 30px; width: 30px; padding: 0; border: none; border-radius: 3px; cursor: pointer;" title="Farbwähler öffnen">';
-        
-        $output .= '</div>';
-        
-        // JavaScript für Synchronisation
-        $output .= '<script>';
-        $output .= 'document.addEventListener("DOMContentLoaded", function() {';
-        $output .= '  const textInput = document.getElementById("' . $id . '-input");';
-        $output .= '  const colorInput = document.getElementById("' . $id . '-color");';
-        
-        // Color Input ändert Text Input
-        $output .= '  colorInput.addEventListener("input", function() {';
-        $output .= '    textInput.value = this.value;';
-        $output .= '    textInput.dispatchEvent(new Event("input"));';
-        $output .= '  });';
-        
-        // Text Input versucht Color Input zu aktualisieren
-        $output .= '  textInput.addEventListener("input", function() {';
-        $output .= '    const value = this.value.trim();';
-        $output .= '    if (value.match(/^#[0-9A-Fa-f]{6}$/)) {';
-        $output .= '      colorInput.value = value;';
-        $output .= '    }';
-        $output .= '  });';
-        
-        $output .= '});';
-        $output .= '</script>';
-        
-        return $output;
-    }
-    
-    /**
-     * Extrahiert eine HEX-Farbe aus verschiedenen Farbformaten
-     */
-    private function extractHexColor(string $value): string
-    {
-        // Bereits HEX-Format
-        if (preg_match('/^#[0-9A-Fa-f]{6}$/', $value)) {
-            return $value;
-        }
-        
-        // RGB/RGBA Format extrahieren
-        if (preg_match('/rgba?\((\d+),\s*(\d+),\s*(\d+)/', $value, $matches)) {
-            $r = (int)$matches[1];
-            $g = (int)$matches[2];
-            $b = (int)$matches[3];
-            return sprintf("#%02x%02x%02x", $r, $g, $b);
-        }
-        
-        // Fallback
-        return '#ffffff';
     }
 
     /**
@@ -557,69 +490,39 @@ class NavbarWidget extends AbstractWidget
      */
     private function renderFontSelect(string $name, string $value, array $options): string
     {
-        $previewId = 'font-preview-' . str_replace(['-', '_'], '', $name);
         
         $output = '<select name="' . \rex_escape($name) . '" class="uk-select">';
+        // gespeicherter Wert, den die Liste nicht kennt: erhalten (siehe AbstractWidget::renderSelectInput)
+        if ('' !== $value && !in_array($value, array_map('strval', array_keys($options)), true)) {
+            $output .= '<option value="' . \rex_escape($value) . '" selected>' . \rex_escape(self::t('opt_current_value', $value)) . '</option>';
+        }
         foreach ($options as $optValue => $optLabel) {
             $selected = ($optValue === $value) ? ' selected' : '';
             $output .= '<option value="' . \rex_escape($optValue) . '"' . $selected . '>' . \rex_escape($optLabel) . '</option>';
         }
         $output .= '</select>';
         
-        // Preview-Element
-        $output .= '<div id="' . $previewId . '" class="uk-margin-small-top uk-padding-small uk-background-muted uk-border-rounded" style="min-height: 60px; display: flex; align-items: center; justify-content: center;">';
-        $output .= '<span class="font-preview-text" style="font-size: 18px; transition: font-family 0.3s ease;">The quick brown fox jumps over the lazy dog</span>';
-        $output .= '</div>';
-        
-        // JavaScript für Live-Preview
-        $output .= '<script>';
-        $output .= '(function() {';
-        $output .= '  const select = document.querySelector(\'select[name="' . $name . '"]\');';
-        $output .= '  const preview = document.getElementById(\'' . $previewId . '\').querySelector(\'.font-preview-text\');';
-        $output .= '  const systemFonts = [';
-        $output .= '    \'Arial\', \'Verdana\', \'Helvetica\', \'Tahoma\', \'Trebuchet MS\',';
-        $output .= '    \'Times New Roman\', \'Times\', \'Georgia\', \'Garamond\',';
-        $output .= '    \'Courier New\', \'Courier\', \'Monaco\', \'Consolas\',';
-        $output .= '    \'system-ui\', \'BlinkMacSystemFont\', \'-apple-system\', \'Segoe UI\',';
-        $output .= '    \'Roboto\', \'Ubuntu\', \'Cantarell\', \'Helvetica Neue\',';
-        $output .= '    \'Palatino\', \'Bookman\', \'Comic Sans MS\', \'Arial Black\', \'Impact\',';
-        $output .= '    \'sans-serif\', \'serif\', \'monospace\', \'cursive\', \'fantasy\'';
-        $output .= '  ];';
-        $output .= '  function extractFirstFont(fontFamily) {';
-        $output .= '    if (!fontFamily) return \'\';';
-        $output .= '    const cleaned = fontFamily.replaceAll(\'"\', \'\').replaceAll("\'", \'\').trim();';
-        $output .= '    return cleaned.split(\',\')[0].trim();';
-        $output .= '  }';
-        $output .= '  function isSystemFont(fontName) {';
-        $output .= '    return systemFonts.some(sf => sf.toLowerCase() === fontName.toLowerCase());';
-        $output .= '  }';
-        $output .= '  function updatePreview() {';
-        $output .= '    const fullFont = select.value;';
-        $output .= '    const firstFont = extractFirstFont(fullFont);';
-        $output .= '    if (firstFont && firstFont !== \'inherit\') {';
-        $output .= '      preview.style.fontFamily = fullFont;';
-        $output .= '      if (!isSystemFont(firstFont)) {';
-        // NIE live fonts.googleapis.com kontaktieren - nur lokal bereits heruntergeladene Fonts
-        // (siehe GoogleFontsManager). Fehlt die lokale Datei, bleibt es beim Fallback-Stack.
-        $output .= '        const link = document.createElement(\'link\');';
-        $output .= '        link.rel = \'stylesheet\';';
-        $output .= '        link.href = ' . json_encode(\rex_url::addonAssets('uikit_theme_builder', 'fonts/')) . ' + firstFont.replace(/[^a-zA-Z0-9_-]/g, \'_\') + \'.css\';';
-        $output .= '        document.head.appendChild(link);';
-        $output .= '      }';
-        $output .= '    } else {';
-        $output .= '      preview.style.fontFamily = \'\';';
-        $output .= '    }';
-        $output .= '  }';
-        $output .= '  if (select) {';
-        $output .= '    select.addEventListener(\'change\', updatePreview);';
-        $output .= '    updatePreview();';
-        $output .= '  }';
-        $output .= '})();';
-        $output .= '</script>';
+        // Vorschau der Schrift (assets/js/theme-editor-widgets.js)
+        $output .= '<div class="utb-font-preview" data-utb-font-preview="' . rex_escape($name) . '" data-utb-font-css="' . rex_escape(\rex_url::addonAssets('uikit_theme_builder', 'fonts/')) . '">'
+                . '<span class="font-preview-text">The quick brown fox jumps over the lazy dog</span></div>';
         
         return $output;
     }
 
+
+    /**
+     * Größenfeld (Regler, Wert, Einheit) – gespeicherte Werte bleiben unverändert, auch rem oder @variable
+     *
+     * @param array<string, mixed> $field
+     */
+    private function navbarSize(string $name, string $value, array $field): string
+    {
+        if (is_numeric($value)) {
+            $value .= 'px';
+        }
+
+        return self::sizeField($name, $value, ['min' => $field['min'] ?? 0, 'max' => $field['max'] ?? 200, 'units' => ['px', 'rem', 'em']]);
+    }
 
     public function processFormData(array $formData): array
     {
@@ -636,11 +539,13 @@ class NavbarWidget extends AbstractWidget
                 
                 // Bei Number-Feldern px anhängen, Text/Color-Felder direkt verwenden
                 if ($field['type'] === 'number') {
-                    $numValue = (int) $value;
-                    $numValue = max($field['min'], min($field['max'], $numValue));
-                    $processed[$key] = $numValue . 'px';
+                    // Zahl = px (auf min/max begrenzt), Zahl mit Einheit oder Ausdruck; ungültig = Standard
+                    $processed[$key] = self::normalizeSize($value, (float) $field['min'], (float) $field['max']) ?? $field['default'] . 'px';
+                } elseif ('color' === $field['type'] && '' !== $value && !ColorValue::isValid($value)) {
+                    // ungültige Farbe: Standardwert statt Fehler beim Kompilieren
+                    $processed[$key] = $field['default'];
                 } else {
-                    // Text und Color-Felder direkt verwenden
+                    // Text und Color-Felder direkt verwenden (leer = UIkit-Standard)
                     $processed[$key] = $value;
                 }
             } else {
@@ -683,8 +588,8 @@ class NavbarWidget extends AbstractWidget
                 
                 if ($field['type'] === 'color' && !empty($value)) {
                     // Einfache Farb-Validierung
-                    if (!preg_match('/^(#[0-9A-Fa-f]{6}|rgba?\([^)]+\)|hsla?\([^)]+\))$/', $value)) {
-                        $errors[] = $field['label'] . ' muss eine gültige Farbe sein (HEX, RGB, RGBA, HSL, HSLA)';
+                    if (!ColorValue::isValid((string) $value)) {
+                        $errors[] = $field['label'] . ': ' . self::t('color_invalid');
                     }
                 }
             }

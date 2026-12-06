@@ -163,16 +163,19 @@
             debugLog('log', 'Icons vor Rendern', allIcons.length);
         }
         
+        // Namen und Kategorien stammen auch aus hochgeladenen Icons: immer maskieren
+        const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
         // Icons Grid HTML
         let iconsHtml = '';
         allIcons.forEach(icon => {
             const badge = icon.source === 'custom' ? '<span class="uk-badge uk-badge-success" style="position: absolute; top: 5px; right: 5px; font-size: 9px;">Custom</span>' : '';
             iconsHtml += `
-                <div class="icon-item" data-icon="${icon.name}" data-category="${icon.category}" 
+                <div class="icon-item" data-icon="${esc(icon.name)}" data-category="${esc(icon.category)}" 
                      style="position: relative; display: inline-block; width: 90px; padding: 15px; text-align: center; cursor: pointer; border: 1px solid #e5e5e5; margin: 5px; transition: all 0.3s; background: white;">
                     ${badge}
-                    <span uk-icon="icon: ${icon.name}; ratio: 2"></span>
-                    <div style="font-size: 10px; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${icon.name}</div>
+                    <span uk-icon="icon: ${esc(icon.name)}; ratio: 2"></span>
+                    <div style="font-size: 10px; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${esc(icon.name)}</div>
                 </div>
             `;
         });
@@ -182,7 +185,7 @@
         Object.keys(categories).sort().forEach(cat => {
             const count = categories[cat];
             const label = cat.charAt(0).toUpperCase() + cat.slice(1);
-            categoryBtns += `<button type="button" class="uk-button uk-button-small uk-button-default uk-margin-small-left" data-cat="${cat}">${label} (${count})</button>`;
+            categoryBtns += `<button type="button" class="uk-button uk-button-small uk-button-default uk-margin-small-left" data-cat="${esc(cat)}">${esc(label)} (${count})</button>`;
         });
         
         modal.innerHTML = `

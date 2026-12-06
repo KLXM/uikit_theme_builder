@@ -36,7 +36,7 @@ class ComponentsWidget extends AbstractWidget
             'offcanvas-bar-width' => '270px',
             'offcanvas-bar-width-s' => '350px',
             'offcanvas-bar-background' => '@global-secondary-background',
-            'offcanvas-bar-color' => '@global-inverse-color'
+            'offcanvas-bar-color-mode' => 'light'
         ];
     }
 
@@ -97,11 +97,15 @@ class ComponentsWidget extends AbstractWidget
                 'default' => '@global-secondary-background',
                 'options' => $colorOptions
             ],
-            'offcanvas-bar-color' => [
-                'label' => self::t('components_offcanvas_bar_color_label'),
+            // früher „offcanvas-bar-color“ – UIkit steuert die Textfarbe über den Farbmodus
+            'offcanvas-bar-color-mode' => [
+                'label' => self::t('components_offcanvas_bar_color_mode_label'),
                 'type' => 'select',
-                'default' => '@global-inverse-color',
-                'options' => $colorOptions
+                'default' => 'light',
+                'options' => [
+                    'light' => self::t('components_offcanvas_mode_light'),
+                    'dark' => self::t('components_offcanvas_mode_dark'),
+                ]
             ]
         ];
     }
@@ -124,7 +128,7 @@ class ComponentsWidget extends AbstractWidget
                 'label' => 'Offcanvas',
                 'fields' => [
                     'offcanvas-bar-width', 'offcanvas-bar-width-s',
-                    'offcanvas-bar-background', 'offcanvas-bar-color'
+                    'offcanvas-bar-background', 'offcanvas-bar-color-mode'
                 ]
             ]
         ];
@@ -172,23 +176,7 @@ class ComponentsWidget extends AbstractWidget
         
         $output .= '</ul>';
         
-        // JavaScript für rex:ready Event bei Tab-Wechsel
-        $output .= '<script>
-        (function() {
-            if (typeof UIkit !== "undefined") {
-                document.addEventListener("DOMContentLoaded", function() {
-                    const tabs = document.querySelectorAll("[uk-tab]");
-                    tabs.forEach(function(tabElement) {
-                        UIkit.util.on(tabElement, "shown", function() {
-                            if (typeof jQuery !== "undefined") {
-                                jQuery(document).trigger("rex:ready");
-                            }
-                        });
-                    });
-                });
-            }
-        })();
-        </script>';
+
 
         return $output;
     }

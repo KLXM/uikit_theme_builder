@@ -2,6 +2,8 @@
 
 namespace UikitThemeBuilder\Widget;
 
+use UikitThemeBuilder\ColorValue;
+
 /**
  * Colors Widget - UIkit Standard Farben
  */
@@ -114,7 +116,7 @@ class ColorsWidget extends AbstractWidget
             'global-muted-color' => '#9ca5b2',            // $color-a (Muted Grey)
             'global-link-color' => '#4b9ad9',             // $color-b (Link Blue)
             'global-link-hover-color' => '#3a82c4',       // Dunklerer Blue
-            'global-background' => '#f3f6fb',             // $color-a-lighter (Body Background)
+            'global-background' => '#ffffff',             // Seitenhintergrund weiß wie UIkit (vorher gleich Muted Background)
             'global-muted-background' => '#f3f6fb',       // $color-a-lighter
             'global-border' => '#dfe3e9'                  // $color-a-light (Borders)
         ];
@@ -127,72 +129,72 @@ class ColorsWidget extends AbstractWidget
         $html = '<div class="uk-grid-small" uk-grid>';
         
         // Theme Farben
-        $html .= '<div class="uk-width-1-2@m">';
+        $html .= '<div class="uk-width-1-1">';
         $html .= '<h4>' . htmlspecialchars(self::t('colors_group_theme')) . '</h4>';
         
         $html .= $this->renderFormRow(
             'Primary',
-            $this->renderColorPicker('global-primary-background', $values['global-primary-background']),
+            $this->colorPickerFor('global-primary-background', $values['global-primary-background']),
             self::t('colors_global_primary_background_help')
         );
         
         $html .= $this->renderFormRow(
             'Secondary',
-            $this->renderColorPicker('global-secondary-background', $values['global-secondary-background']),
+            $this->colorPickerFor('global-secondary-background', $values['global-secondary-background']),
             self::t('colors_global_secondary_background_help')
         );
         
         $html .= $this->renderFormRow(
             'Success',
-            $this->renderColorPicker('global-success-background', $values['global-success-background']),
+            $this->colorPickerFor('global-success-background', $values['global-success-background']),
             self::t('colors_global_success_background_help')
         );
         
         $html .= $this->renderFormRow(
             'Warning',
-            $this->renderColorPicker('global-warning-background', $values['global-warning-background']),
+            $this->colorPickerFor('global-warning-background', $values['global-warning-background']),
             self::t('colors_global_warning_background_help')
         );
         
         $html .= $this->renderFormRow(
             'Danger',
-            $this->renderColorPicker('global-danger-background', $values['global-danger-background']),
+            $this->colorPickerFor('global-danger-background', $values['global-danger-background']),
             self::t('colors_global_danger_background_help')
         );
         
         $html .= '</div>';
         
         // Text & Link Farben
-        $html .= '<div class="uk-width-1-2@m">';
+        $html .= '<div class="uk-width-1-1">';
         $html .= '<h4>' . htmlspecialchars(self::t('colors_group_text')) . '</h4>';
         
         $html .= $this->renderFormRow(
             'Text Color',
-            $this->renderColorPicker('global-color', $values['global-color']),
+            $this->colorPickerFor('global-color', $values['global-color']),
             self::t('colors_global_color_help')
         );
         
         $html .= $this->renderFormRow(
             'Emphasis Color',
-            $this->renderColorPicker('global-emphasis-color', $values['global-emphasis-color']),
+            $this->colorPickerFor('global-emphasis-color', $values['global-emphasis-color']),
             self::t('colors_emphasis_help')
         );
         
         $html .= $this->renderFormRow(
             'Muted Color',
-            $this->renderColorPicker('global-muted-color', $values['global-muted-color']),
+            $this->colorPickerFor('global-muted-color', $values['global-muted-color']),
             self::t('colors_muted_help')
         );
         
         $html .= $this->renderFormRow(
             'Link Color',
-            $this->renderColorPicker('global-link-color', $values['global-link-color']),
+            $this->colorPickerFor('global-link-color', $values['global-link-color']),
             self::t('colors_link_help')
         );
         
         $html .= $this->renderFormRow(
             'Link Hover',
-            $this->renderColorPicker('global-link-hover-color', $values['global-link-hover-color']),
+            $this->colorPickerFor('global-link-hover-color', $values['global-link-hover-color']),
             self::t('colors_link_hover_help')
         );
         
@@ -201,7 +203,7 @@ class ColorsWidget extends AbstractWidget
         
         $html .= $this->renderFormRow(
             'Background',
-            $this->renderColorPicker('global-background', $values['global-background']),
+            $this->colorPickerFor('global-background', $values['global-background']),
             self::t('colors_background_help')
         );
         
@@ -215,13 +217,13 @@ class ColorsWidget extends AbstractWidget
         
         $html .= $this->renderFormRow(
             'Muted Background',
-            $this->renderColorPicker('global-muted-background', $mutedBgColor) . $mutedBgWarning,
+            $this->colorPickerFor('global-muted-background', $mutedBgColor) . $mutedBgWarning,
             self::t('colors_muted_background_help')
         );
         
         $html .= $this->renderFormRow(
             'Border Color',
-            $this->renderColorPicker('global-border', $values['global-border']),
+            $this->colorPickerFor('global-border', $values['global-border']),
             self::t('colors_border_help')
         );
         
@@ -289,6 +291,17 @@ class ColorsWidget extends AbstractWidget
         return $html;
     }
     
+    /** Farbfeld mit dem Standardwert als Platzhalter (leer = Standard) */
+    private function colorPickerFor(string $key, string $value): string
+    {
+        $default = $this->getDefaultValues()[$key] ?? '';
+
+        return $this->renderColorPicker($key, $value, [
+            'placeholder' => '' !== $default ? self::t('var_uikit_default', $default) : '',
+            'clear_title' => self::t('color_clear_default'),
+        ]);
+    }
+
     public function processFormData(array $formData): array
     {
         $processed = [];
@@ -319,7 +332,7 @@ class ColorsWidget extends AbstractWidget
             if (isset($formData[$key])) {
                 $color = trim($formData[$key]);
                 if (!$this->isValidColor($color)) {
-                    $errors[$key] = 'Ungültiges Farbformat. Verwende HEX (#RRGGBB), RGB(A) oder HSL(A).';
+                    $errors[$key] = self::t('color_invalid');
                 }
             }
         }
@@ -335,8 +348,8 @@ class ColorsWidget extends AbstractWidget
      */
     private function calculateContrast(string $color1, string $color2): float
     {
-        $rgb1 = $this->hexToRgb($color1);
-        $rgb2 = $this->hexToRgb($color2);
+        $rgb1 = $this->toRgb($color1);
+        $rgb2 = $this->toRgb($color2);
         
         if (!$rgb1 || !$rgb2) {
             return 21.0; // Bei Fehler maximalen Kontrast annehmen
@@ -352,30 +365,16 @@ class ColorsWidget extends AbstractWidget
     }
     
     /**
-     * Konvertiert HEX-Farbe zu RGB-Array
-     * @param string $hex HEX-Farbe (mit oder ohne #)
-     * @return array|null [r, g, b] oder null bei Fehler
+     * Farbe als [r, g, b] (0–255) für Kontrast und Sättigung; null bei LESS-Ausdrücken
+     * (deren Wert steht erst beim Kompilieren fest)
      */
-    private function hexToRgb(string $hex): ?array
+    private function toRgb(string $color): ?array
     {
-        $hex = ltrim($hex, '#');
-        
-        // Nur 6-stellige HEX-Codes (ohne Alpha)
-        if (strlen($hex) === 8) {
-            $hex = substr($hex, 0, 6);
-        }
-        
-        if (strlen($hex) !== 6) {
-            return null;
-        }
-        
-        return [
-            hexdec(substr($hex, 0, 2)),
-            hexdec(substr($hex, 2, 2)),
-            hexdec(substr($hex, 4, 2))
-        ];
+        $rgba = ColorValue::toRgba($color);
+
+        return null === $rgba ? null : array_slice($rgba, 0, 3);
     }
-    
+
     /**
      * Berechnet relative Luminanz nach WCAG 2.1
      * @param array $rgb [r, g, b] Werte 0-255
@@ -398,7 +397,7 @@ class ColorsWidget extends AbstractWidget
      */
     private function isVibrantColor(string $color): bool
     {
-        $rgb = $this->hexToRgb($color);
+        $rgb = $this->toRgb($color);
         if (!$rgb) {
             return false;
         }
@@ -425,39 +424,12 @@ class ColorsWidget extends AbstractWidget
         return ($s > 0.4 && $l < 0.9) || $l < 0.6;
     }
     
-    /**
-     * Validiert verschiedene Farbformate (HEX, RGB, RGBA, HSL, HSLA)
-     */
+    /** Jede CSS-Farbe, Farbname oder LESS-Ausdruck (siehe ColorValue) */
     private function isValidColor(string $color): bool
     {
-        // HEX Format: #RRGGBB oder #RRGGBBAA
-        if (preg_match('/^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/', $color)) {
-            return true;
-        }
-        
-        // RGB Format: rgb(r, g, b)
-        if (preg_match('/^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$/', $color)) {
-            return true;
-        }
-        
-        // RGBA Format: rgba(r, g, b, a)
-        if (preg_match('/^rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*(0|1|0?\.\d+)\s*\)$/', $color)) {
-            return true;
-        }
-        
-        // HSL Format: hsl(h, s%, l%)
-        if (preg_match('/^hsl\(\s*\d{1,3}\s*,\s*\d{1,3}%\s*,\s*\d{1,3}%\s*\)$/', $color)) {
-            return true;
-        }
-        
-        // HSLA Format: hsla(h, s%, l%, a)
-        if (preg_match('/^hsla\(\s*\d{1,3}\s*,\s*\d{1,3}%\s*,\s*\d{1,3}%\s*,\s*(0|1|0?\.\d+)\s*\)$/', $color)) {
-            return true;
-        }
-        
-        return false;
+        return ColorValue::isValid($color);
     }
-    
+
     public function generateLessVariables(array $data): array
     {
         // Farben bereinigen: Alpha-Kanal entfernen wenn vorhanden

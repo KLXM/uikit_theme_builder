@@ -56,7 +56,8 @@ class ThemeImporter
             $this->validateImportData($data);
 
             // Theme-Name vorbereiten
-            $themeName = $data['theme']['name'];
+            // Name aus der Importdatei bereinigen (keine Pfadbestandteile)
+            $themeName = self::sanitizeThemeName((string) $data['theme']['name']);
             if ($options['auto_rename']) {
                 $themeName = $this->ensureUniqueThemeName($themeName);
             }
@@ -112,7 +113,7 @@ class ThemeImporter
                 'style_set_mapping' => $styleSetMapping,
             ];
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->error($e->getMessage());
             
             return [

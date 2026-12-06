@@ -192,7 +192,7 @@
     }
 
     function buildInsertHtml(icon, iconSize) {
-        var iconName = icon.name;
+        var iconName = escapeHtml(icon.name);
         var size = normalizeIconSize(iconSize);
         var baseStyle = 'display:inline-flex;align-items:center;vertical-align:middle;line-height:1;font-size:' + size + 'em;';
 

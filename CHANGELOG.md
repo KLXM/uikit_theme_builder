@@ -1,6 +1,9 @@
 # Changelog
 
-## [Unreleased]
+## [2.12.0] – 2026-12-06
+
+Abwärtskompatibel: bestehende Themes, gespeicherte Werte und das kompilierte CSS bleiben unverändert
+(Speichern ohne Änderung erzeugt dasselbe Theme).
 
 ### Added
 
@@ -16,6 +19,18 @@
   Fontsource oder Google Fonts). Schriften-Liste zeigt Quelle, Version, Lizenz und Zeichensätze.
 - Theme-Übersicht: Verwendung (Domains, Backend, „Nicht zugewiesen“), Datum im Format der Backend-Sprache,
   beschriftete Aktionen.
+- **Farbfelder mit Coloris** (lokal, MIT, `assets/vendor/coloris`) statt pickit: alle CSS-Farbschreibweisen
+  (#hex mit 3/4/6/8 Stellen, rgb/hsl auch in Leerzeichen-Schreibweise, hwb, lab, lch, oklab, oklch, color(), Namen),
+  LESS-Ausdrücke (`@variable`, `darken(…)`), Theme-Farben als Muster. Felder lassen sich leeren (= Standard, im
+  Platzhalter angezeigt), ungültige Werte werden markiert und nicht gespeichert. Neue Klasse `ColorValue` prüft und
+  wandelt für LESS um (moderne Schreibweisen → sRGB).
+- **Größenfelder** mit Schieberegler, Wert und Einheit (px/rem/em/%, Umrechnung beim Wechsel, Pfeiltasten);
+  freie Werte wie `calc(…)` oder `@global-gutter` bleiben möglich.
+- **Schatten-Designer** neu: ein gemeinsamer Dialog mit Vorschau, Vorlagen, Inset und Spread; erkennt `drop-shadow()`,
+  ändert beim Öffnen nichts.
+- Neue Einstellungen mit Wirkung in UIkit: Grundschriftstärke (`base-body-font-weight`), Off-Canvas hell/dunkel,
+  Abstand des Navbar-Dropdowns, Rundung der Buttons (als Hook, nur wenn gesetzt), Rundung von `.uk-border-rounded`.
+- Buttons: Schreibweise als Auswahl, „Automatisch (UIkit: …)“ für Hover-Farben.
 
 ### Changed
 
@@ -23,6 +38,38 @@
 - Kein Inline-JavaScript mehr in den Seiten: Skripte liegen unter `assets/js/` (Texte per `data`-Attribut).
 - Dunkelmodus für alle Seiten (REDAXO-Einstellung und Systemeinstellung).
 - YRewrite-Domains und Extra Styles mit CSRF-Schutz.
+- Felder, die in UIkit nichts bewirkten, auf die richtigen Variablen umgestellt; Standardwerte wie in UIkit.
+- Inline-Skripte und -Stile der Widgets in `theme-editor-widgets.js` / `theme-editor-actions.css` ausgelagert
+  (Schriftvorschau lädt jede Schrift einmal).
+- Erstelldatum und weitere Metadaten (`_meta`) bleiben beim Speichern erhalten.
+- Editor verlustfrei: unberührte Felder (auch leere Farbfelder) werden unverändert gespeichert.
+- Editor verlustfrei auch für Bereiche ohne eigenes Feld: die Schriftauswahl (`google_fonts`, Seite „Schriften“) und
+  Daten aus Importen gingen beim Speichern im Editor verloren – mit der Schrift fehlte danach ihr `@import` im CSS.
+- Speichern ohne Änderung: Style-Sets behalten ihre Reihenfolge (sie bestimmt die Reihenfolge im CSS), eigenes LESS
+  behält seine Zeilenenden, die Komponentenauswahl und ein leerer Titel werden nicht neu ins Theme geschrieben.
+- Live-Vorschau lädt die Schriften des Themes vom richtigen Pfad (vorher 404).
+- Icons: Muster `[a-z0-9-]+` der Namensfelder ist in aktuellen Browsern ungültig (JS-Fehler) – jetzt `[a-z0-9\-]+`.
+
+### Security
+
+- CSRF-Schutz für Schriften, Icons (Import, Upload, Neuaufbau), Theme-Import und Theme-Kopie.
+- Hochgeladene SVG-Icons werden per Positivliste bereinigt (`SvgSanitizer`: keine Skripte, Event-Attribute,
+  externen Verweise, Entitäten).
+- Theme-Namen und Dateizugriffe aus LESS geprüft, Eingaben von Buttons/Schatten/Farben ohne `; { } < >`,
+  Icon-Namen in den Icon-Auswahlen maskiert.
+- **CSP-Nonce wie im REDAXO-Kern:** alle `<script>`/`<style>`-Ausgaben des Builders (Backend-Seiten, Frontend-Assets
+  über `TemplateHelper`, Icon-Link-Widget, Extra Styles, Vorschau-Fehlerseite) tragen
+  `nonce="rex_response::getNonce()"`. Schriftnamen im Google-Fonts-Widget werden geprüft.
+
+### Removed
+
+- `ThemeHelper::renderMediaContent()` (Medien-Galerie mit Slideshow, Masonry, Grid): undokumentiert, ungenutzt, fügte
+  CSS und JavaScript per `OUTPUT_FILTER` direkt in die Seite ein. Wer sie verwendet hat, gibt die Medien im Modul mit
+  UIkit-Komponenten (`uk-slideshow`, `uk-grid`, `uk-lightbox`) selbst aus.
+- Google-Fonts-Widget: das alte Formular samt eingebettetem Skript (im Editor nicht mehr angezeigt). Schriften werden
+  auf der Seite „Schriften“ verwaltet; die LESS-Ausgabe gespeicherter Auswahlen bleibt unverändert.
+- Toter Code (alte Schatten-Designer, Farbfeld-Hilfen, Debug-Ausgaben ins Systemlog). pickit bleibt für Fremdcode
+  geladen, der Builder nutzt es nicht mehr.
 
 ## [2.11.0] – 2026-12-05
 

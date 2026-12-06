@@ -51,28 +51,15 @@ class rex_api_uikit_theme_preview extends rex_api_function
             $themeKey = 'new_theme';
         }
 
-        // Dieselben Widgets wie im Editor (pages/editor.php)
-        $widgets = [
-            new \UikitThemeBuilder\Widget\ColorsWidget(),
-            new \UikitThemeBuilder\Widget\TypographyWidget(),
-            new \UikitThemeBuilder\Widget\FormWidget(),
-            new \UikitThemeBuilder\Widget\CardWidget(),
-            new \UikitThemeBuilder\Widget\SearchWidget(),
-            new \UikitThemeBuilder\Widget\BreakpointsWidget(),
-            new \UikitThemeBuilder\Widget\BorderWidget(),
-            new \UikitThemeBuilder\Widget\ShadowWidget(),
-            new \UikitThemeBuilder\Widget\ContainerWidget(),
-            new \UikitThemeBuilder\Widget\NavbarWidget(),
-            new \UikitThemeBuilder\Widget\ComponentsWidget(),
-            new \UikitThemeBuilder\Widget\ComponentSelectionWidget(),
-            new \UikitThemeBuilder\Widget\CustomStylesWidget(),
-            new \UikitThemeBuilder\Widget\StyleSetSelectionWidget(),
-        ];
+        $widgets = \UikitThemeBuilder\WidgetRegistry::editorWidgets();
 
-        $themeData = [];
-        foreach ($widgets as $widget) {
-            $themeData[$widget->getKey()] = $widget->processFormData($_POST);
-        }
+        // wie beim Speichern: bei bestehenden Themes keine nie gesetzten, unveränderten Standardwerte
+        $stored = 'new_theme' !== $themeKey ? (new \UikitThemeBuilder\UikitThemeBuilderManager())->loadTheme($themeKey) : null;
+        $themeData = \UikitThemeBuilder\ThemeFormData::collect(
+            $widgets,
+            $_POST,
+            is_array($stored['data'] ?? null) ? $stored['data'] : null,
+        );
         $themeData['_meta'] = ['title' => (string) rex_post('theme_title', 'string', ''), 'key' => $themeKey];
 
         $manager = new \UikitThemeBuilder\UikitThemeBuilderManager();
@@ -113,6 +100,10 @@ class rex_api_uikit_theme_preview extends rex_api_function
                 @unlink($tempFile);
             }
         }
+
+        // Schriften sind relativ zum kompilierten Theme-CSS (themes/compiled/) eingebunden – die Vorschau liegt woanders
+        $fonts = rex_url::addonAssets('uikit_theme_builder', 'fonts/');
+        $css = str_replace(['url("../../fonts/', "url('../../fonts/", 'url(../../fonts/'], ['url("' . $fonts, "url('" . $fonts, 'url(' . $fonts], $css);
 
         // Im Backend erzeugte Adressen beginnen mit "../assets/" – in einer Frontend-Seite (auch in Unterordnern)
         // brauchen sie den absoluten Pfad der Installation

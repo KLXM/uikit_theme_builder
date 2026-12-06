@@ -1,0 +1,2 @@
+Coloris 0.26.0 (@melloware/coloris, UMD-Build), MIT – https://github.com/mdbassit/Coloris
+Aktualisieren: npm pack @melloware/coloris, dist/umd/coloris.min.js und dist/coloris.min.css übernehmen.

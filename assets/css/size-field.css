@@ -1,0 +1,53 @@
+/* UIkit Theme Builder – Größenfelder: Regler | Wert | Einheit, siehe js/size-field.js */
+
+.utb-size-field {
+    display: grid;
+    grid-template-columns: minmax(80px, 1fr) 120px auto;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.utb-size-field .utb-size-input {
+    width: 100%;
+    font-family: SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.875rem;
+}
+
+.utb-size-field .utb-size-input::placeholder {
+    font-family: var(--rex-font-family, system-ui, sans-serif);
+}
+
+.utb-size-field .utb-size-unit {
+    width: auto;
+    min-width: 64px;
+    padding-right: 24px;
+}
+
+.utb-size-field .utb-size-unit-label {
+    min-width: 24px;
+    color: #6c757d;
+    font-size: 0.875rem;
+}
+
+/* leer = Standardwert: Regler zeigt den Standard blass */
+.utb-size-field.is-default .utb-size-range {
+    opacity: 0.4;
+}
+
+/* freier Ausdruck (calc(), @variable): Regler pausiert */
+.utb-size-field.is-expression .utb-size-range {
+    opacity: 0.25;
+}
+
+/* Platzhalter wie „Standard: 40px“ brauchen Platz */
+@container (max-width: 360px) {
+    .utb-size-field {
+        grid-template-columns: 1fr auto;
+    }
+
+    .utb-size-field .utb-size-range {
+        grid-column: 1 / -1;
+        order: 2;
+    }
+}

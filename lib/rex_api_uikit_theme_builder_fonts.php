@@ -51,7 +51,7 @@ class rex_api_uikit_theme_builder_fonts extends rex_api_function
                     rex_file::put($cacheFile, json_encode(['items' => $fonts]));
                     
                     $this->sendResponse(['items' => $fonts]);
-                } catch (Exception $e) {
+                } catch (\Throwable $e) {
                     rex_logger::factory()->log('warning', 'Google Fonts API error: ' . $e->getMessage());
                     // Fallback auf statische Liste
                 }
@@ -65,7 +65,7 @@ class rex_api_uikit_theme_builder_fonts extends rex_api_function
             
             $this->sendResponse(['items' => $fonts]);
 
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             rex_logger::logException($e);
             $this->sendResponse(['error' => $e->getMessage()], rex_response::HTTP_INTERNAL_ERROR);
         }

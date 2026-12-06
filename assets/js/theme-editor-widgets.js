@@ -1,5 +1,5 @@
 /**
- * UIkit Theme Builder – Theme-Editor: Hilfen für einzelne Widgets (Icon Picker, Schatten-Designer).
+ * UIkit Theme Builder – Theme-Editor: Hilfen für einzelne Widgets (Icon Picker; Schatten: shadow-designer.js).
  * Früher als Inline-Skript in pages/editor.php.
  */
 
@@ -22,279 +22,121 @@ if (window.UIkit && window.UIkit.util) {
     });
 }
 
-// Shadow Designer Widget
-document.addEventListener('DOMContentLoaded', function() {
-    // Shadow Designer öffnen
-    document.addEventListener('click', function(e) {
-        if (e.target.closest('.shadow-designer-btn')) {
-            const btn = e.target.closest('.shadow-designer-btn');
-            const target = btn.getAttribute('data-target');
-            const modal = document.getElementById('shadow-designer-' + target);
-            
-            if (modal && typeof UIkit !== 'undefined') {
-                // UIKit Modal öffnen
-                const modalInstance = UIkit.modal(modal);
-                modalInstance.show();
-                
-                // Extremen z-index setzen nach dem Öffnen
-                setTimeout(() => {
-                    modal.style.zIndex = '999999';
-                    const backdrop = modal.querySelector('.uk-modal-page') || document.querySelector('.uk-modal-page');
-                    if (backdrop) {
-                        backdrop.style.zIndex = '999998';
-                    }
-                }, 10);
-                
-                // Aktuellen Shadow-Wert parsen und Slider setzen
-                updateDesignerFromInput(target);
+/**
+ * Schriftvorschau unter Schrift-Auswahllisten (Typografie, Navbar): [data-utb-font-preview="feldname"].
+ * Lädt nur lokal vorhandene Schriften (fonts/<Name>.css), jede höchstens einmal – nie Google direkt.
+ */
+(function () {
+    'use strict';
+
+    var SYSTEM = ['arial', 'verdana', 'helvetica', 'tahoma', 'trebuchet ms', 'times new roman', 'times', 'georgia', 'garamond',
+        'courier new', 'courier', 'monaco', 'consolas', 'system-ui', 'blinkmacsystemfont', '-apple-system', 'segoe ui',
+        'roboto', 'ubuntu', 'cantarell', 'helvetica neue', 'palatino', 'bookman', 'comic sans ms', 'arial black', 'impact',
+        'sans-serif', 'serif', 'monospace', 'cursive', 'fantasy', 'inherit'];
+    var loaded = {};
+
+    function firstFont(stack) {
+        return (stack || '').replace(/["']/g, '').split(',')[0].trim();
+    }
+
+    function update(preview) {
+        var select = document.querySelector('select[name="' + preview.getAttribute('data-utb-font-preview') + '"]');
+        var text = preview.querySelector('.font-preview-text');
+        if (!select || !text) {
+            return;
+        }
+        var stack = select.value;
+        var name = firstFont(stack);
+        text.style.fontFamily = name && 'inherit' !== name ? stack : '';
+        if (name && SYSTEM.indexOf(name.toLowerCase()) === -1) {
+            var file = name.replace(/[^a-zA-Z0-9_-]/g, '_');
+            if (!loaded[file]) {
+                loaded[file] = true;
+                var link = document.createElement('link');
+                link.rel = 'stylesheet';
+                link.href = preview.getAttribute('data-utb-font-css') + file + '.css';
+                document.head.appendChild(link);
             }
         }
-    });
-    
-    // Shadow Designer Controls
-    document.addEventListener('input', function(e) {
-        if (e.target.hasAttribute('data-control')) {
-            const control = e.target.getAttribute('data-control');
-            const target = e.target.getAttribute('data-target');
-            const value = e.target.value;
-            
-            // Wert-Anzeige aktualisieren (nur für Range-Inputs)
-            if (e.target.type === 'range') {
-                const valueSpan = e.target.parentElement.querySelector('.shadow-value-' + control);
-                if (valueSpan) {
-                    const unit = control === 'opacity' ? '' : 'px';
-                    valueSpan.textContent = value + unit;
-                }
+    }
+
+    function init() {
+        var previews = document.querySelectorAll('[data-utb-font-preview]');
+        Array.prototype.forEach.call(previews, update);
+        document.addEventListener('change', function (event) {
+            if (!event.target.matches || !event.target.matches('select')) {
+                return;
             }
-            
-            // Shadow aktualisieren
-            updateShadowFromControls(target);
+            Array.prototype.forEach.call(document.querySelectorAll('[data-utb-font-preview="' + event.target.name + '"]'), update);
+        });
+    }
+
+    if ('loading' === document.readyState) {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+
+/** Komponentenauswahl: Zähler „x von y“ und „alle/keine“ (ComponentSelectionWidget) */
+(function () {
+    'use strict';
+
+    function boxes() {
+        return document.querySelectorAll('input[name="component_selection[enabled][]"]');
+    }
+
+    function count() {
+        var all = boxes();
+        var on = Array.prototype.filter.call(all, function (box) { return box.checked; }).length;
+        var counter = document.querySelector('[data-component-count]');
+        if (counter) {
+            counter.textContent = (counter.getAttribute('data-component-count-text') || '{0}/{1}').replace('{0}', on).replace('{1}', all.length);
         }
-    });
-    
-    // Separate Event-Handler für Checkboxes
-    document.addEventListener('change', function(e) {
-        if (e.target.hasAttribute('data-control') && e.target.type === 'checkbox') {
-            const target = e.target.getAttribute('data-target');
-            updateShadowFromControls(target);
+    }
+
+    function init() {
+        if (!boxes().length) {
+            return;
         }
-    });
-    
-    // Neumorphismus Preset Handler
-    document.addEventListener('click', function(e) {
-        if (e.target.closest('.neumorph-preset')) {
-            const btn = e.target.closest('.neumorph-preset');
-            const target = btn.getAttribute('data-target');
-            const preset = btn.getAttribute('data-preset');
-            applyNeumorphismPreset(target, preset);
-        }
-    });
-    
-    function updateDesignerFromInput(target) {
-        const input = document.querySelector('input[name="' + target + '"]');
-        if (!input) return;
-        
-        const value = input.value;
-        const modal = document.getElementById('shadow-designer-' + target);
-        if (!modal) return;
-        
-        // Inset-Status prüfen
-        const isInset = value.includes('inset');
-        
-        // Inset aus String entfernen für Parsing
-        const cleanValue = value.replace('inset', '').trim();
-        
-        // Grundlegende Parsing für Shadow-Werte
-        const regex = /(-?\d+)px\s+(-?\d+)px\s+(\d+)px\s+rgba?\(([^)]+)\)/;
-        const matches = cleanValue.match(regex);
-        
-        if (matches) {
-            const x = matches[1];
-            const y = matches[2];
-            const blur = matches[3];
-            
-            // Slider setzen
-            const xSlider = modal.querySelector('[data-control="x"]');
-            const ySlider = modal.querySelector('[data-control="y"]');
-            const blurSlider = modal.querySelector('[data-control="blur"]');
-            const insetCheckbox = modal.querySelector('[data-control="inset"]');
-            
-            if (xSlider) xSlider.value = x;
-            if (ySlider) ySlider.value = y;
-            if (blurSlider) blurSlider.value = blur;
-            if (insetCheckbox) insetCheckbox.checked = isInset;
-            
-            // Wert-Anzeigen aktualisieren
-            modal.querySelectorAll('[class*="shadow-value-"]').forEach(span => {
-                const control = span.className.match(/shadow-value-(\w+)/)[1];
-                const slider = modal.querySelector('[data-control="' + control + '"]');
-                if (slider) {
-                    const unit = control === 'opacity' ? '' : 'px';
-                    span.textContent = slider.value + unit;
+        document.addEventListener('click', function (event) {
+            var link = event.target.closest ? event.target.closest('[data-component-select]') : null;
+            if (!link) {
+                return;
+            }
+            event.preventDefault();
+            var on = 'all' === link.getAttribute('data-component-select');
+            Array.prototype.forEach.call(boxes(), function (box) {
+                if (box.checked !== on) {
+                    box.checked = on;
+                    box.dispatchEvent(new Event('change', { bubbles: true }));
                 }
             });
-        }
-        
-        // Preview aktualisieren
-        updateShadowFromControls(target);
-    }
-    
-    function updateShadowFromControls(target) {
-        const modal = document.getElementById('shadow-designer-' + target);
-        if (!modal) return;
-        
-        const isDropShadow = target.includes('drop_shadow');
-        
-        // Werte aus Controls sammeln
-        const x = modal.querySelector('[data-control="x"]')?.value || 0;
-        const y = modal.querySelector('[data-control="y"]')?.value || 2;
-        const blur = modal.querySelector('[data-control="blur"]')?.value || 8;
-        const color = modal.querySelector('[data-control="color"]')?.value || '#000000';
-        const opacity = modal.querySelector('[data-control="opacity"]')?.value || 0.08;
-        const inset = modal.querySelector('[data-control="inset"]')?.checked || false;
-        
-        // HEX zu RGB konvertieren
-        const rgb = hexToRgb(color);
-        
-        // Shadow-String erstellen
-        let shadowValue;
-        if (isDropShadow) {
-            shadowValue = `drop-shadow(${x}px ${y}px ${blur}px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${opacity}))`;
-        } else {
-            const insetText = inset ? 'inset ' : '';
-            shadowValue = `${insetText}${x}px ${y}px ${blur}px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${opacity})`;
-        }
-        
-        // Input aktualisieren
-        const input = document.querySelector('input[name="' + target + '"]');
-        if (input) {
-            input.value = shadowValue;
-        }
-        
-        // CSS Output aktualisieren
-        const cssOutput = modal.querySelector('.shadow-css-output');
-        if (cssOutput) {
-            if (isDropShadow) {
-                cssOutput.textContent = `filter: ${shadowValue};`;
-            } else {
-                cssOutput.textContent = `box-shadow: ${shadowValue};`;
-            }
-        }
-        
-        // Preview aktualisieren
-        const preview = document.querySelector('.shadow-preview[data-preview="' + target + '"]');
-        const designerPreview = modal.querySelector('.shadow-designer-preview');
-        
-        const previewStyle = isDropShadow ? 
-            'filter: ' + shadowValue + ';' : 
-            'box-shadow: ' + shadowValue + ';';
-            
-        if (preview) {
-            preview.style.cssText = 'width: 60px; height: 40px; background: white; border: 1px solid #ddd; ' + previewStyle;
-        }
-        if (designerPreview) {
-            designerPreview.style.cssText = 'width: 80px; height: 60px; background: white; border: 1px solid #ddd; margin: 20px auto; ' + previewStyle;
-        }
-    }
-    
-    function hexToRgb(hex) {
-        const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-        return result ? {
-            r: parseInt(result[1], 16),
-            g: parseInt(result[2], 16),
-            b: parseInt(result[3], 16)
-        } : {r: 0, g: 0, b: 0};
-    }
-    
-    function applyNeumorphismPreset(target, preset) {
-        const modal = document.getElementById('shadow-designer-' + target);
-        if (!modal) return;
-        
-        // Neumorphismus-Presets definieren
-        const presets = {
-            raised: {
-                x: 8,
-                y: 8,
-                blur: 16,
-                color: '#ffffff',
-                opacity: 0.6,
-                inset: false,
-                secondary: {
-                    x: -8,
-                    y: -8,
-                    blur: 16,
-                    color: '#000000',
-                    opacity: 0.1
-                }
-            },
-            pressed: {
-                x: 4,
-                y: 4,
-                blur: 8,
-                color: '#000000',
-                opacity: 0.15,
-                inset: true,
-                secondary: {
-                    x: -4,
-                    y: -4,
-                    blur: 8,
-                    color: '#ffffff',
-                    opacity: 0.8
-                }
-            },
-            flat: {
-                x: 0,
-                y: 0,
-                blur: 0,
-                color: '#000000',
-                opacity: 0,
-                inset: false
-            },
-            floating: {
-                x: 0,
-                y: 16,
-                blur: 32,
-                color: '#000000',
-                opacity: 0.15,
-                inset: false
-            }
-        };
-        
-        const config = presets[preset];
-        if (!config) return;
-        
-        // Controls setzen
-        const xSlider = modal.querySelector('[data-control="x"]');
-        const ySlider = modal.querySelector('[data-control="y"]');
-        const blurSlider = modal.querySelector('[data-control="blur"]');
-        const colorInput = modal.querySelector('[data-control="color"]');
-        const opacitySlider = modal.querySelector('[data-control="opacity"]');
-        const insetCheckbox = modal.querySelector('[data-control="inset"]');
-        
-        if (xSlider) xSlider.value = config.x;
-        if (ySlider) ySlider.value = config.y;
-        if (blurSlider) blurSlider.value = config.blur;
-        if (colorInput) colorInput.value = config.color;
-        if (opacitySlider) opacitySlider.value = config.opacity;
-        if (insetCheckbox) insetCheckbox.checked = config.inset;
-        
-        // Wert-Anzeigen aktualisieren
-        modal.querySelectorAll('[class*="shadow-value-"]').forEach(span => {
-            const control = span.className.match(/shadow-value-(\w+)/)[1];
-            const slider = modal.querySelector('[data-control="' + control + '"]');
-            if (slider) {
-                const unit = control === 'opacity' ? '' : 'px';
-                span.textContent = slider.value + unit;
+            count();
+        });
+        document.addEventListener('change', function (event) {
+            if ('component_selection[enabled][]' === event.target.name) {
+                count();
             }
         });
-        
-        // Für erweiterte Neumorphismus-Effekte (Dual-Shadow)
-        // Erstmal nur primary Shadow generieren
-        updateShadowFromControls(target);
-        
-        // Hinweis für Benutzer bei Dual-Shadow Presets
-        if (config.secondary && (preset === 'raised' || preset === 'pressed')) {
-            // Optional: Benachrichtigung, dass für vollständigen Neumorphismus zwei Shadow-Felder kombiniert werden sollten
-        }
+        count();
+    }
+
+    if ('loading' === document.readyState) {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+
+/** Style-Sets: gewählte Karte hervorheben (StyleSetSelectionWidget) */
+document.addEventListener('change', function (event) {
+    if (!event.target.name || event.target.name.indexOf('selected_style_sets') === -1) {
+        return;
+    }
+    var card = event.target.closest('.utb-styleset-card');
+    if (card) {
+        card.classList.toggle('uk-card-primary', event.target.checked);
+        card.classList.toggle('uk-card-default', !event.target.checked);
     }
 });

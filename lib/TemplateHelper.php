@@ -101,7 +101,7 @@ class TemplateHelper
         if (file_exists($corePath)) {
             $url = \rex_url::addonAssets('uikit_theme_builder', 'compiled_uikit/js/' . $coreFile);
             $version = filemtime($corePath);
-            $html .= '<script src="' . $url . '?v=' . $version . '"></script>' . "\n";
+            $html .= '<script src="' . $url . '?v=' . $version . '" nonce="' . \rex_response::getNonce() . '"></script>' . "\n";
         }
         
         // UIKit Icons Extended
@@ -127,7 +127,7 @@ class TemplateHelper
         if (file_exists($path)) {
             $url = \rex_url::addonAssets('uikit_theme_builder', 'compiled_uikit/js/' . $file);
             $version = filemtime($path);
-            return '<script src="' . $url . '?v=' . $version . '"></script>' . "\n";
+            return '<script src="' . $url . '?v=' . $version . '" nonce="' . \rex_response::getNonce() . '"></script>' . "\n";
         }
         
         // Fallback: Extended Icons aus assets/js/
@@ -137,7 +137,7 @@ class TemplateHelper
         if (file_exists($path)) {
             $url = \rex_url::addonAssets('uikit_theme_builder', 'js/' . $file);
             $version = filemtime($path);
-            return '<script src="' . $url . '?v=' . $version . '"></script>' . "\n";
+            return '<script src="' . $url . '?v=' . $version . '" nonce="' . \rex_response::getNonce() . '"></script>' . "\n";
         }
         
         return '';

@@ -91,7 +91,8 @@ if (rex::isBackend() && rex::getUser()) {
     // UIKit Core aus compiled_uikit (wird für Icon-Rendering benötigt)
     rex_view::addJsFile(rex_url::addonAssets('uikit_theme_builder', 'compiled_uikit/js/uikit.min.js'));
     
-    // Pickit Color (https://github.com/skerbis/pickit_color) - eigene Colorpicker-Bibliothek
+    // Pickit Color (https://github.com/skerbis/pickit_color) – für Fremdcode (PickitColorPickerWidget, data-colorpicker);
+    // die Felder des Builders nutzen Coloris (siehe unten)
     rex_view::addCssFile(rex_url::addonAssets('uikit_theme_builder', 'pickit-color/colorpicker.min.css'));
     rex_view::addJsFile(rex_url::addonAssets('uikit_theme_builder', 'pickit-color/colorpicker.min.js'));
     
@@ -99,6 +100,36 @@ if (rex::isBackend() && rex::getUser()) {
     if (str_starts_with(rex_request('page', 'string', ''), 'uikit_theme_builder')) {
         $a11y = rex_path::addonAssets('uikit_theme_builder', 'css/backend-a11y.css');
         rex_view::addCssFile(rex_url::addonAssets('uikit_theme_builder', 'css/backend-a11y.css') . (is_file($a11y) ? '?v=' . filemtime($a11y) : ''));
+
+        // Farbfelder: Coloris (MIT, lokal) – jede CSS-Farbschreibweise, leere Felder bleiben leer
+        $assetUrl = static function (string $file): string {
+            $path = rex_path::addonAssets('uikit_theme_builder', $file);
+
+            return rex_url::addonAssets('uikit_theme_builder', $file) . (is_file($path) ? '?v=' . filemtime($path) : '');
+        };
+        rex_view::addCssFile($assetUrl('vendor/coloris/coloris.min.css'));
+        rex_view::addCssFile($assetUrl('css/color-field.css'));
+        rex_view::addJsFile($assetUrl('vendor/coloris/coloris.min.js'));
+        rex_view::addJsFile($assetUrl('js/color-field.js'));
+        // Größenfelder: Schieberegler und Einheitenwahl
+        rex_view::addCssFile($assetUrl('css/size-field.css'));
+        rex_view::addJsFile($assetUrl('js/size-field.js'));
+        rex_view::setJsProperty('utbSize', ['unit' => rex_i18n::msg('uikit_theme_builder_size_js_unit')]);
+        $colorText = static fn (string $key): string => rex_i18n::msg('uikit_theme_builder_color_js_' . $key);
+        rex_view::setJsProperty('utbColor', [
+            'open' => $colorText('open'),
+            'close' => $colorText('close'),
+            'clear' => $colorText('clear'),
+            'clearA11y' => $colorText('clear_a11y'),
+            'marker' => $colorText('marker'),
+            'hue' => $colorText('hue'),
+            'alpha' => $colorText('alpha'),
+            'input' => $colorText('input'),
+            'format' => $colorText('format'),
+            'swatch' => $colorText('swatch'),
+            'instruction' => $colorText('instruction'),
+            'invalid' => $colorText('invalid'),
+        ]);
     }
 
     // UIKit Icon Picker
@@ -216,7 +247,7 @@ if (rex_request('previewtheme', 'string')) {
         $previewController = new UikitThemeBuilder\PreviewController();
         $previewController->showPreview($themeName);
         
-    } catch (Exception $e) {
+    } catch (\Throwable $e) {
         http_response_code(500);
         echo '<h1>Preview Error</h1><p>' . htmlspecialchars($e->getMessage()) . '</p>';
     }

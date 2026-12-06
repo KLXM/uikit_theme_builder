@@ -32,10 +32,64 @@ class UikitThemeBuilderManager
     }
     
     /**
+     * Gültiger Theme-Name: Buchstaben, Ziffern, _ und - (keine Pfadbestandteile).
+     * Schützt alle Datei-Operationen (JSON, CSS, temporäres LESS) vor Namen wie "../../config".
+     */
+    public static function isValidThemeName(string $themeName): bool
+    {
+        return 1 === preg_match('/^[A-Za-z0-9_-]{1,100}$/', $themeName);
+    }
+
+    /** Variablenname und -wert, die als "@name: wert;" sicher ausgegeben werden können */
+    private static function isSafeLessValue(mixed $name, mixed $value): bool
+    {
+        if (!is_scalar($value) || !preg_match('/^[A-Za-z0-9_-]+$/', (string) $name)) {
+            return false;
+        }
+        $value = trim((string) $value);
+
+        return '' !== $value && !preg_match('/[;{}\r\n]/', $value);
+    }
+
+    /**
+     * Theme-LESS darf keine Dateien des Servers lesen: @import lokaler Dateien, data-uri(), image-size() usw.
+     * würden deren Inhalt ins öffentliche CSS schreiben. Erlaubt bleiben @import von http(s)-Adressen.
+     * Administratoren dürfen alles (sie haben ohnehin Zugriff auf den Server).
+     */
+    private static function assertNoFileAccess(string $less): void
+    {
+        $user = \rex::getUser();
+        if (PHP_SAPI === 'cli' || ($user && $user->isAdmin())) {
+            return;
+        }
+        $stripped = preg_replace('~/\*.*?\*/|//[^\n]*~s', '', $less) ?? $less;
+        if (preg_match('/\b(data-uri|image-size|image-width|image-height|svg-gradient)\s*\(/i', $stripped)) {
+            throw new \RuntimeException('LESS functions that read files are not allowed (data-uri, image-size …).');
+        }
+        if (preg_match_all('/@import\s*(\([^)]*\))?\s*(url\(\s*)?["\']?([^"\')\s;]+)/i', $stripped, $imports, PREG_SET_ORDER)) {
+            foreach ($imports as $import) {
+                if (!preg_match('~^https?://~i', $import[3])) {
+                    throw new \RuntimeException('@import is only allowed for http(s) URLs.');
+                }
+            }
+        }
+    }
+
+    private static function assertThemeName(string $themeName): void
+    {
+        if (!self::isValidThemeName($themeName)) {
+            throw new \InvalidArgumentException('Invalid theme name');
+        }
+    }
+
+    /**
      * Theme kompilieren
      */
     public function compileTheme(string $themeName, array $themeData): array
     {
+        if (!self::isValidThemeName($themeName)) {
+            return ['success' => false, 'error' => 'Invalid theme name'];
+        }
         try {
             // LESS-Variablen generieren
             $lessVariables = $this->generateLessVariables($themeData);
@@ -139,7 +193,7 @@ class UikitThemeBuilderManager
                 ]
             ];
             
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             if (isset($tempLessFile) && file_exists($tempLessFile)) {
                 unlink($tempLessFile);
             }
@@ -176,20 +230,7 @@ class UikitThemeBuilderManager
         $processedKeys = [];
         
         // Widgets laden und deren generateLessVariables Methoden verwenden
-        $widgets = [
-            new \UikitThemeBuilder\Widget\ColorsWidget(),
-            new \UikitThemeBuilder\Widget\TypographyWidget(),
-            new \UikitThemeBuilder\Widget\FormWidget(),
-            new \UikitThemeBuilder\Widget\CardWidget(),
-            new \UikitThemeBuilder\Widget\SearchWidget(),
-            new \UikitThemeBuilder\Widget\BreakpointsWidget(),
-            new \UikitThemeBuilder\Widget\BorderWidget(),
-            new \UikitThemeBuilder\Widget\ShadowWidget(),
-            new \UikitThemeBuilder\Widget\ContainerWidget(),
-            new \UikitThemeBuilder\Widget\NavbarWidget(),
-            new \UikitThemeBuilder\Widget\ComponentsWidget(),
-            new \UikitThemeBuilder\Widget\ExtraStylesWidget()
-        ];
+        $widgets = WidgetRegistry::variableWidgets();
         
         foreach ($widgets as $widget) {
             $widgetKey = $widget->getKey();
@@ -271,7 +312,12 @@ class UikitThemeBuilderManager
             $lessContent .= "// {$label}\n";
             
             foreach ($vars as $varName => $value) {
-                $lessContent .= "@{$varName}: {$value};\n";
+                // leere Werte ergäben "@x: ;" (less.php bricht ab), ; { } könnten weitere Anweisungen einschleusen
+                if (!self::isSafeLessValue($varName, $value)) {
+                    continue;
+                }
+                // neuere Farbschreibweisen (hsl mit Leerzeichen, oklch(), #rrggbbaa …) für less.php umwandeln
+                $lessContent .= "@{$varName}: " . ColorValue::toLess((string) $value) . ";\n";
             }
             
             $lessContent .= "\n";
@@ -295,27 +341,26 @@ class UikitThemeBuilderManager
     {
         $customLess = '';
         
-        // WICHTIG: Alle Widgets durchgehen und deren generateLess() Methoden aufrufen
+        // Widgets mit eigenem LESS (generateLess) in fester Reihenfolge; Schlüssel aus getKey()
+        // (früher feste Schlüssel, darunter falsche: „shadow“, „border“ statt „shadows“, „borders“)
         $widgets = [
-            'colors' => new \UikitThemeBuilder\Widget\ColorsWidget(),
-            'typography' => new \UikitThemeBuilder\Widget\TypographyWidget(),
-            'form' => new \UikitThemeBuilder\Widget\FormWidget(),
-            'card' => new \UikitThemeBuilder\Widget\CardWidget(),
-            'search' => new \UikitThemeBuilder\Widget\SearchWidget(),
-            'components' => new \UikitThemeBuilder\Widget\ComponentsWidget(),
-            'navbar' => new \UikitThemeBuilder\Widget\NavbarWidget(),
-            'extra_styles' => new \UikitThemeBuilder\Widget\ExtraStylesWidget(),
-            'google_fonts' => new \UikitThemeBuilder\Widget\GoogleFontsWidget(),
-            'custom_styles' => new \UikitThemeBuilder\Widget\CustomStylesWidget(),
-            'style_sets' => new \UikitThemeBuilder\Widget\StyleSetSelectionWidget(),
-            'shadow' => new \UikitThemeBuilder\Widget\ShadowWidget(),
-            'border' => new \UikitThemeBuilder\Widget\BorderWidget(),
-            'container' => new \UikitThemeBuilder\Widget\ContainerWidget(),
-            'breakpoints' => new \UikitThemeBuilder\Widget\BreakpointsWidget(),
+            new Widget\ColorsWidget(),
+            new Widget\TypographyWidget(),
+            new Widget\FormWidget(),
+            new Widget\CardWidget(),
+            new Widget\SearchWidget(),
+            new Widget\ComponentsWidget(),
+            new Widget\NavbarWidget(),
+            new Widget\ButtonWidget(),
+            new Widget\ExtraStylesWidget(),
+            new Widget\GoogleFontsWidget(),
+            new Widget\CustomStylesWidget(),
+            new Widget\StyleSetSelectionWidget(),
         ];
-        
-        foreach ($widgets as $widgetKey => $widget) {
-            if (isset($themeData[$widgetKey]) && method_exists($widget, 'generateLess')) {
+
+        foreach ($widgets as $widget) {
+            $widgetKey = $widget->getKey();
+            if (isset($themeData[$widgetKey]) && is_array($themeData[$widgetKey]) && method_exists($widget, 'generateLess')) {
                 $widgetLess = $widget->generateLess($themeData[$widgetKey]);
                 if (!empty($widgetLess)) {
                     $widgetName = $widget->getName();
@@ -324,7 +369,7 @@ class UikitThemeBuilderManager
                 }
             }
         }
-        
+
         return $customLess;
     }
     
@@ -333,6 +378,7 @@ class UikitThemeBuilderManager
      */
     private function createTempLessFile(string $lessVariables, string $customLess, string $themeName, array $disabledComponents = []): string
     {
+        self::assertThemeName($themeName);
         $tempFile = $this->tempDir . '/theme_' . $themeName . '_' . time() . '.less';
         
         // Basis UIKit importieren
@@ -369,6 +415,8 @@ class UikitThemeBuilderManager
             $lessContent .= $customLess . "\n";
         }
         
+        self::assertNoFileAccess($lessVariables . "\n" . $customLess);
+
         file_put_contents($tempFile, $lessContent);
         
         return $tempFile;
@@ -453,6 +501,7 @@ class UikitThemeBuilderManager
      */
     private function saveCssFile(string $themeName, string $css, ?string $minCss = null): string
     {
+        self::assertThemeName($themeName);
         // Header hinzufügen
         $header = "/*\n * UIKit Theme Builder - Compiled CSS\n";
         $header .= " * Theme: {$themeName}\n";
@@ -490,20 +539,28 @@ class UikitThemeBuilderManager
      */
     public function saveTheme(string $themeName, array $themeData): bool
     {
+        self::assertThemeName($themeName);
         // Validierung: 'new_theme' ist reserviert und darf nicht verwendet werden
         if (strtolower($themeName) === 'new_theme') {
             throw new \InvalidArgumentException('Der Theme-Name "new_theme" ist reserviert und kann nicht verwendet werden.');
         }
         
+        $filename = $this->dataPath . 'themes/saved/' . $themeName . '.json';
+        // Erstelldatum beibehalten (sonst zeigte jedes Speichern ein neues „Erstellt“)
+        $created = null;
+        if (is_file($filename)) {
+            $existing = json_decode((string) file_get_contents($filename), true);
+            $created = is_array($existing) && is_string($existing['created'] ?? null) ? $existing['created'] : null;
+        }
+
         $themeInfo = [
             'name' => $themeName,
-            'created' => date('Y-m-d H:i:s'),
+            'created' => $created ?? date('Y-m-d H:i:s'),
             'modified' => time(),
             'version' => '1.0.0',
             'data' => $themeData
         ];
-        
-        $filename = $this->dataPath . 'themes/saved/' . $themeName . '.json';
+
         $success = file_put_contents($filename, json_encode($themeInfo, JSON_PRETTY_PRINT)) !== false;
         
         // Google Fonts für dieses Theme extrahieren und separat speichern
@@ -522,6 +579,9 @@ class UikitThemeBuilderManager
      */
     public function loadTheme(string $themeName): ?array
     {
+        if (!self::isValidThemeName($themeName)) {
+            return null;
+        }
         $filename = $this->dataPath . 'themes/saved/' . $themeName . '.json';
         
         if (!file_exists($filename)) {
@@ -620,6 +680,9 @@ class UikitThemeBuilderManager
      */
     public function deleteTheme(string $themeName): bool
     {
+        if (!self::isValidThemeName($themeName)) {
+            return false;
+        }
         $files = [
             $this->dataPath . 'themes/saved/' . $themeName . '.json',
             $this->dataPath . 'themes/compiled/' . $themeName . '.css',
@@ -747,7 +810,7 @@ class UikitThemeBuilderManager
             
             return $html;
             
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             \rex_logger::factory()->log('error', 'Error generating Google Fonts HTML: ' . $e->getMessage(), [], 'uikit_theme_builder');
             return '';
         }
@@ -788,7 +851,7 @@ class UikitThemeBuilderManager
             
             return $success !== false;
             
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             \rex_logger::factory()->log('error', 'Error setting active theme: ' . $e->getMessage(), [], 'uikit_theme_builder');
             return false;
         }
@@ -796,50 +859,12 @@ class UikitThemeBuilderManager
     
     /**
      * Preview HTML für ein Theme generieren
-     * 
-     * @param string $themeName Theme-Name
-     * @return string|null HTML-Inhalt oder null bei Fehler
+     *
+     * @deprecated seit 2.12.0, PreviewController::renderHtml() verwenden
      */
     public static function generatePreviewHtml(string $themeName): ?string
     {
-        try {
-            // Template-Datei laden
-            $templateFile = \rex_path::addon('uikit_theme_builder') . 'sources/preview-template.html';
-            if (!file_exists($templateFile)) {
-                return null;
-            }
-            
-            $template = file_get_contents($templateFile);
-            
-            // CSS URL für das spezifische Theme (nicht das Standard UIKit)
-            $cssUrl = \rex_url::addonAssets('uikit_theme_builder', 'themes/compiled/' . $themeName . '.css?v=' . time());
-            $jsUrl = \rex_url::addonAssets('uikit_theme_builder', 'compiled_uikit/js/uikit.min.js');
-            
-            // Prüfen ob das kompilierte Theme existiert
-            $compiledThemeFile = \rex_path::addonAssets('uikit_theme_builder', 'themes/compiled/' . $themeName . '.css');
-            if (!file_exists($compiledThemeFile)) {
-                // Theme noch nicht kompiliert - verwende UIKit Standard aus compiled_uikit
-                $cssUrl = \rex_url::addonAssets('uikit_theme_builder', 'compiled_uikit/css/uikit.min.css');
-            }
-            
-            // Platzhalter ersetzen
-            $html = str_replace('{{THEME_CSS_URL}}', $cssUrl, $template);
-            $html = str_replace('{{THEME_JS_URL}}', $jsUrl, $html);
-            
-            // Google Fonts einbinden (falls vorhanden)
-            $googleFontsHtml = self::getGoogleFontsHtml($themeName);
-            if ($googleFontsHtml) {
-                // Google Fonts vor dem Theme CSS einfügen
-                $html = str_replace('{{THEME_CSS_URL}}', $googleFontsHtml . "\n    " . '{{THEME_CSS_URL}}', $html);
-                $html = str_replace('{{THEME_CSS_URL}}', $cssUrl, $html);
-            }
-            
-            return $html;
-            
-        } catch (\Exception $e) {
-            \rex_logger::factory()->log('error', 'Error generating preview HTML: ' . $e->getMessage(), [], 'uikit_theme_builder');
-            return null;
-        }
+        return (new PreviewController())->renderHtml($themeName);
     }
 
     /**
@@ -1048,7 +1073,7 @@ class UikitThemeBuilderManager
             if (!$sql->getRows()) {
                 return null;
             }
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return null;
         }
         
@@ -1091,7 +1116,7 @@ class UikitThemeBuilderManager
             
             return $finalCss;
             
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             // Bei Fehlern in Extra Styles still fail
             if (\rex::isDebugMode()) {
                 \rex_logger::factory()->warning('Extra Styles Integration Fehler: ' . $e->getMessage());

@@ -12,7 +12,13 @@ $message = '';
 // Font Manager für Downloads
 $fontManager = new \UikitThemeBuilder\GoogleFontsManager();
 
-// Actions
+// Aktionen verändern Dateien: nur mit gültigem CSRF-Token
+$fontsToken = rex_csrf_token::factory('uikit-fonts');
+if (in_array($func, ['download_font', 'delete_font'], true) && !$fontsToken->isValid()) {
+    $message = \rex_view::error(\rex_i18n::msg('csrf_token_invalid'));
+    $func = '';
+}
+
 if ($func === 'download_font') {
     $fontFamily = \rex_request('font_family', 'string');
     $variants = \rex_request('variants', 'array');
@@ -141,6 +147,7 @@ $fontsJsConfig = [
     'fonts' => $googleFonts,
     'downloaded' => array_map('strval', array_keys($downloadedFonts)),
     'actionUrl' => rex_url::currentBackendPage([], false),
+    'csrf' => $fontsToken->getValue(),
     'categories' => [
         'sans-serif' => rex_i18n::rawMsg('uikit_theme_builder_fonts_category_sans_serif'),
         'serif' => rex_i18n::rawMsg('uikit_theme_builder_fonts_category_serif'),
@@ -326,4 +333,4 @@ echo '</div>'; // grid
 
 echo '</div>'; // container
 
-echo '<script src="' . rex_escape($utbAsset('js/page-fonts.js')) . '"></script>';
+echo '<script src="' . rex_escape($utbAsset('js/page-fonts.js')) . '" nonce="' . rex_response::getNonce() . '"></script>';

@@ -1,0 +1,9 @@
+/* Musterseite der Theme-Vorschau: Darstellungshilfen, die nicht zum Theme gehören */
+
+/* Offcanvas-Leiste als statisches Beispiel im Abschnitt (UIkit setzt sie position: fixed) */
+.utb-pv-offcanvas-static .uk-offcanvas-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+}

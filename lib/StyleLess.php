@@ -146,15 +146,15 @@ final class StyleLess
         return $out;
     }
 
-    /** Nur gültige Farbangaben durchlassen (#rgb, #rrggbb, #rrggbbaa, transparent, rgb()/rgba()/hsl()) */
+    /** Nur gültige Farbangaben durchlassen (siehe ColorValue), neuere Schreibweisen für less.php umgewandelt */
     private static function color(mixed $value): string
     {
         $value = trim((string) $value);
-        if ('' === $value) {
+        if ('' === $value || !ColorValue::isValid($value)) {
             return '';
         }
 
-        return preg_match('/^(#[0-9a-f]{3}|#[0-9a-f]{6}|#[0-9a-f]{8}|transparent|(rgb|rgba|hsl|hsla)\([0-9.,%\s\/]+\))$/i', $value) ? $value : '';
+        return ColorValue::toLess($value);
     }
 
     private static function comment(string $text): string

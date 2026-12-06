@@ -38,7 +38,11 @@ class CustomIconBuilder
             $customIcons = $customManager->getCustomIcons();
             $customIconsSvg = [];
             foreach ($customIcons as $icon) {
-                $customIconsSvg[$icon['full_name']] = $icon['svg'];
+                // auch ältere, vor der Positivliste gespeicherte Icons bereinigen
+                $svg = SvgSanitizer::sanitize((string) $icon['svg']);
+                if (null !== $svg) {
+                    $customIconsSvg[$icon['full_name']] = $svg;
+                }
             }
             
             // Alle Icons mergen
@@ -55,7 +59,7 @@ class CustomIconBuilder
                 'file' => $this->extendedIconsFile
             ];
             
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return [
                 'success' => false,
                 'message' => $e->getMessage()

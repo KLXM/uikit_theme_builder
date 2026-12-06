@@ -108,6 +108,65 @@
         });
     }
 
+    /**
+     * Verlustfreier Editor: Der Ausgangszustand aller Felder wird festgehalten (utb_initial_state). Der Server
+     * lässt bei bestehenden Themes Felder weg, die nie gespeichert waren und seitdem unverändert sind
+     * (ThemeFormData) – sonst schriebe schon ein Speichern ohne Änderung alle Standardwerte ins Theme.
+     */
+    function initLosslessState(form) {
+        var field = document.createElement('input');
+        field.type = 'hidden';
+        field.name = 'utb_initial_state';
+        field.setAttribute('data-utb-initial-state', '');
+
+        // Ausgangszustand aus den Werten, die der Server ausgegeben hat (defaultValue, defaultChecked,
+        // defaultSelected) – unabhängig vom Zeitpunkt und von Skripten, die Felder beim Start verändern
+        function initialValue(el) {
+            if ('select-one' === el.type) {
+                var chosen = null;
+                Array.prototype.forEach.call(el.options, function (option) {
+                    if (option.defaultSelected) {
+                        chosen = option.value;
+                    }
+                });
+                return null !== chosen ? chosen : (el.options.length ? el.options[0].value : '');
+            }
+            return el.defaultValue;
+        }
+
+        function snapshot() {
+            var state = {};
+            var seen = {};
+            Array.prototype.forEach.call(form.elements, function (el) {
+                var name = el.name;
+                if (!name || el === field || el.disabled || 'compile' === name || 'func' === name || '_csrf_token' === name) {
+                    return;
+                }
+                if (/\[/.test(name) || 'select-multiple' === el.type || 'file' === el.type) {
+                    return; // verschachtelte Namen/Mehrfachauswahl: ganze Widgets, siehe ThemeFormData
+                }
+                if ('checkbox' === el.type || 'radio' === el.type) {
+                    if (el.defaultChecked) {
+                        state[name] = el.value;
+                    } else if (!Object.prototype.hasOwnProperty.call(state, name)) {
+                        state[name] = null;
+                    }
+                    return;
+                }
+                if (seen[name]) {
+                    delete state[name]; // mehrfach vergebener Name: kein eindeutiger Ausgangswert
+                    return;
+                }
+                seen[name] = true;
+                state[name] = initialValue(el);
+            });
+            field.value = JSON.stringify(state);
+            form.appendChild(field);
+        }
+
+        snapshot();
+    }
+
     function initEditorSaveState() {
         var form = document.getElementById('utb-theme-editor-form');
         if (!form) {
@@ -115,6 +174,7 @@
         }
 
         loadI18n(form);
+        initLosslessState(form);
         var footer = document.querySelector('.utb-editor-actions');
         var statusText = document.getElementById('utb-save-status-text');
         var saveButton = form.querySelector('[data-utb-save-button]');

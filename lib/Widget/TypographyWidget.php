@@ -33,7 +33,7 @@ class TypographyWidget extends AbstractWidget
     {
         return [
             'global-font-family' => '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-            'global-font-weight' => 'normal',
+            'base-body-font-weight' => 'normal', // früher global-font-weight – diese Variable wertet UIkit nicht aus
             'global-font-size' => '16px',
             'global-line-height' => '1.5',
             'global-2xlarge-font-size' => '2.625rem',
@@ -175,7 +175,7 @@ class TypographyWidget extends AbstractWidget
                 'default' => '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
                 'options' => $fontOptions
             ],
-            'global-font-weight' => [
+            'base-body-font-weight' => [
                 'label' => self::t('typography_global_font_weight_label'),
                 'type' => 'select',
                 'default' => 'normal',
@@ -283,6 +283,12 @@ class TypographyWidget extends AbstractWidget
                 'default' => '2.625rem',
                 'placeholder' => self::t('typography_base_h1_font_size_m_placeholder')
             ],
+            'base-h1-line-height' => [
+                'label' => self::t('typography_base_h_line_height_label', 'H1'),
+                'type' => 'text',
+                'default' => '',
+                'placeholder' => self::t('var_uikit_default', '1.2')
+            ],
             'base-h2-font-size-m' => [
                 'label' => self::t('typography_base_h2_font_size_m_label'),
                 'help' => self::t('typography_base_h1_font_size_m_help'),
@@ -290,11 +296,23 @@ class TypographyWidget extends AbstractWidget
                 'default' => '2rem',
                 'placeholder' => self::t('typography_base_h2_font_size_m_placeholder')
             ],
+            'base-h2-line-height' => [
+                'label' => self::t('typography_base_h_line_height_label', 'H2'),
+                'type' => 'text',
+                'default' => '',
+                'placeholder' => self::t('var_uikit_default', '1.3')
+            ],
             'base-h3-font-size' => [
                 'label' => self::t('typography_base_h3_font_size_label'),
                 'type' => 'text',
                 'default' => '1.5rem',
                 'placeholder' => self::t('typography_base_h3_font_size_placeholder')
+            ],
+            'base-h3-line-height' => [
+                'label' => self::t('typography_base_h_line_height_label', 'H3'),
+                'type' => 'text',
+                'default' => '',
+                'placeholder' => self::t('var_uikit_default', '1.4')
             ],
             'base-h4-font-size' => [
                 'label' => self::t('typography_base_h4_font_size_label'),
@@ -302,17 +320,35 @@ class TypographyWidget extends AbstractWidget
                 'default' => '1.25rem',
                 'placeholder' => self::t('typography_base_h4_font_size_placeholder')
             ],
+            'base-h4-line-height' => [
+                'label' => self::t('typography_base_h_line_height_label', 'H4'),
+                'type' => 'text',
+                'default' => '',
+                'placeholder' => self::t('var_uikit_default', '1.4')
+            ],
             'base-h5-font-size' => [
                 'label' => self::t('typography_base_h5_font_size_label'),
                 'type' => 'text',
                 'default' => '16px',
                 'placeholder' => '16px'
             ],
+            'base-h5-line-height' => [
+                'label' => self::t('typography_base_h_line_height_label', 'H5'),
+                'type' => 'text',
+                'default' => '',
+                'placeholder' => self::t('var_uikit_default', '1.4')
+            ],
             'base-h6-font-size' => [
                 'label' => self::t('typography_base_h6_font_size_label'),
                 'type' => 'text',
                 'default' => '0.875rem',
                 'placeholder' => '0.875rem'
+            ],
+            'base-h6-line-height' => [
+                'label' => self::t('typography_base_h_line_height_label', 'H6'),
+                'type' => 'text',
+                'default' => '',
+                'placeholder' => self::t('var_uikit_default', '1.4')
             ],
             
             // UIkit Heading Sizes
@@ -587,7 +623,7 @@ class TypographyWidget extends AbstractWidget
         $categories = [
             'basics' => [
                 'label' => self::t('typography_basics_label'),
-                'fields' => ['global-font-family', 'global-font-weight', 'global-font-size', 'global-line-height']
+                'fields' => ['global-font-family', 'base-body-font-weight', 'global-font-size', 'global-line-height']
             ],
             'sizes' => [
                 'label' => self::t('typography_sizes_label'),
@@ -603,12 +639,12 @@ class TypographyWidget extends AbstractWidget
                 'fields' => [
                     'base-heading-font-family', 'base-heading-font-weight', 'base-heading-text-transform',
                     'base-heading-color', 
-                    'base-h1-font-size-m', 'base-h1-color', 
-                    'base-h2-font-size-m', 'base-h2-color', 
-                    'base-h3-font-size', 'base-h3-color', 
-                    'base-h4-font-size', 'base-h4-color', 
-                    'base-h5-font-size', 'base-h5-color', 
-                    'base-h6-font-size', 'base-h6-color'
+                    'base-h1-font-size-m', 'base-h1-color', 'base-h1-line-height', 
+                    'base-h2-font-size-m', 'base-h2-color', 'base-h2-line-height', 
+                    'base-h3-font-size', 'base-h3-color', 'base-h3-line-height', 
+                    'base-h4-font-size', 'base-h4-color', 'base-h4-line-height', 
+                    'base-h5-font-size', 'base-h5-color', 'base-h5-line-height', 
+                    'base-h6-font-size', 'base-h6-color', 'base-h6-line-height'
                 ]
             ],
             'heading-variants' => [
@@ -680,55 +716,9 @@ class TypographyWidget extends AbstractWidget
                         
                         // Preview-Element hinzufügen für Font-Felder
                         if ($isFontField) {
-                            $previewId = 'font-preview-' . str_replace(['-', '_'], '', $fieldKey);
-                            $input .= '<div id="' . $previewId . '" class="uk-margin-small-top uk-padding-small uk-background-muted uk-border-rounded" style="min-height: 60px; display: flex; align-items: center; justify-content: center;">';
-                            $input .= '<span class="font-preview-text" style="font-size: 18px; transition: font-family 0.3s ease;">The quick brown fox jumps over the lazy dog</span>';
-                            $input .= '</div>';
-                            $input .= '<script>';
-                            $input .= '(function() {';
-                            $input .= '  const select = document.querySelector(\'select[name="' . $fieldKey . '"]\');';
-                            $input .= '  const preview = document.getElementById(\'' . $previewId . '\').querySelector(\'.font-preview-text\');';
-                            $input .= '  const systemFonts = [';
-                            $input .= '    \'Arial\', \'Verdana\', \'Helvetica\', \'Tahoma\', \'Trebuchet MS\',';
-                            $input .= '    \'Times New Roman\', \'Times\', \'Georgia\', \'Garamond\',';
-                            $input .= '    \'Courier New\', \'Courier\', \'Monaco\', \'Consolas\',';
-                            $input .= '    \'system-ui\', \'BlinkMacSystemFont\', \'-apple-system\', \'Segoe UI\',';
-                            $input .= '    \'Roboto\', \'Ubuntu\', \'Cantarell\', \'Helvetica Neue\',';
-                            $input .= '    \'Palatino\', \'Bookman\', \'Comic Sans MS\', \'Arial Black\', \'Impact\',';
-                            $input .= '    \'sans-serif\', \'serif\', \'monospace\', \'cursive\', \'fantasy\'';
-                            $input .= '  ];';
-                            $input .= '  function extractFirstFont(fontFamily) {';
-                            $input .= '    if (!fontFamily) return \'\';';
-                            $input .= '    const cleaned = fontFamily.replace(/[\'\"]/g, \'\').trim();';
-                            $input .= '    return cleaned.split(\',\')[0].trim();';
-                            $input .= '  }';
-                            $input .= '  function isSystemFont(fontName) {';
-                            $input .= '    return systemFonts.some(sf => sf.toLowerCase() === fontName.toLowerCase());';
-                            $input .= '  }';
-                            $input .= '  function updatePreview() {';
-                            $input .= '    const fullFont = select.value;';
-                            $input .= '    const firstFont = extractFirstFont(fullFont);';
-                            $input .= '    if (firstFont && firstFont !== \'inherit\') {';
-                            $input .= '      preview.style.fontFamily = fullFont;';
-                            $input .= '      if (!isSystemFont(firstFont)) {';
-                            // NIE live fonts.googleapis.com kontaktieren - nur lokal bereits
-                            // heruntergeladene Fonts (siehe GoogleFontsManager). Fehlt die lokale
-                            // Datei, bleibt es beim Fallback-Stack.
-                            $input .= '        const link = document.createElement(\'link\');';
-                            $input .= '        link.rel = \'stylesheet\';';
-                            $input .= '        link.href = ' . json_encode(\rex_url::addonAssets('uikit_theme_builder', 'fonts/')) . ' + firstFont.replace(/[^a-zA-Z0-9_-]/g, \'_\') + \'.css\';';
-                            $input .= '        document.head.appendChild(link);';
-                            $input .= '      }';
-                            $input .= '    } else {';
-                            $input .= '      preview.style.fontFamily = \'\';';
-                            $input .= '    }';
-                            $input .= '  }';
-                            $input .= '  if (select) {';
-                            $input .= '    select.addEventListener(\'change\', updatePreview);';
-                            $input .= '    updatePreview();';
-                            $input .= '  }';
-                            $input .= '})();';
-                            $input .= '</script>';
+                            // Vorschau der Schrift (assets/js/theme-editor-widgets.js)
+                            $input .= '<div class="utb-font-preview" data-utb-font-preview="' . rex_escape($fieldKey) . '" data-utb-font-css="' . rex_escape(\rex_url::addonAssets('uikit_theme_builder', 'fonts/')) . '">'
+                . '<span class="font-preview-text">The quick brown fox jumps over the lazy dog</span></div>';
                         }
                         break;
                     case 'icon':
@@ -736,9 +726,17 @@ class TypographyWidget extends AbstractWidget
                         break;
                     case 'text':
                     default:
-                        $attrs = [];
-                        if (isset($field['placeholder'])) $attrs['placeholder'] = $field['placeholder'];
-                        $input = $this->renderTextInput($fieldKey, $value, $attrs);
+                        if (str_ends_with($fieldKey, 'font-size') || str_contains($fieldKey, 'font-size-')) {
+                            // Schriftgröße: Regler, Wert, Einheit (freie Werte wie @global-large-font-size bleiben möglich)
+                            $input = self::sizeField($fieldKey, (string) $value, ['min' => 8, 'max' => 96, 'units' => ['rem', 'px', 'em', '%'], 'placeholder' => (string) ($field['placeholder'] ?? '')]);
+                        } elseif (str_ends_with($fieldKey, 'line-height')) {
+                            // Zeilenhöhe ohne Einheit (Faktor der Schriftgröße)
+                            $input = self::sizeField($fieldKey, (string) $value, ['min' => 0.8, 'max' => 3, 'step' => 0.05, 'units' => [''], 'placeholder' => (string) ($field['placeholder'] ?? '')]);
+                        } else {
+                            $attrs = [];
+                            if (isset($field['placeholder'])) $attrs['placeholder'] = $field['placeholder'];
+                            $input = $this->renderTextInput($fieldKey, $value, $attrs);
+                        }
                         break;
                 }
                 
@@ -779,9 +777,9 @@ class TypographyWidget extends AbstractWidget
             }
         }
         
-        // Debugging: Font-Size prüfen
-        if (isset($processed['global-font-size']) && !str_contains($processed['global-font-size'], 'px')) {
-            $processed['global-font-size'] = $processed['global-font-size'] . 'px';
+        // reine Zahl = Pixel (1rem, 100% usw. bleiben unverändert)
+        if (isset($processed['global-font-size']) && is_numeric($processed['global-font-size'])) {
+            $processed['global-font-size'] .= 'px';
         }
         
         return $processed;

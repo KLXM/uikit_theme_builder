@@ -300,7 +300,7 @@ if ($func === 'quickstart' && rex_request::post('quickstart_create', 'bool') && 
                 'theme' => $themeKey,
                 'quickstart_created' => '1',
             ]));
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_qs_failed', $e->getMessage()));
         }
     }
@@ -324,7 +324,9 @@ if ($func === 'delete' && !$themeActionToken->isValid()) {
 }
 
 // Theme importieren
-if ($func === 'import' && isset($_FILES['theme_file'])) {
+if ($func === 'import' && isset($_FILES['theme_file']) && !rex_csrf_token::factory('uikit-theme-import')->isValid()) {
+    echo rex_view::error(rex_i18n::msg('csrf_token_invalid'));
+} elseif ($func === 'import' && isset($_FILES['theme_file'])) {
     try {
         $importer = new UikitThemeBuilder\ThemeImporter();
         $result = $importer->importThemeFromUpload($_FILES['theme_file'], [
@@ -356,7 +358,7 @@ if ($func === 'import' && isset($_FILES['theme_file'])) {
             }
             echo rex_view::error($message);
         }
-    } catch (Exception $e) {
+    } catch (\Throwable $e) {
         echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_import_error', $e->getMessage()));
     }
 }
@@ -381,7 +383,7 @@ if ($func === 'compile' && !$themeActionToken->isValid()) {
                 } else {
                     echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_compile_failed', (string) $result['message']));
                 }
-            } catch (Exception $e) {
+            } catch (\Throwable $e) {
                 echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_compile_failed', $e->getMessage()));
             }
         } else {
@@ -438,10 +440,11 @@ $raw = static fn (string $key, string ...$args): string => rex_i18n::rawMsg('uik
 
 $pageConfig = [
     'backendUrl' => rex_url::backendController(),
+    // Duplizieren: API mit CSRF-Token
+    'copyUrl' => rex_url::backendController(rex_api_uikit_theme_copy::getUrlParams(), false),
     'frontendUrl' => rex_url::frontend(),
     'previewTheme' => $previewThemeFromRequest,
     'fontPresets' => $fontPresetValues,
-    'pickerLanguage' => str_starts_with(rex_i18n::getLanguage(), 'de') ? 'de' : 'en',
     'i18n' => [
         'copyConfirm' => $raw('copy_confirm'),
         'copying' => $raw('copying'),
@@ -635,7 +638,7 @@ $content .= '<div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-3@s" 
 foreach (['primary' => '#1e87f0', 'secondary' => '#324050', 'accent' => '#1e87f0'] as $colorKey => $colorDefault) {
     $content .= '<div>';
     $content .= '<label class="uk-form-label" for="qs_color_' . $colorKey . '">' . $t('qs_color_' . $colorKey) . '</label>';
-    $content .= '<input class="uk-input tb-color-input" id="qs_color_' . $colorKey . '" name="qs_color_' . $colorKey . '" type="text" value="' . $colorDefault . '" autocomplete="off">';
+    $content .= '<input class="uk-input tb-color-input" id="qs_color_' . $colorKey . '" name="qs_color_' . $colorKey . '" type="text" value="' . $colorDefault . '" autocomplete="off" spellcheck="false" data-utb-color data-utb-alpha="0" data-utb-format="hex">';
     $content .= '<div class="uk-text-meta">' . $t('qs_color_' . $colorKey . '_help') . '</div>';
     $content .= '</div>';
 }
@@ -675,6 +678,7 @@ $content .= '<button class="uk-modal-close-default" type="button" uk-close aria-
 $content .= '<div class="uk-modal-header"><h2 class="uk-modal-title">' . $t('import_title') . '</h2></div>';
 $content .= '<div class="uk-modal-body">';
 $content .= '<form method="post" enctype="multipart/form-data" action="' . rex_url::currentBackendPage(['func' => 'import']) . '">';
+$content .= rex_csrf_token::factory('uikit-theme-import')->getHiddenField();
 $content .= '<div class="uk-margin">';
 $content .= '<label class="uk-form-label" for="theme_file">' . $t('import_file') . '</label>';
 $content .= '<div uk-form-custom="target: true" class="uk-width-1-1">';
@@ -722,4 +726,4 @@ $content .= '</div>';
 echo $content;
 
 $utbThemesJs = rex_path::addonAssets('uikit_theme_builder', 'js/page-themes.js');
-echo '<script src="' . rex_url::addonAssets('uikit_theme_builder', 'js/page-themes.js') . (is_file($utbThemesJs) ? '?v=' . filemtime($utbThemesJs) : '') . '"></script>';
+echo '<script src="' . rex_url::addonAssets('uikit_theme_builder', 'js/page-themes.js') . (is_file($utbThemesJs) ? '?v=' . filemtime($utbThemesJs) : '') . '" nonce="' . rex_response::getNonce() . '"></script>';

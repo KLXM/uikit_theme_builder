@@ -452,7 +452,7 @@ uikit_theme_builder_xs_js_slug_missing = Slug fehlt
 # borders
 uikit_theme_builder_w_borders_global_border_width_label = Global Border Breite
 uikit_theme_builder_w_borders_global_border_width_help = Globale Breite für Rahmen (UIkit Standard)
-uikit_theme_builder_w_borders_border_rounded_help = Standard Radius für abgerundete Ecken (UIkit Standard)
+uikit_theme_builder_w_borders_border_rounded_help = Rundung für .uk-border-rounded (UIkit-Standard: 5px)
 uikit_theme_builder_w_borders_name = Rahmen
 uikit_theme_builder_w_borders_desc = Border-Stile, Breiten und Radius-Einstellungen
 
@@ -589,7 +589,7 @@ uikit_theme_builder_w_components_desc = Komponenten-Einstellungen für Modals, O
 uikit_theme_builder_w_container_container_max_width_label = Standard Container
 uikit_theme_builder_w_container_container_max_width_help = Standard Container max-width (Default: 1200px)
 uikit_theme_builder_w_container_container_xsmall_max_width_help = XSmall Container max-width (Default: 750px)
-uikit_theme_builder_w_container_container_small_max_width_help = Small Container max-width (Default: 960px)
+uikit_theme_builder_w_container_container_small_max_width_help = Small Container max-width (Default: 900px)
 uikit_theme_builder_w_container_container_large_max_width_help = Large Container max-width (Default: 1400px)
 uikit_theme_builder_w_container_container_xlarge_max_width_help = XLarge Container max-width (Default: 1600px)
 uikit_theme_builder_w_container_desc = Konfiguration der UIkit-Container-Größen für verschiedene Breakpoints
@@ -799,6 +799,7 @@ uikit_theme_builder_w_typography_global_line_height_label = Zeilenhöhe
 uikit_theme_builder_w_typography_global_line_height_placeholder = z.B. 1.5, 1.2
 uikit_theme_builder_w_typography_base_heading_font_family_label = Überschriften-Schrift
 uikit_theme_builder_w_opt_inherit_from_main_font = Von Hauptschrift erben
+uikit_theme_builder_w_opt_current_value = Aktueller Wert: {0}
 uikit_theme_builder_w_typography_base_heading_font_weight_label = Überschriften-Gewicht
 uikit_theme_builder_w_typography_base_heading_color_label = Überschriften-Farbe (Standard)
 uikit_theme_builder_w_typography_base_h1_color_label = H1-Farbe
@@ -1145,3 +1146,117 @@ uikit_theme_builder_fonts_source_google = Google Fonts
 uikit_theme_builder_fonts_meta_version = Version {0}
 uikit_theme_builder_fonts_meta_license = Lizenz {0}
 uikit_theme_builder_fonts_meta_subsets = Zeichensätze: {0}
+
+# Abstände, Grundelemente, Zeilenhöhen
+uikit_theme_builder_w_var_uikit_default = Standard: {0}
+uikit_theme_builder_w_typography_base_h_line_height_label = {0} Zeilenhöhe
+uikit_theme_builder_w_spacing_name = Abstände
+uikit_theme_builder_w_spacing_desc = Außenabstände, Spaltenabstände und Höhe der Eingabefelder. Leer = UIkit-Standard. Zahlen ohne Einheit gelten als Pixel.
+uikit_theme_builder_w_spacing_group_margin = Außenabstände (margin)
+uikit_theme_builder_w_spacing_group_margin_help = Wirken auf uk-margin-*, Absätze, Listen, Überschriften und Bereiche der Seite.
+uikit_theme_builder_w_spacing_margin_help = Standardabstand, z. B. zwischen Absätzen (uk-margin)
+uikit_theme_builder_w_spacing_small_margin = Klein (uk-margin-small)
+uikit_theme_builder_w_spacing_margin = Standard (uk-margin)
+uikit_theme_builder_w_spacing_medium_margin = Mittel (uk-margin-medium)
+uikit_theme_builder_w_spacing_large_margin = Groß (uk-margin-large)
+uikit_theme_builder_w_spacing_xlarge_margin = Sehr groß (uk-margin-xlarge)
+uikit_theme_builder_w_spacing_group_gutter = Spaltenabstände (gutter)
+uikit_theme_builder_w_spacing_group_gutter_help = Abstand zwischen Spalten im Grid (uk-grid, uk-grid-small/medium/large) und Innenabstand von Karten.
+uikit_theme_builder_w_spacing_small_gutter = Klein (uk-grid-small)
+uikit_theme_builder_w_spacing_gutter = Standard (uk-grid)
+uikit_theme_builder_w_spacing_medium_gutter = Mittel (uk-grid-medium)
+uikit_theme_builder_w_spacing_large_gutter = Groß (uk-grid-large)
+uikit_theme_builder_w_spacing_group_control = Höhe der Bedienelemente
+uikit_theme_builder_w_spacing_group_control_help = Höhe von Eingabefeldern, Auswahllisten und Buttons.
+uikit_theme_builder_w_spacing_control_small_height = Klein (uk-form-small, uk-button-small)
+uikit_theme_builder_w_spacing_control_height = Standard
+uikit_theme_builder_w_spacing_control_large_height = Groß (uk-form-large, uk-button-large)
+uikit_theme_builder_w_base_name = Grundelemente
+uikit_theme_builder_w_base_desc = Links, Hervorhebungen, Code, Trennlinien, Textabstände, Fokusrahmen und Textauswahl. Leer = UIkit-Standard.
+uikit_theme_builder_w_base_opt_none = keine
+uikit_theme_builder_w_base_opt_underline = unterstrichen
+uikit_theme_builder_w_base_group_links = Links
+uikit_theme_builder_w_base_group_links_help = Farben der Links stehen unter „Farben“.
+uikit_theme_builder_w_base_link_decoration = Linie unter Links
+uikit_theme_builder_w_base_link_hover_decoration = Linie unter Links beim Überfahren
+uikit_theme_builder_w_base_group_text = Text
+uikit_theme_builder_w_base_margin_vertical = Abstand unter Absätzen, Listen, Tabellen
+uikit_theme_builder_w_base_heading_margin_top = Abstand über Überschriften (nach Text)
+uikit_theme_builder_w_base_list_padding_left = Einzug von Listen
+uikit_theme_builder_w_base_strong_font_weight = Stärke von fettem Text (strong, b)
+uikit_theme_builder_w_base_small_font_size = Größe von kleinem Text (small)
+uikit_theme_builder_w_base_em_color = Farbe von betontem Text (em)
+uikit_theme_builder_w_base_group_code = Code und Markierung
+uikit_theme_builder_w_base_code_color = Farbe von Code im Text
+uikit_theme_builder_w_base_code_font_family = Schrift für Code
+uikit_theme_builder_w_base_mark_background = Hintergrund von Markierungen (mark)
+uikit_theme_builder_w_base_mark_color = Textfarbe von Markierungen (mark)
+uikit_theme_builder_w_base_group_rule = Trennlinie (hr)
+uikit_theme_builder_w_base_hr_border = Farbe
+uikit_theme_builder_w_base_hr_border_width = Stärke
+uikit_theme_builder_w_base_hr_margin_vertical = Abstand oben und unten
+uikit_theme_builder_w_base_group_focus = Fokus und Auswahl
+uikit_theme_builder_w_base_group_focus_help = Der Fokusrahmen zeigt Tastatur-Nutzern, wo sie sich befinden. Er muss gut sichtbar bleiben.
+uikit_theme_builder_w_base_focus_outline = Farbe des Fokusrahmens
+uikit_theme_builder_w_base_focus_outline_width = Stärke des Fokusrahmens
+uikit_theme_builder_w_base_focus_outline_style = Linienart des Fokusrahmens
+uikit_theme_builder_w_base_focus_outline_offset = Abstand des Fokusrahmens
+uikit_theme_builder_w_base_selection_background = Hintergrund der Textauswahl
+uikit_theme_builder_w_base_selection_color = Textfarbe der Textauswahl
+uikit_theme_builder_w_var_reset = Zurücksetzen auf UIkit-Standard
+uikit_theme_builder_w_base_ref_margin = wie Abstand „Standard“ (20px)
+uikit_theme_builder_w_base_ref_medium_margin = wie Abstand „Mittel“ (40px)
+uikit_theme_builder_w_base_ref_danger = Farbe „Danger“
+uikit_theme_builder_w_base_ref_text = Textfarbe
+uikit_theme_builder_w_base_ref_border = Rahmenfarbe
+uikit_theme_builder_w_base_ref_border_width = Rahmenstärke (1px)
+uikit_theme_builder_w_base_ref_emphasis = Farbe „Hervorgehoben“
+uikit_theme_builder_w_base_ref_inverse = Inverse Farbe (weiß)
+
+# Farbfelder (Coloris)
+uikit_theme_builder_w_color_clear = Feld leeren – es gilt der Standardwert
+uikit_theme_builder_w_color_clear_default = Zurücksetzen auf den Standardwert
+uikit_theme_builder_w_color_empty_uikit = leer = UIkit-Standard
+uikit_theme_builder_w_color_invalid = Keine gültige Farbe. Möglich sind z. B. #1e87f0, rgb(30 135 240), hsl(210 87% 53%), oklch(…), Farbnamen oder LESS wie @global-primary-background.
+uikit_theme_builder_color_js_open = Farbwähler öffnen
+uikit_theme_builder_color_js_close = Schließen
+uikit_theme_builder_color_js_clear = Leeren
+uikit_theme_builder_color_js_clear_a11y = Farbe entfernen
+uikit_theme_builder_color_js_marker = Sättigung: {s}. Helligkeit: {v}.
+uikit_theme_builder_color_js_hue = Farbton
+uikit_theme_builder_color_js_alpha = Deckkraft
+uikit_theme_builder_color_js_input = Farbwert
+uikit_theme_builder_color_js_format = Farbformat
+uikit_theme_builder_color_js_swatch = Farbmuster
+uikit_theme_builder_color_js_instruction = Sättigung und Helligkeit wählen, mit den Pfeiltasten verschieben.
+uikit_theme_builder_color_js_invalid = Bitte die markierten Farbfelder korrigieren – der Wert ist keine gültige Farbe.
+
+uikit_theme_builder_size_js_unit = Einheit
+
+# Schatten-Designer
+uikit_theme_builder_w_shadows_designer_button = Designer
+uikit_theme_builder_w_shadows_spread = Ausdehnung (Spread)
+uikit_theme_builder_w_shadows_presets = Vorlagen
+uikit_theme_builder_w_shadows_preset_subtle = Dezent
+uikit_theme_builder_w_shadows_preset_raised = Erhöht
+uikit_theme_builder_w_shadows_preset_floating = Schwebend
+uikit_theme_builder_w_shadows_preset_pressed = Eingedrückt
+uikit_theme_builder_w_shadows_preset_none = Kein Schatten
+uikit_theme_builder_w_shadows_css_value = Wert
+uikit_theme_builder_w_shadows_complex_hint = Das Feld enthält mehrere Schatten. Der Designer bearbeitet den ersten; „Übernehmen“ ersetzt alle durch diesen.
+uikit_theme_builder_w_shadows_cancel = Abbrechen
+uikit_theme_builder_w_shadows_apply = Übernehmen
+
+# Felder auf UIkit-Variablen umgestellt
+uikit_theme_builder_w_borders_border_rounded_label = Rundung (uk-border-rounded)
+uikit_theme_builder_w_components_offcanvas_bar_color_mode_label = Offcanvas: Textfarbe
+uikit_theme_builder_w_components_offcanvas_mode_light = Hell (für dunkle Leiste)
+uikit_theme_builder_w_components_offcanvas_mode_dark = Dunkel (für helle Leiste)
+uikit_theme_builder_w_buttons_name = Buttons
+uikit_theme_builder_w_buttons_text_transform_uppercase = Großbuchstaben
+uikit_theme_builder_w_buttons_text_transform_none = Unverändert
+uikit_theme_builder_w_buttons_text_transform_capitalize = Wortanfänge groß
+uikit_theme_builder_w_buttons_text_transform_lowercase = Kleinbuchstaben
+uikit_theme_builder_w_opt_auto_uikit = Automatisch (UIkit: {0})
+uikit_theme_builder_w_google_fonts_form_moved = Schriften werden auf der Seite „Schriften“ geladen und verwaltet.
+uikit_theme_builder_w_google_fonts_form_link = Zu den Schriften

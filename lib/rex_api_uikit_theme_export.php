@@ -22,7 +22,7 @@ class rex_api_uikit_theme_export extends rex_api_function
             $exporter->exportThemeAsDownload($themeName, $includeStyleSets);
             // exportThemeAsDownload macht exit, daher wird dieser Code nicht erreicht
 
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             rex_response::cleanOutputBuffers();
             rex_response::setStatus(rex_response::HTTP_INTERNAL_ERROR);
             rex_response::sendJson([

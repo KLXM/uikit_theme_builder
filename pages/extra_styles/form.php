@@ -234,4 +234,4 @@ $content .= '</form>';
 $content .= '</div>';
 
 echo $content;
-echo '<script src="' . rex_escape($utbAsset('js/page-extra-styles.js')) . '"></script>';
+echo '<script src="' . rex_escape($utbAsset('js/page-extra-styles.js')) . '" nonce="' . rex_response::getNonce() . '"></script>';

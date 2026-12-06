@@ -46,7 +46,7 @@ class ContainerWidget extends AbstractWidget
             'container-small-max-width' => [
                 'label' => 'Small Container',
                 'type' => 'number',
-                'default' => '960',
+                'default' => '900',
                 'unit' => 'px',
                 'min' => 600,
                 'max' => 1200,
@@ -78,7 +78,7 @@ class ContainerWidget extends AbstractWidget
         return [
             'container-max-width' => '1200px',
             'container-xsmall-max-width' => '750px',
-            'container-small-max-width' => '960px',
+            'container-small-max-width' => '900px',
             'container-large-max-width' => '1400px',
             'container-xlarge-max-width' => '1600px'
         ];
@@ -97,26 +97,16 @@ class ContainerWidget extends AbstractWidget
             $output .= '</div>';
         }
 
-        $output .= '<div class="uk-grid-small uk-child-width-1-2@m" uk-grid>';
+        $output .= '<div class="uk-grid-small uk-child-width-1-1" uk-grid>';
 
         foreach ($fields as $key => $field) {
-            // Wert aus den gespeicherten Daten holen oder Default verwenden
-            $value = $values[$key] ?? $field['default'];
-            
-            // Falls gespeicherter Wert "px" enthält, entfernen wir es für das input field
-            if (is_string($value) && substr($value, -2) === 'px') {
-                $value = (int) str_replace('px', '', $value);
+            // gespeicherter Wert unverändert (auch rem, calc() …); Zahl ohne Einheit = px
+            $value = (string) ($values[$key] ?? $field['default']);
+            if (is_numeric($value)) {
+                $value .= 'px';
             }
-            
-            // Sicherstellen dass es eine Zahl ist
-            $value = (int) $value;
-            
             $output .= '<div>';
-            
-            $input = '<div class="uk-flex uk-flex-middle">';
-            $input .= '<input type="number" name="' . htmlspecialchars($key) . '" value="' . htmlspecialchars($value) . '" class="uk-input uk-width-small" min="' . $field['min'] . '" max="' . $field['max'] . '">';
-            $input .= '<span class="uk-text-meta uk-margin-small-left">' . $field['unit'] . '</span>';
-            $input .= '</div>';
+            $input = self::sizeField($key, $value, ['min' => $field['min'], 'max' => $field['max'], 'step' => $field['step'] ?? 10, 'units' => ['px', 'rem', 'em']]);
             
             if (!empty($field['help'])) {
                 $input .= '<div class="uk-text-meta uk-text-small uk-margin-small-top">' . htmlspecialchars($field['help']) . '</div>';
@@ -142,10 +132,8 @@ class ContainerWidget extends AbstractWidget
         
         foreach ($this->getFields() as $key => $field) {
             if (isset($formData[$key])) {
-                $value = (int) $formData[$key];
-                // Validierung der Min/Max-Werte
-                $value = max($field['min'], min($field['max'], $value));
-                $processed[$key] = $value . 'px';
+                // Zahl = px (auf min/max begrenzt), Zahl mit Einheit oder Ausdruck; ungültig = Standard
+                $processed[$key] = self::normalizeSize($formData[$key], (float) $field['min'], (float) $field['max']) ?? $field['default'] . 'px';
             } else {
                 // Falls Feld nicht übertragen wurde, Default-Wert verwenden
                 $processed[$key] = $field['default'] . 'px';
