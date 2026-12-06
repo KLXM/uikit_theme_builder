@@ -332,7 +332,7 @@ $content .= '<section class="uk-section uk-section-small">
                                 <div class="uk-width-1-1 uk-width-1-3@m">
                                     <label class="uk-form-label" for="utb-icon-name">' . $addon->i18n('icons_name') . '</label>
                                     <input type="text" name="icon_name" id="utb-icon-name" class="uk-input" placeholder="' . $namePlaceholder . '" required
-                                           pattern="[a-z0-9-]+" title="' . $nameHelp . '" />
+                                           pattern="[a-z0-9\-]+" title="' . $nameHelp . '" />
                                     <div class="uk-text-meta uk-margin-small-top">' . $nameHelp . '</div>
                                 </div>
 
@@ -384,7 +384,7 @@ $content .= '<section class="uk-section uk-section-small">
                                 <div class="uk-width-1-1 uk-width-1-2@m">
                                     <label class="uk-form-label" for="utb-icon-name-code">' . $addon->i18n('icons_name') . '</label>
                                     <input type="text" name="icon_name_code" id="utb-icon-name-code" class="uk-input" placeholder="' . $namePlaceholder . '" required
-                                           pattern="[a-z0-9-]+" title="' . $nameHelp . '" />
+                                           pattern="[a-z0-9\-]+" title="' . $nameHelp . '" />
                                     <div class="uk-text-meta uk-margin-small-top">' . $nameHelp . '</div>
                                 </div>
 

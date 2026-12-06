@@ -42,10 +42,17 @@ if ($func === 'compile' && rex_post('compile', 'boolean')) {
 
     // Titel zu Theme-Daten hinzufügen
     // weitere Metadaten (z. B. aus einem Import) beibehalten
-    $themeData['_meta'] = array_merge(
-        is_array($storedTheme['data']['_meta'] ?? null) ? $storedTheme['data']['_meta'] : [],
-        ['title' => $themeTitle, 'key' => $newThemeKey],
-    );
+    $themeData['_meta'] = is_array($storedTheme['data']['_meta'] ?? null) ? $storedTheme['data']['_meta'] : [];
+    // leeren Titel nur schreiben, wenn vorher einer gesetzt war (Speichern ohne Änderung bleibt verlustfrei)
+    if ('' !== $themeTitle || array_key_exists('title', $themeData['_meta'])) {
+        $themeData['_meta']['title'] = $themeTitle;
+    }
+    if (!$isExistingTheme || array_key_exists('key', $themeData['_meta'])) {
+        $themeData['_meta']['key'] = $newThemeKey;
+    }
+    if ([] === $themeData['_meta']) {
+        unset($themeData['_meta']);
+    }
 
     if (!$csrfToken->isValid()) {
         echo rex_view::error(rex_i18n::msg('csrf_token_invalid'));

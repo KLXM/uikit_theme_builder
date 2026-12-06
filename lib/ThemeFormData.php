@@ -37,7 +37,11 @@ final class ThemeFormData
             // Widgets mit verschachtelten Feldnamen (name="key[...]": eigene Styles, Komponentenauswahl,
             // Style-Sets) senden ihre Daten vollständig – unverändert übernehmen
             if (is_array($post[$key] ?? null)) {
-                $data[$key] = $processed;
+                // nie gespeichert und unverändert beim Standardwert (z. B. alle Komponenten aktiv): weiterhin weglassen
+                if (null !== $stored && !array_key_exists($key, $stored) && $processed === $widget->getDefaultValues()) {
+                    continue;
+                }
+                $data[$key] = null === $stored ? $processed : self::keepStoredForm($processed, $stored[$key] ?? null);
                 continue;
             }
 
@@ -77,10 +81,56 @@ final class ThemeFormData
                 }
             }
 
+            if (null !== $stored) {
+                $processed = self::keepStoredForm($processed, $stored[$key] ?? null);
+            }
+
             $data[$key] = $processed;
         }
 
+        // Bereiche ohne Widget im Editor (z. B. google_fonts von der Seite „Schriften“, Daten eines Imports): erhalten
+        foreach ($stored ?? [] as $key => $value) {
+            if ('_meta' !== $key && !array_key_exists($key, $data)) {
+                $data[$key] = $value;
+            }
+        }
+
         return $data;
+    }
+
+    /**
+     * Gleicher Inhalt wie gespeichert, nur anders notiert: die gespeicherte Form behalten.
+     * – Zeilenenden: Browser senden Textfelder mit CRLF (gespeichert ist meist LF), der Code-Editor ohne Zeilenumbruch am Ende.
+     * – Listen (z. B. Auswahl der Style-Sets): das Formular sendet in Anzeigereihenfolge; bestehende Einträge
+     *   bleiben in der gespeicherten Reihenfolge (sie bestimmt die Reihenfolge im CSS), neue kommen ans Ende.
+     */
+    private static function keepStoredForm(mixed $value, mixed $stored): mixed
+    {
+        if (is_string($value)) {
+            $normalize = static fn (string $text): string => rtrim(str_replace("\r\n", "\n", $text));
+
+            return is_string($stored) && $normalize($value) === $normalize($stored) ? $stored : $value;
+        }
+        if (!is_array($value) || !is_array($stored)) {
+            return $value;
+        }
+        if (array_is_list($value) && array_is_list($stored)) {
+            $ordered = [];
+            foreach ($stored as $item) {
+                $pos = array_search($item, $value, false);
+                if (false !== $pos) {
+                    $ordered[] = $value[$pos];
+                    unset($value[$pos]);
+                }
+            }
+
+            return array_merge($ordered, array_values($value));
+        }
+        foreach ($value as $field => $item) {
+            $value[$field] = self::keepStoredForm($item, $stored[$field] ?? null);
+        }
+
+        return $value;
     }
 
     /** @return array<string, mixed> Ergebnis des Widgets ohne Formulareingaben (seine Standardwerte) */

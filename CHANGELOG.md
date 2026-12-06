@@ -43,6 +43,12 @@ Abwärtskompatibel: bestehende Themes, gespeicherte Werte und das kompilierte CS
   (Schriftvorschau lädt jede Schrift einmal).
 - Erstelldatum und weitere Metadaten (`_meta`) bleiben beim Speichern erhalten.
 - Editor verlustfrei: unberührte Felder (auch leere Farbfelder) werden unverändert gespeichert.
+- Editor verlustfrei auch für Bereiche ohne eigenes Feld: die Schriftauswahl (`google_fonts`, Seite „Schriften“) und
+  Daten aus Importen gingen beim Speichern im Editor verloren – mit der Schrift fehlte danach ihr `@import` im CSS.
+- Speichern ohne Änderung: Style-Sets behalten ihre Reihenfolge (sie bestimmt die Reihenfolge im CSS), eigenes LESS
+  behält seine Zeilenenden, die Komponentenauswahl und ein leerer Titel werden nicht neu ins Theme geschrieben.
+- Live-Vorschau lädt die Schriften des Themes vom richtigen Pfad (vorher 404).
+- Icons: Muster `[a-z0-9-]+` der Namensfelder ist in aktuellen Browsern ungültig (JS-Fehler) – jetzt `[a-z0-9\-]+`.
 
 ### Security
 

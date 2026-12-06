@@ -101,6 +101,10 @@ class rex_api_uikit_theme_preview extends rex_api_function
             }
         }
 
+        // Schriften sind relativ zum kompilierten Theme-CSS (themes/compiled/) eingebunden – die Vorschau liegt woanders
+        $fonts = rex_url::addonAssets('uikit_theme_builder', 'fonts/');
+        $css = str_replace(['url("../../fonts/', "url('../../fonts/", 'url(../../fonts/'], ['url("' . $fonts, "url('" . $fonts, 'url(' . $fonts], $css);
+
         // Im Backend erzeugte Adressen beginnen mit "../assets/" – in einer Frontend-Seite (auch in Unterordnern)
         // brauchen sie den absoluten Pfad der Installation
         $basePath = rtrim((string) (parse_url(rex::getServer(), PHP_URL_PATH) ?: '/'), '/') . '/';
