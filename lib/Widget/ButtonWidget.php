@@ -265,22 +265,7 @@ class ButtonWidget extends AbstractWidget
 
         $output .= '</ul>';
 
-        $output .= '<script>
-        (function() {
-            if (typeof UIkit !== "undefined") {
-                document.addEventListener("DOMContentLoaded", function() {
-                    const tabs = document.querySelectorAll("[uk-tab]");
-                    tabs.forEach(function(tabElement) {
-                        UIkit.util.on(tabElement, "shown", function() {
-                            if (typeof jQuery !== "undefined") {
-                                jQuery(document).trigger("rex:ready");
-                            }
-                        });
-                    });
-                });
-            }
-        })();
-        </script>';
+
 
         return $output;
     }

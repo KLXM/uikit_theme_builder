@@ -135,7 +135,6 @@ class ComponentSelectionWidget extends AbstractWidget
             $html .= '</div>';
         }
         $html .= '<input type="hidden" name="component_selection[submitted]" value="1">';
-        $html .= '<script>(function(){var boxes=function(){return document.querySelectorAll(\'input[name="component_selection[enabled][]"]\');};var count=function(){var all=boxes(),on=0;all.forEach(function(b){if(b.checked)on++;});var c=document.querySelector("[data-component-count]");if(c){c.textContent=(c.getAttribute("data-component-count-text")||"{0}/{1}").replace("{0}",on).replace("{1}",all.length);}};document.querySelectorAll("[data-component-select]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var on=a.getAttribute("data-component-select")==="all";boxes().forEach(function(b){b.checked=on;});count();});});boxes().forEach(function(b){b.addEventListener("change",count);});count();})();</script>';
         return $html;
     }
 

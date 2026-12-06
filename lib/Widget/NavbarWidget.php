@@ -490,7 +490,6 @@ class NavbarWidget extends AbstractWidget
      */
     private function renderFontSelect(string $name, string $value, array $options): string
     {
-        $previewId = 'font-preview-' . str_replace(['-', '_'], '', $name);
         
         $output = '<select name="' . \rex_escape($name) . '" class="uk-select">';
         // gespeicherter Wert, den die Liste nicht kennt: erhalten (siehe AbstractWidget::renderSelectInput)
@@ -503,56 +502,9 @@ class NavbarWidget extends AbstractWidget
         }
         $output .= '</select>';
         
-        // Preview-Element
-        $output .= '<div id="' . $previewId . '" class="uk-margin-small-top uk-padding-small uk-background-muted uk-border-rounded" style="min-height: 60px; display: flex; align-items: center; justify-content: center;">';
-        $output .= '<span class="font-preview-text" style="font-size: 18px; transition: font-family 0.3s ease;">The quick brown fox jumps over the lazy dog</span>';
-        $output .= '</div>';
-        
-        // JavaScript für Live-Preview
-        $output .= '<script>';
-        $output .= '(function() {';
-        $output .= '  const select = document.querySelector(\'select[name="' . $name . '"]\');';
-        $output .= '  const preview = document.getElementById(\'' . $previewId . '\').querySelector(\'.font-preview-text\');';
-        $output .= '  const systemFonts = [';
-        $output .= '    \'Arial\', \'Verdana\', \'Helvetica\', \'Tahoma\', \'Trebuchet MS\',';
-        $output .= '    \'Times New Roman\', \'Times\', \'Georgia\', \'Garamond\',';
-        $output .= '    \'Courier New\', \'Courier\', \'Monaco\', \'Consolas\',';
-        $output .= '    \'system-ui\', \'BlinkMacSystemFont\', \'-apple-system\', \'Segoe UI\',';
-        $output .= '    \'Roboto\', \'Ubuntu\', \'Cantarell\', \'Helvetica Neue\',';
-        $output .= '    \'Palatino\', \'Bookman\', \'Comic Sans MS\', \'Arial Black\', \'Impact\',';
-        $output .= '    \'sans-serif\', \'serif\', \'monospace\', \'cursive\', \'fantasy\'';
-        $output .= '  ];';
-        $output .= '  function extractFirstFont(fontFamily) {';
-        $output .= '    if (!fontFamily) return \'\';';
-        $output .= '    const cleaned = fontFamily.replaceAll(\'"\', \'\').replaceAll("\'", \'\').trim();';
-        $output .= '    return cleaned.split(\',\')[0].trim();';
-        $output .= '  }';
-        $output .= '  function isSystemFont(fontName) {';
-        $output .= '    return systemFonts.some(sf => sf.toLowerCase() === fontName.toLowerCase());';
-        $output .= '  }';
-        $output .= '  function updatePreview() {';
-        $output .= '    const fullFont = select.value;';
-        $output .= '    const firstFont = extractFirstFont(fullFont);';
-        $output .= '    if (firstFont && firstFont !== \'inherit\') {';
-        $output .= '      preview.style.fontFamily = fullFont;';
-        $output .= '      if (!isSystemFont(firstFont)) {';
-        // NIE live fonts.googleapis.com kontaktieren - nur lokal bereits heruntergeladene Fonts
-        // (siehe GoogleFontsManager). Fehlt die lokale Datei, bleibt es beim Fallback-Stack.
-        $output .= '        const link = document.createElement(\'link\');';
-        $output .= '        link.rel = \'stylesheet\';';
-        $output .= '        link.href = ' . json_encode(\rex_url::addonAssets('uikit_theme_builder', 'fonts/')) . ' + firstFont.replace(/[^a-zA-Z0-9_-]/g, \'_\') + \'.css\';';
-        $output .= '        document.head.appendChild(link);';
-        $output .= '      }';
-        $output .= '    } else {';
-        $output .= '      preview.style.fontFamily = \'\';';
-        $output .= '    }';
-        $output .= '  }';
-        $output .= '  if (select) {';
-        $output .= '    select.addEventListener(\'change\', updatePreview);';
-        $output .= '    updatePreview();';
-        $output .= '  }';
-        $output .= '})();';
-        $output .= '</script>';
+        // Vorschau der Schrift (assets/js/theme-editor-widgets.js)
+        $output .= '<div class="utb-font-preview" data-utb-font-preview="' . rex_escape($name) . '" data-utb-font-css="' . rex_escape(\rex_url::addonAssets('uikit_theme_builder', 'fonts/')) . '">'
+                . '<span class="font-preview-text">The quick brown fox jumps over the lazy dog</span></div>';
         
         return $output;
     }

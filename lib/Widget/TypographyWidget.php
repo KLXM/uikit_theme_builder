@@ -716,55 +716,9 @@ class TypographyWidget extends AbstractWidget
                         
                         // Preview-Element hinzufügen für Font-Felder
                         if ($isFontField) {
-                            $previewId = 'font-preview-' . str_replace(['-', '_'], '', $fieldKey);
-                            $input .= '<div id="' . $previewId . '" class="uk-margin-small-top uk-padding-small uk-background-muted uk-border-rounded" style="min-height: 60px; display: flex; align-items: center; justify-content: center;">';
-                            $input .= '<span class="font-preview-text" style="font-size: 18px; transition: font-family 0.3s ease;">The quick brown fox jumps over the lazy dog</span>';
-                            $input .= '</div>';
-                            $input .= '<script>';
-                            $input .= '(function() {';
-                            $input .= '  const select = document.querySelector(\'select[name="' . $fieldKey . '"]\');';
-                            $input .= '  const preview = document.getElementById(\'' . $previewId . '\').querySelector(\'.font-preview-text\');';
-                            $input .= '  const systemFonts = [';
-                            $input .= '    \'Arial\', \'Verdana\', \'Helvetica\', \'Tahoma\', \'Trebuchet MS\',';
-                            $input .= '    \'Times New Roman\', \'Times\', \'Georgia\', \'Garamond\',';
-                            $input .= '    \'Courier New\', \'Courier\', \'Monaco\', \'Consolas\',';
-                            $input .= '    \'system-ui\', \'BlinkMacSystemFont\', \'-apple-system\', \'Segoe UI\',';
-                            $input .= '    \'Roboto\', \'Ubuntu\', \'Cantarell\', \'Helvetica Neue\',';
-                            $input .= '    \'Palatino\', \'Bookman\', \'Comic Sans MS\', \'Arial Black\', \'Impact\',';
-                            $input .= '    \'sans-serif\', \'serif\', \'monospace\', \'cursive\', \'fantasy\'';
-                            $input .= '  ];';
-                            $input .= '  function extractFirstFont(fontFamily) {';
-                            $input .= '    if (!fontFamily) return \'\';';
-                            $input .= '    const cleaned = fontFamily.replace(/[\'\"]/g, \'\').trim();';
-                            $input .= '    return cleaned.split(\',\')[0].trim();';
-                            $input .= '  }';
-                            $input .= '  function isSystemFont(fontName) {';
-                            $input .= '    return systemFonts.some(sf => sf.toLowerCase() === fontName.toLowerCase());';
-                            $input .= '  }';
-                            $input .= '  function updatePreview() {';
-                            $input .= '    const fullFont = select.value;';
-                            $input .= '    const firstFont = extractFirstFont(fullFont);';
-                            $input .= '    if (firstFont && firstFont !== \'inherit\') {';
-                            $input .= '      preview.style.fontFamily = fullFont;';
-                            $input .= '      if (!isSystemFont(firstFont)) {';
-                            // NIE live fonts.googleapis.com kontaktieren - nur lokal bereits
-                            // heruntergeladene Fonts (siehe GoogleFontsManager). Fehlt die lokale
-                            // Datei, bleibt es beim Fallback-Stack.
-                            $input .= '        const link = document.createElement(\'link\');';
-                            $input .= '        link.rel = \'stylesheet\';';
-                            $input .= '        link.href = ' . json_encode(\rex_url::addonAssets('uikit_theme_builder', 'fonts/')) . ' + firstFont.replace(/[^a-zA-Z0-9_-]/g, \'_\') + \'.css\';';
-                            $input .= '        document.head.appendChild(link);';
-                            $input .= '      }';
-                            $input .= '    } else {';
-                            $input .= '      preview.style.fontFamily = \'\';';
-                            $input .= '    }';
-                            $input .= '  }';
-                            $input .= '  if (select) {';
-                            $input .= '    select.addEventListener(\'change\', updatePreview);';
-                            $input .= '    updatePreview();';
-                            $input .= '  }';
-                            $input .= '})();';
-                            $input .= '</script>';
+                            // Vorschau der Schrift (assets/js/theme-editor-widgets.js)
+                            $input .= '<div class="utb-font-preview" data-utb-font-preview="' . rex_escape($fieldKey) . '" data-utb-font-css="' . rex_escape(\rex_url::addonAssets('uikit_theme_builder', 'fonts/')) . '">'
+                . '<span class="font-preview-text">The quick brown fox jumps over the lazy dog</span></div>';
                         }
                         break;
                     case 'icon':

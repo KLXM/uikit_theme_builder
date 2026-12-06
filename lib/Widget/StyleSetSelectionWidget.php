@@ -122,7 +122,7 @@ class StyleSetSelectionWidget extends AbstractWidget
             $stylesCount = count($styleSet['styles_data']);
             
             $output .= '<div>';
-            $output .= '<div class="uk-card uk-card-default uk-card-small' . ($isSelected ? ' uk-card-primary' : '') . '">';
+            $output .= '<div class="uk-card uk-card-default uk-card-small utb-styleset-card' . ($isSelected ? ' uk-card-primary' : '') . '">';
             $output .= '<div class="uk-card-header">';
             
             // Checkbox
@@ -176,7 +176,6 @@ class StyleSetSelectionWidget extends AbstractWidget
         $output .= '</div>';
         
         // JavaScript für Live-Interaktion
-        $output .= $this->renderJavaScript();
         
         return $output;
     }
@@ -213,79 +212,5 @@ class StyleSetSelectionWidget extends AbstractWidget
         return [
             'selected_style_sets' => []
         ];
-    }
-
-    private function renderJavaScript(): string
-    {
-        return '
-        <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            // Card-Interaktion bei Checkbox-Änderung (nur visuelles Feedback)
-            document.querySelectorAll("input[name*=\'selected_style_sets\']").forEach(function(checkbox) {
-                checkbox.addEventListener("change", function() {
-                    const card = this.closest(".uk-card");
-                    if (this.checked) {
-                        card.classList.add("uk-card-primary");
-                        card.classList.remove("uk-card-default");
-                    } else {
-                        card.classList.add("uk-card-default");
-                        card.classList.remove("uk-card-primary");
-                    }
-                });
-            });
-            
-            // DEAKTIVIERT: Card-Click führt zu Problemen beim Form-Submit
-            // Card-Click nur auf dem Label-Bereich, nicht auf der ganzen Card
-            /*
-            document.querySelectorAll(".uk-card").forEach(function(card) {
-                card.addEventListener("click", function(e) {
-                    // Nur wenn nicht direkt auf Checkbox geklickt wurde
-                    if (e.target.type !== "checkbox") {
-                        const checkbox = card.querySelector("input[type=checkbox]");
-                        if (checkbox) {
-                            checkbox.checked = !checkbox.checked;
-                            checkbox.dispatchEvent(new Event("change"));
-                        }
-                    }
-                });
-            });
-            */
-        });
-        </script>
-        
-        <style>
-        .style-preview-mini {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 4px;
-        }
-        
-        .style-preview-chip {
-            font-size: 10px;
-            padding: 2px 6px;
-            border-radius: 3px;
-            border: 1px solid rgba(0,0,0,0.1);
-            white-space: nowrap;
-            font-family: monospace;
-        }
-        
-        .uk-card {
-            transition: all 0.2s ease;
-        }
-        
-        .uk-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        }
-        
-        .uk-card-primary .style-preview-chip {
-            opacity: 0.9;
-        }
-        
-        /* Label macht die ganze Card klickbar */
-        .uk-card label {
-            cursor: pointer;
-        }
-        </style>';
     }
 }

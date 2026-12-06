@@ -165,11 +165,17 @@ abstract class AbstractWidget
         return null;
     }
 
+    /**
+     * Zahlenfeld (für eigene Widgets; der Builder selbst nutzt sizeField()).
+     * Aus $attributes werden nur HTML-Attribute übernommen – eine ganze Felddefinition (label, help, default …) ist erlaubt.
+     */
     protected function renderNumberInput(string $name, int $value = 0, array $attributes = []): string
     {
         $attrs = '';
-        foreach ($attributes as $key => $val) {
-            $attrs .= ' ' . htmlspecialchars($key) . '="' . htmlspecialchars($val) . '"';
+        foreach (array_intersect_key($attributes, array_flip(['min', 'max', 'step', 'id', 'placeholder', 'required', 'disabled', 'aria-label', 'aria-describedby'])) as $key => $val) {
+            if (is_scalar($val)) {
+                $attrs .= ' ' . htmlspecialchars((string) $key) . '="' . htmlspecialchars((string) $val) . '"';
+            }
         }
         
         return '<input type="number" name="' . htmlspecialchars($name) . '" value="' . $value . '" class="uk-input uk-form-width-small"' . $attrs . '>';
@@ -179,7 +185,9 @@ abstract class AbstractWidget
     {
         $attrs = '';
         foreach ($attributes as $key => $val) {
-            $attrs .= ' ' . htmlspecialchars($key) . '="' . htmlspecialchars($val) . '"';
+            if (is_scalar($val)) {
+                $attrs .= ' ' . htmlspecialchars((string) $key) . '="' . htmlspecialchars((string) $val) . '"';
+            }
         }
         
         return '<input type="text" name="' . htmlspecialchars($name) . '" value="' . htmlspecialchars($value) . '" class="uk-input"' . $attrs . '>';

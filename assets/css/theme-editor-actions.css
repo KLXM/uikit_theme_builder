@@ -1078,3 +1078,65 @@ body.rex-theme-dark .utb-editor-actions .utb-btn-cancel:focus {
     word-break: break-all;
     white-space: normal;
 }
+
+/* Schriftvorschau (Typografie, Navbar) */
+.utb-font-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 60px;
+    margin-top: 10px;
+    padding: 10px 15px;
+    border-radius: 5px;
+    background: #f3f5f8;
+}
+
+.utb-font-preview .font-preview-text {
+    font-size: 18px;
+    transition: font-family 0.3s ease;
+}
+
+/* Style-Sets (früher als <style> im Widget, galt für alle Karten der Seite) */
+.utb-styleset-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.utb-styleset-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.utb-styleset-card label {
+    cursor: pointer;
+}
+
+.style-preview-mini {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.style-preview-chip {
+    padding: 2px 6px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 3px;
+    font-family: monospace;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.uk-card-primary .style-preview-chip {
+    opacity: 0.9;
+}
+
+body.rex-theme-dark .utb-font-preview,
+body.rex-theme-dark .utb-shadow-stage {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+    body.rex-has-theme:not(.rex-theme-light) .utb-font-preview,
+    body.rex-has-theme:not(.rex-theme-light) .utb-shadow-stage {
+        background: rgba(255, 255, 255, 0.06);
+    }
+}
