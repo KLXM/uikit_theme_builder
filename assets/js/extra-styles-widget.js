@@ -32,71 +32,17 @@ function utbXsE(key, fallback) {
 }
 
 /**
- * Initialisiert Pickit Color (https://github.com/skerbis/pickit_color) auf einem der
- * Extra-Style-Farbfelder. Das Feld ist ein normales <input type="text"> mit dem echten
- * Formular-Namen - kein separates Hidden-Input mehr nötig, Pickit schreibt direkt in
- * input.value. onChange triggert die Live-Vorschau der Karte.
+ * Farbfeld eines Extra Styles: Coloris über js/color-field.js (window.UtbColorField).
+ * Leer = keine Angabe, es gilt das Theme; × neben dem Feld leert es. Die Karte zeigt Änderungen sofort.
  */
 function initExtraStyleColorPicker(inputId, styleIndex) {
-    if (typeof window.colorpicker === 'undefined') {
-        setTimeout(() => initExtraStyleColorPicker(inputId, styleIndex), 100);
-        return;
-    }
     const el = document.getElementById(inputId);
-    if (!el) {
-        setTimeout(() => initExtraStyleColorPicker(inputId, styleIndex), 100);
-        return;
+    if (!el || el.dataset.utbColorBound) return;
+    el.dataset.utbColorBound = '1';
+    if (window.UtbColorField) {
+        window.UtbColorField.init(el.closest('.utb-color-field') || el.parentElement);
     }
-    if (el.dataset.pickitInitialized) return;
-    el.dataset.pickitInitialized = 'true';
-
-    // Alle Farben sind optional: leer bleibt leer (Pickit zeigt sonst Schwarz), „keine“ leert das Feld
-    const wasEmpty = el.value.trim() === '';
-    new window.colorpicker.ColorPicker(el, {
-        format: 'hex',
-        showAlpha: true,
-        compact: true,
-        language: (document.documentElement.lang || 'de').slice(0, 2) === 'de' ? 'de' : 'en',
-        onChange: () => { setColorEmptyState(el, false); updatePreview(styleIndex); }
-    });
-    if (wasEmpty) {
-        el.value = '';
-    }
-    setColorEmptyState(el, wasEmpty);
-
-    const clear = document.createElement('button');
-    clear.type = 'button';
-    clear.className = 'uk-button uk-button-link uk-text-small uk-margin-small-left tb-color-clear';
-    clear.textContent = utbXsT('color_none', 'keine');
-    clear.title = utbXsT('color_none_title', 'Farbe entfernen – es gilt das Theme');
-    clear.addEventListener('click', () => {
-        el.value = '';
-        setColorEmptyState(el, true);
-        updatePreview(styleIndex);
-    });
-    const anchor = el.parentElement.querySelector('.colorpicker-compact-button') || el;
-    anchor.insertAdjacentElement('afterend', clear);
-}
-
-/** Leeres Farbfeld: Schachbrett statt Farbe, „keine“ ausgegraut */
-function setColorEmptyState(el, empty) {
-    const field = el.parentElement;
-    const swatch = field.querySelector('.colorpicker-compact-preview');
-    field.classList.toggle('tb-color-is-empty', empty);
-    if (swatch) {
-        if (empty) {
-            swatch.style.backgroundColor = 'transparent';
-            swatch.style.backgroundImage = 'repeating-conic-gradient(#d5d5d5 0 25%, #ffffff 0 50%)';
-            swatch.style.backgroundSize = '10px 10px';
-        } else {
-            swatch.style.backgroundImage = '';
-            swatch.style.backgroundSize = '';
-        }
-    }
-    const clear = field.querySelector('.tb-color-clear');
-    if (clear) {
-        clear.disabled = empty;
-    }
+    el.addEventListener('input', () => updatePreview(styleIndex));
 }
 
 // Initialisierung
@@ -161,7 +107,6 @@ function addExtraStyle() {
     
     // Preview, Event-Handler und Colorpicker initialisieren
     setTimeout(function() {
-        console.log(`Initializing new style item ${extraStyleIndex}`);
         
         // Colorpicker für die neuen Farbfelder initialisieren
         initExtraStyleColorPicker(`extrastyle-${extraStyleIndex}-background-color`, extraStyleIndex);
@@ -244,22 +189,22 @@ function generateStyleItemHTML(index) {
 
                         <div class="tb-color-field">
                             <label class="uk-form-label" for="extrastyle-${index}-background-color">${utbXsE('background_color', 'Hintergrundfarbe')} <small class="uk-text-meta">(${utbXsE('optional', 'optional')})</small></label>
-                            <input type="text" id="extrastyle-${index}-background-color" name="extra_styles[styles][${index}][background_color]" value="" class="uk-input tb-color-input" autocomplete="off">
+                            <div class="utb-color-field"><input type="text" id="extrastyle-${index}-background-color" name="extra_styles[styles][${index}][background_color]" value="" class="uk-input tb-color-input" autocomplete="off" spellcheck="false" data-utb-color data-utb-alpha="1" data-utb-optional-color><button type="button" class="uk-icon-button utb-color-clear" uk-icon="icon: close; ratio: .8" data-utb-color-clear title="${utbXsE('color_none_title', 'Farbe entfernen – es gilt das Theme')}" aria-label="${utbXsE('color_none_title', 'Farbe entfernen – es gilt das Theme')}"></button></div>
                         </div>
 
                         <div class="tb-color-field">
                             <label class="uk-form-label" for="extrastyle-${index}-text-color">${utbXsE('text_color', 'Textfarbe')} <small class="uk-text-meta">(${utbXsE('optional', 'optional')})</small></label>
-                            <input type="text" id="extrastyle-${index}-text-color" name="extra_styles[styles][${index}][text_color]" value="" class="uk-input tb-color-input" autocomplete="off">
+                            <div class="utb-color-field"><input type="text" id="extrastyle-${index}-text-color" name="extra_styles[styles][${index}][text_color]" value="" class="uk-input tb-color-input" autocomplete="off" spellcheck="false" data-utb-color data-utb-alpha="1" data-utb-optional-color><button type="button" class="uk-icon-button utb-color-clear" uk-icon="icon: close; ratio: .8" data-utb-color-clear title="${utbXsE('color_none_title', 'Farbe entfernen – es gilt das Theme')}" aria-label="${utbXsE('color_none_title', 'Farbe entfernen – es gilt das Theme')}"></button></div>
                         </div>
 
                         <div class="tb-color-field">
                             <label class="uk-form-label" for="extrastyle-${index}-link-color">${utbXsE('link_color', 'Linkfarbe')} <small class="uk-text-meta">(${utbXsE('optional', 'optional')})</small></label>
-                            <input type="text" id="extrastyle-${index}-link-color" name="extra_styles[styles][${index}][link_color]" value="" class="uk-input tb-color-input" autocomplete="off">
+                            <div class="utb-color-field"><input type="text" id="extrastyle-${index}-link-color" name="extra_styles[styles][${index}][link_color]" value="" class="uk-input tb-color-input" autocomplete="off" spellcheck="false" data-utb-color data-utb-alpha="1" data-utb-optional-color><button type="button" class="uk-icon-button utb-color-clear" uk-icon="icon: close; ratio: .8" data-utb-color-clear title="${utbXsE('color_none_title', 'Farbe entfernen – es gilt das Theme')}" aria-label="${utbXsE('color_none_title', 'Farbe entfernen – es gilt das Theme')}"></button></div>
                         </div>
 
                         <div class="tb-color-field">
                             <label class="uk-form-label" for="extrastyle-${index}-border-color">${utbXsE('border_color', 'Rahmenfarbe')} <small class="uk-text-meta">(${utbXsE('optional', 'optional')})</small></label>
-                            <input type="text" id="extrastyle-${index}-border-color" name="extra_styles[styles][${index}][border_color]" value="" class="uk-input tb-color-input" autocomplete="off">
+                            <div class="utb-color-field"><input type="text" id="extrastyle-${index}-border-color" name="extra_styles[styles][${index}][border_color]" value="" class="uk-input tb-color-input" autocomplete="off" spellcheck="false" data-utb-color data-utb-alpha="1" data-utb-optional-color><button type="button" class="uk-icon-button utb-color-clear" uk-icon="icon: close; ratio: .8" data-utb-color-clear title="${utbXsE('color_none_title', 'Farbe entfernen – es gilt das Theme')}" aria-label="${utbXsE('color_none_title', 'Farbe entfernen – es gilt das Theme')}"></button></div>
                         </div>
 
                         <div>

@@ -441,7 +441,6 @@ $pageConfig = [
     'frontendUrl' => rex_url::frontend(),
     'previewTheme' => $previewThemeFromRequest,
     'fontPresets' => $fontPresetValues,
-    'pickerLanguage' => str_starts_with(rex_i18n::getLanguage(), 'de') ? 'de' : 'en',
     'i18n' => [
         'copyConfirm' => $raw('copy_confirm'),
         'copying' => $raw('copying'),
@@ -635,7 +634,7 @@ $content .= '<div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-3@s" 
 foreach (['primary' => '#1e87f0', 'secondary' => '#324050', 'accent' => '#1e87f0'] as $colorKey => $colorDefault) {
     $content .= '<div>';
     $content .= '<label class="uk-form-label" for="qs_color_' . $colorKey . '">' . $t('qs_color_' . $colorKey) . '</label>';
-    $content .= '<input class="uk-input tb-color-input" id="qs_color_' . $colorKey . '" name="qs_color_' . $colorKey . '" type="text" value="' . $colorDefault . '" autocomplete="off">';
+    $content .= '<input class="uk-input tb-color-input" id="qs_color_' . $colorKey . '" name="qs_color_' . $colorKey . '" type="text" value="' . $colorDefault . '" autocomplete="off" spellcheck="false" data-utb-color data-utb-alpha="0" data-utb-format="hex">';
     $content .= '<div class="uk-text-meta">' . $t('qs_color_' . $colorKey . '_help') . '</div>';
     $content .= '</div>';
 }

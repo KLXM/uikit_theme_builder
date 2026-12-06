@@ -1212,3 +1212,21 @@ uikit_theme_builder_w_base_ref_border = Rahmenfarbe
 uikit_theme_builder_w_base_ref_border_width = Rahmenstärke (1px)
 uikit_theme_builder_w_base_ref_emphasis = Farbe „Hervorgehoben“
 uikit_theme_builder_w_base_ref_inverse = Inverse Farbe (weiß)
+
+# Farbfelder (Coloris)
+uikit_theme_builder_w_color_clear = Feld leeren – es gilt der Standardwert
+uikit_theme_builder_w_color_clear_default = Zurücksetzen auf den Standardwert
+uikit_theme_builder_w_color_empty_uikit = leer = UIkit-Standard
+uikit_theme_builder_w_color_invalid = Keine gültige Farbe. Möglich sind z. B. #1e87f0, rgb(30 135 240), hsl(210 87% 53%), oklch(…), Farbnamen oder LESS wie @global-primary-background.
+uikit_theme_builder_color_js_open = Farbwähler öffnen
+uikit_theme_builder_color_js_close = Schließen
+uikit_theme_builder_color_js_clear = Leeren
+uikit_theme_builder_color_js_clear_a11y = Farbe entfernen
+uikit_theme_builder_color_js_marker = Sättigung: {s}. Helligkeit: {v}.
+uikit_theme_builder_color_js_hue = Farbton
+uikit_theme_builder_color_js_alpha = Deckkraft
+uikit_theme_builder_color_js_input = Farbwert
+uikit_theme_builder_color_js_format = Farbformat
+uikit_theme_builder_color_js_swatch = Farbmuster
+uikit_theme_builder_color_js_instruction = Sättigung und Helligkeit wählen, mit den Pfeiltasten verschieben.
+uikit_theme_builder_color_js_invalid = Bitte die markierten Farbfelder korrigieren – der Wert ist keine gültige Farbe.

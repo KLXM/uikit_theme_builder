@@ -17,7 +17,6 @@
         config = {};
     }
     var i18n = config.i18n || {};
-    var pickers = {};
 
     var PALETTES = {
         ocean: { primary: '#1e87f0', secondary: '#324050', accent: '#1e87f0' },
@@ -126,16 +125,9 @@
         if (!input) {
             return;
         }
-        var normalized = normalizeHex(value, input.value || '#1e87f0');
-        input.value = normalized;
-        var picker = pickers[fieldId];
-        if (picker && typeof picker.setColor === 'function') {
-            try {
-                picker.setColor(normalized);
-            } catch (e) {
-                // Farbwähler nicht synchronisierbar – Feldwert reicht
-            }
-        }
+        input.value = normalizeHex(value, input.value || '#1e87f0');
+        // Farbfläche des Farbwählers (Coloris, js/color-field.js) nachziehen
+        input.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
     function applyPalette(key) {
@@ -170,19 +162,19 @@
         });
     }
 
+    /** Schnellstart-Farben: nur Hex; ungültige Eingaben beim Verlassen auf den letzten gültigen Wert */
     function initPicker(fieldId, fallback) {
         var input = document.getElementById(fieldId);
-        if (!input || typeof window.colorpicker === 'undefined') {
+        if (!input) {
             return;
         }
-        input.value = normalizeHex(input.value, fallback);
-        pickers[fieldId] = new window.colorpicker.ColorPicker(input, {
-            format: 'hex',
-            compact: true,
-            language: config.pickerLanguage || 'en',
-            presetColors: ['#1e87f0', '#324050', '#d86a36', '#2f8f66', '#f0506e', '#222222', '#666666', '#999999', '#cccccc', '#ffffff'],
-            onChange: function (value) {
-                input.value = normalizeHex(value, fallback);
+        var last = normalizeHex(input.value, fallback);
+        input.value = last;
+        input.addEventListener('change', function () {
+            last = normalizeHex(input.value, last);
+            if (input.value !== last) {
+                input.value = last;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
             }
         });
     }

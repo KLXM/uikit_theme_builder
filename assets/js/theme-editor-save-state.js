@@ -109,91 +109,15 @@
     }
 
     /**
-     * Verlustfreier Editor:
-     *  1. Farbwähler rechnen beim Start in HSL um und schreiben den Wert gerundet zurück (#424245 → #414144).
-     *     Unberührte Farbfelder bekommen deshalb ihren gespeicherten Wert (value-Attribut) zurück.
-     *  2. Danach wird der Ausgangszustand aller Felder festgehalten (utb_initial_state). Der Server lässt bei
-     *     bestehenden Themes Felder weg, die nie gespeichert waren und seitdem unverändert sind
-     *     (ThemeFormData) – sonst schriebe schon ein Speichern ohne Änderung alle Standardwerte ins Theme.
+     * Verlustfreier Editor: Der Ausgangszustand aller Felder wird festgehalten (utb_initial_state). Der Server
+     * lässt bei bestehenden Themes Felder weg, die nie gespeichert waren und seitdem unverändert sind
+     * (ThemeFormData) – sonst schriebe schon ein Speichern ohne Änderung alle Standardwerte ins Theme.
      */
     function initLosslessState(form) {
-        var touched = new WeakSet();
         var field = document.createElement('input');
         field.type = 'hidden';
         field.name = 'utb_initial_state';
         field.setAttribute('data-utb-initial-state', '');
-
-        function markTouched(event) {
-            if (event.target) {
-                touched.add(event.target);
-            }
-        }
-        form.addEventListener('input', markTouched, true);
-        form.addEventListener('change', markTouched, true);
-
-        // Optionale Farbfelder (data-utb-optional-color): leer = UIkit-Standard. Der Farbwähler setzt bei
-        // leerem Feld eine Farbe ein und füllt ein geleertes Feld beim Verlassen wieder – beides rückgängig machen.
-        function markEmpty(input) {
-            var wrap = input.closest('.utb-optional-color') || input.parentElement;
-            var swatch = wrap ? wrap.querySelector('.colorpicker-input-preview, .colorpicker-compact-preview') : null;
-            if (swatch) {
-                swatch.classList.toggle('utb-color-empty', '' === input.value);
-                if ('' === input.value) {
-                    swatch.style.backgroundColor = '';
-                }
-            }
-        }
-
-        function restoreColors() {
-            var inputs = form.querySelectorAll('input[data-colorpicker]');
-            Array.prototype.forEach.call(inputs, function (input) {
-                if (touched.has(input) || input.value === input.defaultValue) {
-                    return;
-                }
-                // auch leere Felder: der Farbwähler setzt dort sonst eine eigene Farbe ein (#3c83f6)
-                input.value = input.defaultValue;
-                if (input.hasAttribute('data-utb-optional-color')) {
-                    markEmpty(input);
-                }
-            });
-        }
-
-        form.addEventListener('input', function (event) {
-            var input = event.target;
-            if (input && input.hasAttribute && input.hasAttribute('data-utb-optional-color')) {
-                input.toggleAttribute('data-utb-cleared', '' === input.value.trim());
-            }
-        });
-        // × neben optionalen Farbfeldern: zurück auf UIkit-Standard
-        form.addEventListener('click', function (event) {
-            var button = event.target.closest ? event.target.closest('[data-utb-color-clear]') : null;
-            var input = button ? button.parentElement.querySelector('[data-utb-optional-color]') : null;
-            if (!input) {
-                return;
-            }
-            event.preventDefault();
-            input.value = '';
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-            input.dispatchEvent(new Event('change', { bubbles: true }));
-            input.removeAttribute('data-utb-cleared');
-            markEmpty(input);
-        });
-
-        form.addEventListener('focusout', function (event) {
-            var input = event.target;
-            if (!input || !input.hasAttribute || !input.hasAttribute('data-utb-cleared')) {
-                return;
-            }
-            input.removeAttribute('data-utb-cleared');
-            window.setTimeout(function () {
-                if ('' !== input.value) {
-                    input.value = '';
-                    input.dispatchEvent(new Event('input', { bubbles: true }));
-                    input.removeAttribute('data-utb-cleared');
-                }
-                markEmpty(input);
-            }, 0);
-        });
 
         // Ausgangszustand aus den Werten, die der Server ausgegeben hat (defaultValue, defaultChecked,
         // defaultSelected) – unabhängig vom Zeitpunkt und von Skripten, die Felder beim Start verändern
@@ -241,15 +165,6 @@
         }
 
         snapshot();
-        restoreColors();
-        form.addEventListener('submit', restoreColors, true);
-        if ('complete' === document.readyState) {
-            window.setTimeout(restoreColors, 0);
-        } else {
-            window.addEventListener('load', function () {
-                window.setTimeout(restoreColors, 0);
-            });
-        }
     }
 
     function initEditorSaveState() {

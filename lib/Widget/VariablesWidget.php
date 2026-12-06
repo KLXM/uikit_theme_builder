@@ -2,6 +2,8 @@
 
 namespace UikitThemeBuilder\Widget;
 
+use UikitThemeBuilder\ColorValue;
+
 /**
  * Widget für einzelne UIkit-Variablen, beschrieben als Gruppen von Feldern.
  *
@@ -68,6 +70,9 @@ abstract class VariablesWidget extends AbstractWidget
             if ('select' === $field['type'] && !array_key_exists($value, $field['options'] ?? [])) {
                 continue;
             }
+            if ('color' === $field['type'] && !ColorValue::isValid($value)) {
+                continue; // ungültige Farbe: UIkit-Standard statt Fehler beim Kompilieren
+            }
             if ('size' === $field['type'] && preg_match('/^-?\d+(\.\d+)?$/', $value) && '0' !== $value) {
                 $value .= 'px'; // reine Zahl = Pixel
             }
@@ -119,14 +124,14 @@ abstract class VariablesWidget extends AbstractWidget
                 return $this->renderSelectInput($key, $options, $value, ['id' => $id]);
 
             case 'color':
-                // leer = UIkit-Standard; Farbe wählen über die Farbfläche im Feld, zurücksetzen über ×
-                return '<div class="utb-optional-color">'
-                    . '<input type="text" id="' . rex_escape($id) . '" name="' . rex_escape($key) . '" value="' . rex_escape($value) . '"'
-                    . ' class="uk-input tb-color-input" autocomplete="off" placeholder="' . rex_escape($placeholder) . '"'
-                    . ' data-colorpicker="format:hex,inputPreview:true,language:' . self::pickerLanguage() . '" data-utb-optional-color>'
-                    . '<button type="button" class="uk-icon-button utb-color-clear" uk-icon="icon: close; ratio: .8" data-utb-color-clear'
-                    . ' title="' . rex_escape(self::t('var_reset')) . '" aria-label="' . rex_escape(self::t('var_reset')) . '"></button>'
-                    . '</div>';
+                // leer = UIkit-Standard; × setzt zurück
+                return self::colorField($key, $value, [
+                    'id' => $id,
+                    'alpha' => true,
+                    'placeholder' => $placeholder,
+                    'clear_title' => self::t('var_reset'),
+                    'optional' => true,
+                ]);
 
             default:
                 return '<input type="text" id="' . rex_escape($id) . '" name="' . rex_escape($key) . '" value="' . rex_escape($value) . '"'

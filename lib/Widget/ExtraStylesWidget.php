@@ -2,6 +2,8 @@
 
 namespace UikitThemeBuilder\Widget;
 
+use UikitThemeBuilder\ColorValue;
+
 /**
  * Extra Styles Widget - Repeater für eigene UIkit Styles
  * Direkt integriert in den Theme Builder
@@ -235,14 +237,19 @@ class ExtraStylesWidget extends AbstractWidget
         return $output;
     }
 
-    /** Farbfeld (Pickit); leer = keine Angabe im CSS, „keine“ leert das Feld */
+    /** Farbfeld (siehe AbstractWidget::colorField); leer = keine Angabe im CSS, × leert das Feld */
     private function renderColorField(int $index, string $key, string $idPart, string $label, string $value): string
     {
         $id = 'extrastyle-' . $index . '-' . $idPart;
 
         return '<div class="tb-color-field">'
             . '<label class="uk-form-label" for="' . $id . '">' . $label . ' <small class="uk-text-meta">' . \rex_escape(self::t('extra_styles_optional')) . '</small></label>'
-            . '<input type="text" id="' . $id . '" name="extra_styles[styles][' . $index . '][' . $key . ']" value="' . \rex_escape($value) . '" class="uk-input tb-color-input" autocomplete="off">'
+            . self::colorField('extra_styles[styles][' . $index . '][' . $key . ']', $value, [
+                'id' => $id,
+                'alpha' => true,
+                'optional' => true,
+                'clear_title' => \rex_i18n::msg('uikit_theme_builder_xs_js_color_none_title'),
+            ])
             . '</div>';
     }
 
@@ -299,28 +306,6 @@ class ExtraStylesWidget extends AbstractWidget
     {
         $styles = $postData['extra_styles']['styles'] ?? [];
         
-        // Debug: Raw POST data für extra_styles
-        $debugInfo = [
-            'total_post_keys' => array_keys($postData),
-            'extra_styles_keys' => array_keys($postData['extra_styles'] ?? []),
-            'styles_count' => count($styles),
-            'styles_indices' => array_keys($styles)
-        ];
-        \rex_logger::factory()->info('ExtraStylesWidget processFormData Debug: ' . json_encode($debugInfo));
-        
-        // Debug: Jeder einzelne Style
-        foreach ($styles as $index => $style) {
-            $styleDebug = [
-                'index' => $index,
-                'has_name' => !empty($style['name']),
-                'has_slug' => !empty($style['slug']),
-                'slug_value' => $style['slug'] ?? 'EMPTY',
-                'enabled_raw' => $style['enabled'] ?? 'NOT_SET',
-                'enabled_processed' => isset($style['enabled']) && $style['enabled'] === '1'
-            ];
-            \rex_logger::factory()->info('ExtraStylesWidget Style ' . $index . ': ' . json_encode($styleDebug));
-        }
-        
         // Alle Styles verarbeiten, die mindestens einen Slug haben
         $processedStyles = [];
         foreach ($styles as $index => $style) {
@@ -342,10 +327,11 @@ class ExtraStylesWidget extends AbstractWidget
                 // Leere Werte mit Defaults füllen
                 $style['name'] = $style['name'] ?? '';
                 $style['type'] = $style['type'] ?? 'background';
-                $style['background_color'] = $style['background_color'] ?? '';
-                $style['text_color'] = $style['text_color'] ?? '';
-                $style['link_color'] = $style['link_color'] ?? '';
-                $style['border_color'] = $style['border_color'] ?? '';
+                // Farben: leer = keine Angabe; ungültige Werte verwerfen (siehe ColorValue)
+                foreach (['background_color', 'text_color', 'link_color', 'border_color'] as $colorKey) {
+                    $color = trim((string) ($style[$colorKey] ?? ''));
+                    $style[$colorKey] = '' !== $color && ColorValue::isValid($color) ? $color : '';
+                }
                 $style['color_mode'] = isset(\UikitThemeBuilder\StyleLess::COLOR_MODES[$style['color_mode'] ?? '']) ? (string) $style['color_mode'] : '';
                 $style['v'] = (int) ($style['v'] ?? 0);
                 $style['border_width'] = $style['border_width'] ?? '0';
@@ -353,13 +339,8 @@ class ExtraStylesWidget extends AbstractWidget
                 $style['backdrop_blur'] = $style['backdrop_blur'] ?? '0';
                 
                 $processedStyles[] = $style;
-                \rex_logger::factory()->info('ExtraStylesWidget processed style: ' . $style['slug'] . ' (enabled: ' . ($enabled ? 'yes' : 'no') . ')');
-            } else {
-                \rex_logger::factory()->info('ExtraStylesWidget skipped style at index ' . $index . ' - hasSlug: ' . ($hasSlug ? 'yes' : 'no') . ', enabled: ' . ($enabled ? 'yes' : 'no'));
             }
         }
-        
-        \rex_logger::factory()->info('ExtraStylesWidget processFormData - processed ' . count($processedStyles) . ' styles');
         
         return [
             'styles' => $processedStyles
@@ -413,7 +394,7 @@ class ExtraStylesWidget extends AbstractWidget
             // Farbvalidierung
             $colorFields = ['background_color', 'text_color', 'link_color', 'border_color'];
             foreach ($colorFields as $field) {
-                if (!empty($style[$field]) && !preg_match('/^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$|^transparent$/', $style[$field])) {
+                if (!empty($style[$field]) && !ColorValue::isValid((string) $style[$field])) {
                     $errors["styles.{$index}.{$field}"] = 'Ungültiges Farbformat';
                 }
             }
@@ -433,7 +414,6 @@ class ExtraStylesWidget extends AbstractWidget
         $styles = $values['styles'] ?? [];
         $less = '';
         
-        \rex_logger::factory()->info('ExtraStylesWidget generateLess - processing ' . count($styles) . ' styles');
         
         foreach ($styles as $style) {
             if (is_array($style)) {
@@ -441,7 +421,6 @@ class ExtraStylesWidget extends AbstractWidget
             }
         }
         
-        \rex_logger::factory()->info('ExtraStylesWidget generateLess completed - CSS length: ' . strlen($less));
         return $less;
     }
 }

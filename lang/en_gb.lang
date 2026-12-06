@@ -1212,3 +1212,21 @@ uikit_theme_builder_w_base_ref_border = border colour
 uikit_theme_builder_w_base_ref_border_width = border width (1px)
 uikit_theme_builder_w_base_ref_emphasis = emphasis colour
 uikit_theme_builder_w_base_ref_inverse = inverse colour (white)
+
+# Color fields (Coloris)
+uikit_theme_builder_w_color_clear = Clear field – the default applies
+uikit_theme_builder_w_color_clear_default = Reset to the default value
+uikit_theme_builder_w_color_empty_uikit = empty = UIkit default
+uikit_theme_builder_w_color_invalid = Not a valid color. Use e.g. #1e87f0, rgb(30 135 240), hsl(210 87% 53%), oklch(…), color names or LESS such as @global-primary-background.
+uikit_theme_builder_color_js_open = Open color picker
+uikit_theme_builder_color_js_close = Close
+uikit_theme_builder_color_js_clear = Clear
+uikit_theme_builder_color_js_clear_a11y = Remove color
+uikit_theme_builder_color_js_marker = Saturation: {s}. Brightness: {v}.
+uikit_theme_builder_color_js_hue = Hue
+uikit_theme_builder_color_js_alpha = Opacity
+uikit_theme_builder_color_js_input = Color value
+uikit_theme_builder_color_js_format = Color format
+uikit_theme_builder_color_js_swatch = Color swatch
+uikit_theme_builder_color_js_instruction = Choose saturation and brightness, move with the arrow keys.
+uikit_theme_builder_color_js_invalid = Please correct the highlighted color fields – the value is not a valid color.

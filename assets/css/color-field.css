@@ -1,0 +1,103 @@
+/* UIkit Theme Builder – Farbfelder (Coloris), siehe js/color-field.js */
+
+.utb-color-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.utb-color-field .clr-field {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* Farbfläche links im Feld */
+.utb-color-field .clr-field input,
+.clr-field input.tb-color-input {
+    width: 100%;
+    padding-left: 40px;
+    font-family: SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.875rem;
+}
+
+.utb-color-field .clr-field button,
+.clr-field input.tb-color-input + button,
+.clr-field button {
+    right: auto;
+    left: 6px;
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+}
+
+/* leer = Standardwert: Schachbrett (Coloris zeigt es bei transparenter Farbe) */
+.clr-field.utb-color-empty {
+    color: transparent !important;
+}
+
+/* LESS-Ausdruck (@variable, darken(…)): Wert steht erst beim Kompilieren fest */
+.clr-field.utb-color-less button {
+    background-image: none;
+    background-color: #e9edf2;
+}
+
+.clr-field.utb-color-less button::after {
+    content: 'ƒ';
+    text-indent: 0;
+    background: none;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+    color: #324050;
+    font: italic 600 14px/26px Georgia, serif;
+    text-align: center;
+}
+
+.utb-color-field .utb-color-clear {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+}
+
+.utb-color-field.is-empty .utb-color-clear {
+    opacity: 0.35;
+}
+
+/* über UIkit-Modals und dem REDAXO-Kopf */
+.clr-picker {
+    z-index: 1100;
+}
+
+.clr-picker input.clr-color {
+    font-family: SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+}
+
+/* Dunkelmodus des Backends */
+body.rex-theme-dark .clr-field.utb-color-less button {
+    background-color: #2c3540;
+}
+
+body.rex-theme-dark .clr-field.utb-color-less button::after {
+    color: #dfe3e9;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+
+@media (prefers-color-scheme: dark) {
+    body.rex-has-theme:not(.rex-theme-light) .clr-field.utb-color-less button {
+        background-color: #2c3540;
+    }
+
+    body.rex-has-theme:not(.rex-theme-light) .clr-field.utb-color-less button::after {
+        color: #dfe3e9;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+    }
+}
+
+.clr-field {
+    display: block;
+}
+
+.tb-color-input::placeholder {
+    font-family: var(--rex-font-family, system-ui, sans-serif);
+}

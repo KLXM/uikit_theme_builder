@@ -35,7 +35,7 @@ abstract class AbstractWidget
         return \rex_i18n::rawMsg('uikit_theme_builder_w_' . $key, ...$args);
     }
 
-    /** Sprache des Farbwählers passend zur Backend-Sprache (pickit kennt de, en) */
+    /** Sprache für pickit (Fremdcode, PickitColorPickerWidget): de oder en passend zur Backend-Sprache */
     public static function pickerLanguage(): string
     {
         return str_starts_with(\rex_i18n::getLanguage(), 'de') ? 'de' : 'en';
@@ -57,33 +57,41 @@ abstract class AbstractWidget
         return $html;
     }
     
+    /**
+     * Farbfeld (Optionen: alpha, placeholder, id, clear_title) – siehe colorField().
+     *
+     * @param array<string, mixed> $attributes
+     */
     protected function renderColorPicker(string $name, string $value = '#000000', array $attributes = []): string
     {
-        $id = 'color-picker-' . str_replace('_', '-', $name);
+        return self::colorField($name, $value, $attributes + ['id' => 'color-picker-' . str_replace('_', '-', $name)]);
+    }
 
-        // Alpha nur wenn der Aufrufer es explizit erlaubt (['alpha' => true]) - z.B.
-        // ColorsWidget::generateLessVariables() entfernt den Alpha-Kanal beim Speichern
-        // wieder, dort würde ein Alpha-Regler nur eine Auswahl vortäuschen, die nicht
-        // ankommt. NavbarWidget behält Alpha dagegen unverändert bei.
-        //
-        // Format bewusst NICHT einheitlich "hex": Pickit kodiert Transparenz bei format:hex
-        // als 8-stelliges Hex (#rrggbbaa). Das alte Pickr-Setup hat nie 8-stelliges Hex
-        // erzeugt (Grund: wikimedia/less.php hatte damit Probleme, siehe ColorsWidget::
-        // generateLessVariables(), das Alpha-Hex bis heute vorsichtshalber wieder entfernt),
-        // sondern bei Transparenz stattdessen rgba() - genau das liefert format:rgb hier
-        // (rgb() wenn deckend, rgba() bei Transparenz), NavbarWidget::validateFormData()
-        // akzeptiert beides über "rgba?\(...\)". Bei alpha:false bleibt es bei Hex wie zuvor.
-        $dataOptions = !empty($attributes['alpha'])
-            ? 'format:rgb,alpha:true,compact:true,language:' . self::pickerLanguage()
-            : 'format:hex,compact:true,language:' . self::pickerLanguage();
+    /**
+     * Farbfeld mit Farbwähler (Coloris, lokal unter assets/vendor/coloris, gestartet von assets/js/color-field.js).
+     *
+     * Eingeben lässt sich jede CSS-Farbe (#hex, rgb(), hsl(), hwb(), oklch() …), ein Farbname oder ein LESS-Ausdruck
+     * (@global-primary-background, darken(…)) – geprüft und für less.php umgewandelt von ColorValue.
+     * Der Wähler verändert den Wert beim Laden nicht. Ein leeres Feld bedeutet „Standard“ (Platzhalter), × leert es.
+     *
+     * @param array{id?: string, alpha?: bool, placeholder?: string, clear_title?: string, optional?: bool} $options
+     */
+    public static function colorField(string $name, string $value, array $options = []): string
+    {
+        $id = (string) ($options['id'] ?? 'utb-color-' . preg_replace('/[^A-Za-z0-9_-]+/', '-', $name));
+        $clearTitle = (string) ($options['clear_title'] ?? self::t('color_clear'));
+        $placeholder = (string) ($options['placeholder'] ?? '');
 
-        // Kein eigenes Asset-Include hier - Pickit Color wird global für jede eingeloggte
-        // Backend-Session über boot.php geladen. Ein zweites <script>-Tag würde das UMD-Bundle
-        // erneut ausführen und dessen Auto-Init (initColorPickers() bei DOMContentLoaded) ein
-        // zweites Mal über die Seite laufen lassen - das würde bereits initialisierte Felder
-        // doppelt instanziieren. Felder initialisieren sich selbst über das data-colorpicker-
-        // Attribut, siehe https://github.com/skerbis/pickit_color.
-        return '<input type="text" id="' . $id . '" name="' . rex_escape($name) . '" value="' . rex_escape($value) . '" class="uk-input tb-color-input" autocomplete="off" data-colorpicker="' . $dataOptions . '">';
+        return '<div class="utb-color-field">'
+            . '<input type="text" id="' . rex_escape($id) . '" name="' . rex_escape($name) . '" value="' . rex_escape($value) . '"'
+            . ' class="uk-input tb-color-input" autocomplete="off" spellcheck="false" data-utb-color'
+            . ' data-utb-alpha="' . (!empty($options['alpha']) ? '1' : '0') . '"'
+            . ('' !== $placeholder ? ' placeholder="' . rex_escape($placeholder) . '"' : '')
+            . (!empty($options['optional']) ? ' data-utb-optional-color' : '')
+            . '>'
+            . '<button type="button" class="uk-icon-button utb-color-clear" uk-icon="icon: close; ratio: .8" data-utb-color-clear'
+            . ' title="' . rex_escape($clearTitle) . '" aria-label="' . rex_escape($clearTitle) . '"></button>'
+            . '</div>';
     }
 
     protected function renderNumberInput(string $name, int $value = 0, array $attributes = []): string

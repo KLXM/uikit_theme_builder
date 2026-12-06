@@ -316,7 +316,8 @@ class UikitThemeBuilderManager
                 if (!self::isSafeLessValue($varName, $value)) {
                     continue;
                 }
-                $lessContent .= "@{$varName}: " . trim((string) $value) . ";\n";
+                // neuere Farbschreibweisen (hsl mit Leerzeichen, oklch(), #rrggbbaa …) für less.php umwandeln
+                $lessContent .= "@{$varName}: " . ColorValue::toLess((string) $value) . ";\n";
             }
             
             $lessContent .= "\n";
