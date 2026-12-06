@@ -148,14 +148,7 @@ final class BackendIntegration
     /** Google Fonts des Backend-Themes (lokal gespeichert, fonts.json). */
     private static function addFonts(): void
     {
-        $file = rex_path::addonData('uikit_theme_builder') . 'fonts.json';
-        if (!is_file($file)) {
-            return;
-        }
-        $fonts = json_decode((string) file_get_contents($file), true);
-        if (!is_array($fonts)) {
-            return;
-        }
+        $fonts = GoogleFontsManager::readFonts();
         foreach ($fonts as $family => $info) {
             if (!isset($info['css_file']) || !is_file((string) $info['css_file'])) {
                 continue;
