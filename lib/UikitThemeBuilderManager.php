@@ -545,15 +545,22 @@ class UikitThemeBuilderManager
             throw new \InvalidArgumentException('Der Theme-Name "new_theme" ist reserviert und kann nicht verwendet werden.');
         }
         
+        $filename = $this->dataPath . 'themes/saved/' . $themeName . '.json';
+        // Erstelldatum beibehalten (sonst zeigte jedes Speichern ein neues „Erstellt“)
+        $created = null;
+        if (is_file($filename)) {
+            $existing = json_decode((string) file_get_contents($filename), true);
+            $created = is_array($existing) && is_string($existing['created'] ?? null) ? $existing['created'] : null;
+        }
+
         $themeInfo = [
             'name' => $themeName,
-            'created' => date('Y-m-d H:i:s'),
+            'created' => $created ?? date('Y-m-d H:i:s'),
             'modified' => time(),
             'version' => '1.0.0',
             'data' => $themeData
         ];
-        
-        $filename = $this->dataPath . 'themes/saved/' . $themeName . '.json';
+
         $success = file_put_contents($filename, json_encode($themeInfo, JSON_PRETTY_PRINT)) !== false;
         
         // Google Fonts für dieses Theme extrahieren und separat speichern

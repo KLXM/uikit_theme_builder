@@ -9,7 +9,7 @@ class ButtonWidget extends AbstractWidget
 {
     public function getName(): string
     {
-        return 'Buttons';
+        return self::t('buttons_name');
     }
 
     public function getKey(): string
@@ -69,9 +69,14 @@ class ButtonWidget extends AbstractWidget
             ],
             'button-text-transform' => [
                 'label' => self::t('buttons_button_text_transform_label'),
-                'type' => 'text',
+                'type' => 'select',
                 'default' => 'uppercase',
-                'placeholder' => 'none, uppercase, lowercase',
+                'options' => [
+                    'uppercase' => self::t('buttons_text_transform_uppercase'),
+                    'none' => self::t('buttons_text_transform_none'),
+                    'capitalize' => self::t('buttons_text_transform_capitalize'),
+                    'lowercase' => self::t('buttons_text_transform_lowercase'),
+                ],
             ],
             'button-border-radius' => [
                 'label' => self::t('buttons_button_border_radius_label'),
@@ -241,11 +246,16 @@ class ButtonWidget extends AbstractWidget
                 }
 
                 $field = $fields[$fieldKey];
-                $value = $values[$fieldKey] ?? $field['default'];
+                $value = trim((string) ($values[$fieldKey] ?? $field['default']));
 
                 switch ($field['type']) {
                     case 'select':
-                        $input = $this->renderSelectInput($fieldKey, $field['options'], $value);
+                        $options = $field['options'];
+                        // UIkit-Standard, der keine feste Farbe ist (z. B. darken(…)), als „Automatisch“ anbieten
+                        if (!array_key_exists($field['default'], $options)) {
+                            $options = [$field['default'] => self::t('opt_auto_uikit', $field['default'])] + $options;
+                        }
+                        $input = $this->renderSelectInput($fieldKey, $options, $value);
                         break;
                     case 'text':
                     default:
@@ -276,8 +286,10 @@ class ButtonWidget extends AbstractWidget
         $defaults = $this->getDefaultValues();
 
         foreach ($this->getFields() as $key => $field) {
-            if (isset($formData[$key]) && '' !== $formData[$key]) {
-                $processed[$key] = $formData[$key];
+            $value = is_scalar($formData[$key] ?? null) ? trim((string) $formData[$key]) : '';
+            // keine Zeichen, mit denen ein Wert aus der LESS-Variable ausbrechen könnte
+            if ('' !== $value && !preg_match('/[;{}<>]/', $value)) {
+                $processed[$key] = $value;
             } else {
                 $processed[$key] = $defaults[$key] ?? '';
             }

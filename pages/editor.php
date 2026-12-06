@@ -41,10 +41,11 @@ if ($func === 'compile' && rex_post('compile', 'boolean')) {
     );
 
     // Titel zu Theme-Daten hinzufügen
-    $themeData['_meta'] = [
-        'title' => $themeTitle,
-        'key' => $newThemeKey
-    ];
+    // weitere Metadaten (z. B. aus einem Import) beibehalten
+    $themeData['_meta'] = array_merge(
+        is_array($storedTheme['data']['_meta'] ?? null) ? $storedTheme['data']['_meta'] : [],
+        ['title' => $themeTitle, 'key' => $newThemeKey],
+    );
 
     if (!$csrfToken->isValid()) {
         echo rex_view::error(rex_i18n::msg('csrf_token_invalid'));
