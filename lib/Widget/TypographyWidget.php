@@ -772,9 +772,17 @@ class TypographyWidget extends AbstractWidget
                         break;
                     case 'text':
                     default:
-                        $attrs = [];
-                        if (isset($field['placeholder'])) $attrs['placeholder'] = $field['placeholder'];
-                        $input = $this->renderTextInput($fieldKey, $value, $attrs);
+                        if (str_ends_with($fieldKey, 'font-size') || str_contains($fieldKey, 'font-size-')) {
+                            // Schriftgröße: Regler, Wert, Einheit (freie Werte wie @global-large-font-size bleiben möglich)
+                            $input = self::sizeField($fieldKey, (string) $value, ['min' => 8, 'max' => 96, 'units' => ['rem', 'px', 'em', '%'], 'placeholder' => (string) ($field['placeholder'] ?? '')]);
+                        } elseif (str_ends_with($fieldKey, 'line-height')) {
+                            // Zeilenhöhe ohne Einheit (Faktor der Schriftgröße)
+                            $input = self::sizeField($fieldKey, (string) $value, ['min' => 0.8, 'max' => 3, 'step' => 0.05, 'units' => [''], 'placeholder' => (string) ($field['placeholder'] ?? '')]);
+                        } else {
+                            $attrs = [];
+                            if (isset($field['placeholder'])) $attrs['placeholder'] = $field['placeholder'];
+                            $input = $this->renderTextInput($fieldKey, $value, $attrs);
+                        }
                         break;
                 }
                 

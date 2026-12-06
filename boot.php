@@ -111,6 +111,10 @@ if (rex::isBackend() && rex::getUser()) {
         rex_view::addCssFile($assetUrl('css/color-field.css'));
         rex_view::addJsFile($assetUrl('vendor/coloris/coloris.min.js'));
         rex_view::addJsFile($assetUrl('js/color-field.js'));
+        // Größenfelder: Schieberegler und Einheitenwahl
+        rex_view::addCssFile($assetUrl('css/size-field.css'));
+        rex_view::addJsFile($assetUrl('js/size-field.js'));
+        rex_view::setJsProperty('utbSize', ['unit' => rex_i18n::msg('uikit_theme_builder_size_js_unit')]);
         $colorText = static fn (string $key): string => rex_i18n::msg('uikit_theme_builder_color_js_' . $key);
         rex_view::setJsProperty('utbColor', [
             'open' => $colorText('open'),

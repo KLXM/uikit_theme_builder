@@ -61,21 +61,12 @@ class BorderWidget extends AbstractWidget
         foreach ($fields as $key => $field) {
             $value = $values[$key] ?? $field['default'];
             
-            // Wenn Wert mit 'px' gespeichert ist, nur die Zahl extrahieren
-            if (is_string($value) && str_ends_with($value, 'px')) {
-                $value = (int) str_replace('px', '', $value);
+            // gespeicherter Wert unverändert (auch rem, @variable …); Zahl ohne Einheit = px
+            $value = (string) $value;
+            if (is_numeric($value)) {
+                $value .= 'px';
             }
-            
-            $input = '<div class="uk-flex uk-flex-middle">';
-            $input .= '<input type="number" name="' . htmlspecialchars($key) . '" value="' . htmlspecialchars($value) . '" class="uk-input uk-width-small" min="' . $field['min'] . '" max="' . $field['max'] . '" step="' . $field['step'] . '">';
-            $input .= '<span class="uk-text-meta uk-margin-small-left">' . $field['unit'] . '</span>';
-            
-            // Live Preview für Border Radius
-            if (strpos($key, 'rounded') !== false) {
-                $input .= '<div class="uk-margin-small-left" style="width: 30px; height: 30px; background: white; border: 1px solid #ddd; border-radius: ' . $value . 'px;"></div>';
-            }
-            
-            $input .= '</div>';
+            $input = self::sizeField($key, $value, ['min' => $field['min'], 'max' => $field['max'], 'step' => $field['step'], 'units' => ['px', 'rem', 'em']]);
             
             if (!empty($field['help'])) {
                 $input .= '<div class="uk-text-meta uk-text-small uk-margin-small-top">' . htmlspecialchars($field['help']) . '</div>';
@@ -94,10 +85,8 @@ class BorderWidget extends AbstractWidget
         
         foreach ($this->getFields() as $key => $field) {
             if (isset($formData[$key]) && $formData[$key] !== '') {
-                $value = (int) $formData[$key];
-                // Validierung der Min/Max-Werte
-                $value = max($field['min'], min($field['max'], $value));
-                $processed[$key] = $value . 'px';
+                $value = self::normalizeSize($formData[$key], (float) $field['min'], (float) $field['max']);
+                $processed[$key] = $value ?? (is_numeric($field['default']) ? $field['default'] . 'px' : $field['default']);
             } else {
                 // Fallback auf Standardwert
                 $defaultValue = $defaults[$key] ?? $field['default'];

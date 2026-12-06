@@ -325,13 +325,10 @@ class NavbarWidget extends AbstractWidget
         );
         
         // Navigation Item Height
-        $value = $values['navbar-nav-item-height'] ?? $fields['navbar-nav-item-height']['default'];
-        if (is_string($value) && substr($value, -2) === 'px') {
-            $value = (int) str_replace('px', '', $value);
-        }
+        $value = (string) ($values['navbar-nav-item-height'] ?? $fields['navbar-nav-item-height']['default']);
         $output .= $this->renderFormRow(
             self::t('navbar_r_item_height'),
-            $this->renderNumberInput('navbar-nav-item-height', $value, $fields['navbar-nav-item-height']),
+            $this->navbarSize('navbar-nav-item-height', $value, $fields['navbar-nav-item-height']),
             self::t('navbar_r_item_height_help')
         );
         
@@ -357,7 +354,9 @@ class NavbarWidget extends AbstractWidget
         // Font Size (freie Eingabe)
         $output .= $this->renderFormRow(
             self::t('navbar_r_font_size'),
-            '<input type="text" class="uk-input uk-form-small" name="navbar-nav-item-font-size" value="' . rex_escape($values['navbar-nav-item-font-size'] ?? $fields['navbar-nav-item-font-size']['default']) . '" placeholder="' . rex_escape(self::t('navbar_r_ph_font_size')) . '">',
+            self::sizeField('navbar-nav-item-font-size', (string) ($values['navbar-nav-item-font-size'] ?? $fields['navbar-nav-item-font-size']['default']), [
+                'min' => 10, 'max' => 32, 'units' => ['rem', 'px', 'em'], 'placeholder' => self::t('navbar_r_ph_font_size'),
+            ]),
             self::t('navbar_r_font_size_help')
         );
         
@@ -376,13 +375,10 @@ class NavbarWidget extends AbstractWidget
         );
         
         // Padding
-        $paddingValue = $values['navbar-nav-item-padding-horizontal'] ?? $fields['navbar-nav-item-padding-horizontal']['default'];
-        if (is_string($paddingValue) && substr($paddingValue, -2) === 'px') {
-            $paddingValue = (int) str_replace('px', '', $paddingValue);
-        }
+        $paddingValue = (string) ($values['navbar-nav-item-padding-horizontal'] ?? $fields['navbar-nav-item-padding-horizontal']['default']);
         $output .= $this->renderFormRow(
             'Item Padding',
-            $this->renderNumberInput('navbar-nav-item-padding-horizontal', $paddingValue, $fields['navbar-nav-item-padding-horizontal']),
+            $this->navbarSize('navbar-nav-item-padding-horizontal', $paddingValue, $fields['navbar-nav-item-padding-horizontal']),
             self::t('navbar_r_item_padding_help')
         );
         
@@ -459,24 +455,25 @@ class NavbarWidget extends AbstractWidget
         
         // Dropdown Width & Padding
         $output .= '<div>';
-        $dropdownWidthValue = $values['navbar-dropdown-width'] ?? $fields['navbar-dropdown-width']['default'];
-        if (is_string($dropdownWidthValue) && substr($dropdownWidthValue, -2) === 'px') {
-            $dropdownWidthValue = (int) str_replace('px', '', $dropdownWidthValue);
-        }
+        $dropdownWidthValue = (string) ($values['navbar-dropdown-width'] ?? $fields['navbar-dropdown-width']['default']);
         $output .= $this->renderFormRow(
             self::t('navbar_r_dropdown_width'),
-            $this->renderNumberInput('navbar-dropdown-width', $dropdownWidthValue, $fields['navbar-dropdown-width']),
+            $this->navbarSize('navbar-dropdown-width', $dropdownWidthValue, $fields['navbar-dropdown-width']),
             self::t('navbar_r_dropdown_width_help')
         );
         
-        $dropdownPaddingValue = $values['navbar-dropdown-padding'] ?? $fields['navbar-dropdown-padding']['default'];
-        if (is_string($dropdownPaddingValue) && substr($dropdownPaddingValue, -2) === 'px') {
-            $dropdownPaddingValue = (int) str_replace('px', '', $dropdownPaddingValue);
-        }
+        $dropdownPaddingValue = (string) ($values['navbar-dropdown-padding'] ?? $fields['navbar-dropdown-padding']['default']);
         $output .= $this->renderFormRow(
             'Dropdown Padding',
-            $this->renderNumberInput('navbar-dropdown-padding', $dropdownPaddingValue, $fields['navbar-dropdown-padding']),
+            $this->navbarSize('navbar-dropdown-padding', $dropdownPaddingValue, $fields['navbar-dropdown-padding']),
             self::t('navbar_r_dropdown_padding_help')
+        );
+
+        $dropdownMarginValue = (string) ($values['navbar-dropdown-margin'] ?? $fields['navbar-dropdown-margin']['default']);
+        $output .= $this->renderFormRow(
+            $fields['navbar-dropdown-margin']['label'],
+            $this->navbarSize('navbar-dropdown-margin', $dropdownMarginValue, $fields['navbar-dropdown-margin']),
+            (string) ($fields['navbar-dropdown-margin']['help'] ?? '')
         );
         $output .= '</div>';
         
@@ -561,6 +558,20 @@ class NavbarWidget extends AbstractWidget
     }
 
 
+    /**
+     * Größenfeld (Regler, Wert, Einheit) – gespeicherte Werte bleiben unverändert, auch rem oder @variable
+     *
+     * @param array<string, mixed> $field
+     */
+    private function navbarSize(string $name, string $value, array $field): string
+    {
+        if (is_numeric($value)) {
+            $value .= 'px';
+        }
+
+        return self::sizeField($name, $value, ['min' => $field['min'] ?? 0, 'max' => $field['max'] ?? 200, 'units' => ['px', 'rem', 'em']]);
+    }
+
     public function processFormData(array $formData): array
     {
         $processed = [];
@@ -576,9 +587,8 @@ class NavbarWidget extends AbstractWidget
                 
                 // Bei Number-Feldern px anhängen, Text/Color-Felder direkt verwenden
                 if ($field['type'] === 'number') {
-                    $numValue = (int) $value;
-                    $numValue = max($field['min'], min($field['max'], $numValue));
-                    $processed[$key] = $numValue . 'px';
+                    // Zahl = px (auf min/max begrenzt), Zahl mit Einheit oder Ausdruck; ungültig = Standard
+                    $processed[$key] = self::normalizeSize($value, (float) $field['min'], (float) $field['max']) ?? $field['default'] . 'px';
                 } elseif ('color' === $field['type'] && '' !== $value && !ColorValue::isValid($value)) {
                     // ungültige Farbe: Standardwert statt Fehler beim Kompilieren
                     $processed[$key] = $field['default'];

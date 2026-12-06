@@ -1230,3 +1230,5 @@ uikit_theme_builder_color_js_format = Color format
 uikit_theme_builder_color_js_swatch = Color swatch
 uikit_theme_builder_color_js_instruction = Choose saturation and brightness, move with the arrow keys.
 uikit_theme_builder_color_js_invalid = Please correct the highlighted color fields – the value is not a valid color.
+
+uikit_theme_builder_size_js_unit = Unit

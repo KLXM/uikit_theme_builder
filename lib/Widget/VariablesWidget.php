@@ -75,6 +75,8 @@ abstract class VariablesWidget extends AbstractWidget
             }
             if ('size' === $field['type'] && preg_match('/^-?\d+(\.\d+)?$/', $value) && '0' !== $value) {
                 $value .= 'px'; // reine Zahl = Pixel
+            } elseif ('size' === $field['type'] && '0' !== $value && null === self::normalizeSize($value)) {
+                continue; // ungültige Größe: UIkit-Standard statt Fehler beim Kompilieren
             }
             $processed[$key] = $value;
         }
@@ -99,6 +101,27 @@ abstract class VariablesWidget extends AbstractWidget
         }
 
         return $variables;
+    }
+
+    /**
+     * Regler-Bereich eines Größenfelds: aus min/max/units der Felddefinition oder aus dem UIkit-Standard
+     * (px: bis zum Dreifachen, mindestens 20; Prozent: zusätzlich die Einheit %)
+     *
+     * @param array<string, mixed> $field
+     * @return array{min?: float, max?: float, units?: list<string>}
+     */
+    protected static function sizeOptions(array $field): array
+    {
+        $options = array_intersect_key($field, ['min' => 0, 'max' => 0, 'step' => 0, 'units' => 0]);
+        if (preg_match('/^(\d+(?:\.\d+)?)(px|%)$/', (string) ($field['uikit'] ?? ''), $m)) {
+            if ('%' === $m[2]) {
+                $options += ['units' => ['%', 'px', 'rem', 'em']];
+            } else {
+                $options += ['max' => max(20, ceil((float) $m[1] * 3 / 10) * 10)];
+            }
+        }
+
+        return $options;
     }
 
     /** Wert ohne Zeichen, die LESS-Anweisungen beenden oder öffnen könnten */
@@ -132,6 +155,9 @@ abstract class VariablesWidget extends AbstractWidget
                     'clear_title' => self::t('var_reset'),
                     'optional' => true,
                 ]);
+
+            case 'size':
+                return self::sizeField($key, $value, ['id' => $id, 'placeholder' => $placeholder] + self::sizeOptions($field));
 
             default:
                 return '<input type="text" id="' . rex_escape($id) . '" name="' . rex_escape($key) . '" value="' . rex_escape($value) . '"'
