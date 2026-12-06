@@ -1,6 +1,9 @@
 # Changelog
 
-## [Unreleased]
+## [2.12.0] – 2026-12-06
+
+Abwärtskompatibel: bestehende Themes, gespeicherte Werte und das kompilierte CSS bleiben unverändert
+(Speichern ohne Änderung erzeugt dasselbe Theme).
 
 ### Added
 
@@ -16,6 +19,18 @@
   Fontsource oder Google Fonts). Schriften-Liste zeigt Quelle, Version, Lizenz und Zeichensätze.
 - Theme-Übersicht: Verwendung (Domains, Backend, „Nicht zugewiesen“), Datum im Format der Backend-Sprache,
   beschriftete Aktionen.
+- **Farbfelder mit Coloris** (lokal, MIT, `assets/vendor/coloris`) statt pickit: alle CSS-Farbschreibweisen
+  (#hex mit 3/4/6/8 Stellen, rgb/hsl auch in Leerzeichen-Schreibweise, hwb, lab, lch, oklab, oklch, color(), Namen),
+  LESS-Ausdrücke (`@variable`, `darken(…)`), Theme-Farben als Muster. Felder lassen sich leeren (= Standard, im
+  Platzhalter angezeigt), ungültige Werte werden markiert und nicht gespeichert. Neue Klasse `ColorValue` prüft und
+  wandelt für LESS um (moderne Schreibweisen → sRGB).
+- **Größenfelder** mit Schieberegler, Wert und Einheit (px/rem/em/%, Umrechnung beim Wechsel, Pfeiltasten);
+  freie Werte wie `calc(…)` oder `@global-gutter` bleiben möglich.
+- **Schatten-Designer** neu: ein gemeinsamer Dialog mit Vorschau, Vorlagen, Inset und Spread; erkennt `drop-shadow()`,
+  ändert beim Öffnen nichts.
+- Neue Einstellungen mit Wirkung in UIkit: Grundschriftstärke (`base-body-font-weight`), Off-Canvas hell/dunkel,
+  Abstand des Navbar-Dropdowns, Rundung der Buttons (als Hook, nur wenn gesetzt), Rundung von `.uk-border-rounded`.
+- Buttons: Schreibweise als Auswahl, „Automatisch (UIkit: …)“ für Hover-Farben.
 
 ### Changed
 
@@ -23,6 +38,24 @@
 - Kein Inline-JavaScript mehr in den Seiten: Skripte liegen unter `assets/js/` (Texte per `data`-Attribut).
 - Dunkelmodus für alle Seiten (REDAXO-Einstellung und Systemeinstellung).
 - YRewrite-Domains und Extra Styles mit CSRF-Schutz.
+- Felder, die in UIkit nichts bewirkten, auf die richtigen Variablen umgestellt; Standardwerte wie in UIkit.
+- Inline-Skripte und -Stile der Widgets in `theme-editor-widgets.js` / `theme-editor-actions.css` ausgelagert
+  (Schriftvorschau lädt jede Schrift einmal).
+- Erstelldatum und weitere Metadaten (`_meta`) bleiben beim Speichern erhalten.
+- Editor verlustfrei: unberührte Felder (auch leere Farbfelder) werden unverändert gespeichert.
+
+### Security
+
+- CSRF-Schutz für Schriften, Icons (Import, Upload, Neuaufbau), Theme-Import und Theme-Kopie.
+- Hochgeladene SVG-Icons werden per Positivliste bereinigt (`SvgSanitizer`: keine Skripte, Event-Attribute,
+  externen Verweise, Entitäten).
+- Theme-Namen und Dateizugriffe aus LESS geprüft, Eingaben von Buttons/Schatten/Farben ohne `; { } < >`,
+  Icon-Namen in den Icon-Auswahlen maskiert.
+
+### Removed
+
+- Toter Code (alte Schatten-Designer, Farbfeld-Hilfen, Debug-Ausgaben ins Systemlog). pickit bleibt für Fremdcode
+  geladen, der Builder nutzt es nicht mehr.
 
 ## [2.11.0] – 2026-12-05
 
