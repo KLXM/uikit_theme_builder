@@ -46,7 +46,7 @@ class ContainerWidget extends AbstractWidget
             'container-small-max-width' => [
                 'label' => 'Small Container',
                 'type' => 'number',
-                'default' => '960',
+                'default' => '900',
                 'unit' => 'px',
                 'min' => 600,
                 'max' => 1200,
@@ -78,7 +78,7 @@ class ContainerWidget extends AbstractWidget
         return [
             'container-max-width' => '1200px',
             'container-xsmall-max-width' => '750px',
-            'container-small-max-width' => '960px',
+            'container-small-max-width' => '900px',
             'container-large-max-width' => '1400px',
             'container-xlarge-max-width' => '1600px'
         ];

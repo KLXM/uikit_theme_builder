@@ -452,7 +452,7 @@ uikit_theme_builder_xs_js_slug_missing = Slug missing
 # borders
 uikit_theme_builder_w_borders_global_border_width_label = Global border width
 uikit_theme_builder_w_borders_global_border_width_help = Global width for borders (UIkit default)
-uikit_theme_builder_w_borders_border_rounded_help = Default radius for rounded corners (UIkit default)
+uikit_theme_builder_w_borders_border_rounded_help = Rounding for .uk-border-rounded (UIkit default: 5px)
 uikit_theme_builder_w_borders_name = Borders
 uikit_theme_builder_w_borders_desc = Border styles, widths and radius settings
 
@@ -589,7 +589,7 @@ uikit_theme_builder_w_components_desc = Component settings for modals, off-canva
 uikit_theme_builder_w_container_container_max_width_label = Default container
 uikit_theme_builder_w_container_container_max_width_help = Default container max-width (default: 1200px)
 uikit_theme_builder_w_container_container_xsmall_max_width_help = XSmall container max-width (default: 750px)
-uikit_theme_builder_w_container_container_small_max_width_help = Small container max-width (default: 960px)
+uikit_theme_builder_w_container_container_small_max_width_help = Small container max-width (default: 900px)
 uikit_theme_builder_w_container_container_large_max_width_help = Large container max-width (default: 1400px)
 uikit_theme_builder_w_container_container_xlarge_max_width_help = XLarge container max-width (default: 1600px)
 uikit_theme_builder_w_container_desc = Configure UIkit container sizes for different breakpoints
@@ -1246,3 +1246,9 @@ uikit_theme_builder_w_shadows_css_value = Value
 uikit_theme_builder_w_shadows_complex_hint = The field contains several shadows. The designer edits the first one; “Apply” replaces all of them with it.
 uikit_theme_builder_w_shadows_cancel = Cancel
 uikit_theme_builder_w_shadows_apply = Apply
+
+# Fields switched to UIkit variables
+uikit_theme_builder_w_borders_border_rounded_label = Rounding (uk-border-rounded)
+uikit_theme_builder_w_components_offcanvas_bar_color_mode_label = Off-canvas: text colour
+uikit_theme_builder_w_components_offcanvas_mode_light = Light (for a dark bar)
+uikit_theme_builder_w_components_offcanvas_mode_dark = Dark (for a light bar)

@@ -452,7 +452,7 @@ uikit_theme_builder_xs_js_slug_missing = Slug fehlt
 # borders
 uikit_theme_builder_w_borders_global_border_width_label = Global Border Breite
 uikit_theme_builder_w_borders_global_border_width_help = Globale Breite für Rahmen (UIkit Standard)
-uikit_theme_builder_w_borders_border_rounded_help = Standard Radius für abgerundete Ecken (UIkit Standard)
+uikit_theme_builder_w_borders_border_rounded_help = Rundung für .uk-border-rounded (UIkit-Standard: 5px)
 uikit_theme_builder_w_borders_name = Rahmen
 uikit_theme_builder_w_borders_desc = Border-Stile, Breiten und Radius-Einstellungen
 
@@ -589,7 +589,7 @@ uikit_theme_builder_w_components_desc = Komponenten-Einstellungen für Modals, O
 uikit_theme_builder_w_container_container_max_width_label = Standard Container
 uikit_theme_builder_w_container_container_max_width_help = Standard Container max-width (Default: 1200px)
 uikit_theme_builder_w_container_container_xsmall_max_width_help = XSmall Container max-width (Default: 750px)
-uikit_theme_builder_w_container_container_small_max_width_help = Small Container max-width (Default: 960px)
+uikit_theme_builder_w_container_container_small_max_width_help = Small Container max-width (Default: 900px)
 uikit_theme_builder_w_container_container_large_max_width_help = Large Container max-width (Default: 1400px)
 uikit_theme_builder_w_container_container_xlarge_max_width_help = XLarge Container max-width (Default: 1600px)
 uikit_theme_builder_w_container_desc = Konfiguration der UIkit-Container-Größen für verschiedene Breakpoints
@@ -1246,3 +1246,9 @@ uikit_theme_builder_w_shadows_css_value = Wert
 uikit_theme_builder_w_shadows_complex_hint = Das Feld enthält mehrere Schatten. Der Designer bearbeitet den ersten; „Übernehmen“ ersetzt alle durch diesen.
 uikit_theme_builder_w_shadows_cancel = Abbrechen
 uikit_theme_builder_w_shadows_apply = Übernehmen
+
+# Felder auf UIkit-Variablen umgestellt
+uikit_theme_builder_w_borders_border_rounded_label = Rundung (uk-border-rounded)
+uikit_theme_builder_w_components_offcanvas_bar_color_mode_label = Offcanvas: Textfarbe
+uikit_theme_builder_w_components_offcanvas_mode_light = Hell (für dunkle Leiste)
+uikit_theme_builder_w_components_offcanvas_mode_dark = Dunkel (für helle Leiste)

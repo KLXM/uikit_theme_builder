@@ -341,27 +341,26 @@ class UikitThemeBuilderManager
     {
         $customLess = '';
         
-        // WICHTIG: Alle Widgets durchgehen und deren generateLess() Methoden aufrufen
+        // Widgets mit eigenem LESS (generateLess) in fester Reihenfolge; Schlüssel aus getKey()
+        // (früher feste Schlüssel, darunter falsche: „shadow“, „border“ statt „shadows“, „borders“)
         $widgets = [
-            'colors' => new \UikitThemeBuilder\Widget\ColorsWidget(),
-            'typography' => new \UikitThemeBuilder\Widget\TypographyWidget(),
-            'form' => new \UikitThemeBuilder\Widget\FormWidget(),
-            'card' => new \UikitThemeBuilder\Widget\CardWidget(),
-            'search' => new \UikitThemeBuilder\Widget\SearchWidget(),
-            'components' => new \UikitThemeBuilder\Widget\ComponentsWidget(),
-            'navbar' => new \UikitThemeBuilder\Widget\NavbarWidget(),
-            'extra_styles' => new \UikitThemeBuilder\Widget\ExtraStylesWidget(),
-            'google_fonts' => new \UikitThemeBuilder\Widget\GoogleFontsWidget(),
-            'custom_styles' => new \UikitThemeBuilder\Widget\CustomStylesWidget(),
-            'style_sets' => new \UikitThemeBuilder\Widget\StyleSetSelectionWidget(),
-            'shadow' => new \UikitThemeBuilder\Widget\ShadowWidget(),
-            'border' => new \UikitThemeBuilder\Widget\BorderWidget(),
-            'container' => new \UikitThemeBuilder\Widget\ContainerWidget(),
-            'breakpoints' => new \UikitThemeBuilder\Widget\BreakpointsWidget(),
+            new Widget\ColorsWidget(),
+            new Widget\TypographyWidget(),
+            new Widget\FormWidget(),
+            new Widget\CardWidget(),
+            new Widget\SearchWidget(),
+            new Widget\ComponentsWidget(),
+            new Widget\NavbarWidget(),
+            new Widget\ButtonWidget(),
+            new Widget\ExtraStylesWidget(),
+            new Widget\GoogleFontsWidget(),
+            new Widget\CustomStylesWidget(),
+            new Widget\StyleSetSelectionWidget(),
         ];
-        
-        foreach ($widgets as $widgetKey => $widget) {
-            if (isset($themeData[$widgetKey]) && method_exists($widget, 'generateLess')) {
+
+        foreach ($widgets as $widget) {
+            $widgetKey = $widget->getKey();
+            if (isset($themeData[$widgetKey]) && is_array($themeData[$widgetKey]) && method_exists($widget, 'generateLess')) {
                 $widgetLess = $widget->generateLess($themeData[$widgetKey]);
                 if (!empty($widgetLess)) {
                     $widgetName = $widget->getName();
@@ -370,7 +369,7 @@ class UikitThemeBuilderManager
                 }
             }
         }
-        
+
         return $customLess;
     }
     

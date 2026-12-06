@@ -343,4 +343,18 @@ class ButtonWidget extends AbstractWidget
 
         return $colorOptions;
     }
+
+    /**
+     * Rundung der Buttons: UIkit hat dafür keine Variable (@button-border-radius wirkte früher nicht).
+     * Ausgabe als Hook, nur wenn eine Rundung gesetzt ist – 0 entspricht UIkit, dann bleibt das CSS unverändert.
+     */
+    public function generateLess(array $data): string
+    {
+        $radius = trim((string) ($data['button-border-radius'] ?? ''));
+        if ('' === $radius || in_array($radius, ['0', '0px', '@global-border-radius'], true) || preg_match('/[;{}]/', $radius)) {
+            return '';
+        }
+
+        return '.hook-button() { border-radius: ' . $radius . '; }';
+    }
 }

@@ -33,7 +33,7 @@ class TypographyWidget extends AbstractWidget
     {
         return [
             'global-font-family' => '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-            'global-font-weight' => 'normal',
+            'base-body-font-weight' => 'normal', // früher global-font-weight – diese Variable wertet UIkit nicht aus
             'global-font-size' => '16px',
             'global-line-height' => '1.5',
             'global-2xlarge-font-size' => '2.625rem',
@@ -175,7 +175,7 @@ class TypographyWidget extends AbstractWidget
                 'default' => '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
                 'options' => $fontOptions
             ],
-            'global-font-weight' => [
+            'base-body-font-weight' => [
                 'label' => self::t('typography_global_font_weight_label'),
                 'type' => 'select',
                 'default' => 'normal',
@@ -623,7 +623,7 @@ class TypographyWidget extends AbstractWidget
         $categories = [
             'basics' => [
                 'label' => self::t('typography_basics_label'),
-                'fields' => ['global-font-family', 'global-font-weight', 'global-font-size', 'global-line-height']
+                'fields' => ['global-font-family', 'base-body-font-weight', 'global-font-size', 'global-line-height']
             ],
             'sizes' => [
                 'label' => self::t('typography_sizes_label'),

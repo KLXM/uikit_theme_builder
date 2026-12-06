@@ -23,7 +23,7 @@ class BorderWidget extends AbstractWidget
     {
         return [
             'global-border-width' => '1px',
-            'border-rounded' => '4px'
+            'border-rounded-border-radius' => '5px'
         ];
     }
 
@@ -40,10 +40,11 @@ class BorderWidget extends AbstractWidget
                 'step' => 1,
                 'help' => self::t('borders_global_border_width_help')
             ],
-            'border-rounded' => [
-                'label' => 'Border Radius',
+            // früher „border-rounded“ – diese Variable wertet UIkit nicht aus; gespeicherte Altwerte bleiben ohne Wirkung
+            'border-rounded-border-radius' => [
+                'label' => self::t('borders_border_rounded_label'),
                 'type' => 'number',
-                'default' => '4',
+                'default' => '5',
                 'unit' => 'px',
                 'min' => 0,
                 'max' => 50,

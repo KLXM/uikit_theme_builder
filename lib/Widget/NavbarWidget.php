@@ -146,7 +146,7 @@ class NavbarWidget extends AbstractWidget
             'navbar-nav-item-hover-color' => [
                 'label' => self::t('navbar_navbar_nav_item_hover_color_label'),
                 'type' => 'color',
-                'default' => '#005d40',
+                'default' => '',
                 'help' => self::t('navbar_navbar_nav_item_hover_color_help')
             ],
             'navbar-nav-item-padding-horizontal' => [
@@ -219,7 +219,7 @@ class NavbarWidget extends AbstractWidget
             'navbar-dropdown-nav-item-hover-color' => [
                 'label' => self::t('navbar_navbar_dropdown_nav_item_hover_color_label'),
                 'type' => 'color',
-                'default' => '#005d40',
+                'default' => '',
                 'help' => self::t('navbar_navbar_dropdown_nav_item_hover_color_help')
             ],
             'navbar-dropdown-nav-sublist-item-color' => [
@@ -249,7 +249,7 @@ class NavbarWidget extends AbstractWidget
             'navbar-nav-item-font-size' => '1rem',
             'navbar-nav-item-font-weight' => '400',
             'navbar-nav-item-font-family' => 'inherit',
-            'navbar-nav-item-hover-color' => '#005d40',
+            'navbar-nav-item-hover-color' => '',
             'navbar-nav-item-padding-horizontal' => '16px',
             'navbar-dropdown-background' => 'rgba(255, 255, 255, 0.95)',
             'navbar-dropdown-width' => '220px',
@@ -257,7 +257,7 @@ class NavbarWidget extends AbstractWidget
             'navbar-dropdown-color' => '#333333',
             'navbar-dropdown-font-size' => '0.875rem',
             'navbar-dropdown-font-weight' => '400',
-            'navbar-dropdown-nav-item-hover-color' => '#005d40'
+            'navbar-dropdown-nav-item-hover-color' => ''
         ];
     }
 

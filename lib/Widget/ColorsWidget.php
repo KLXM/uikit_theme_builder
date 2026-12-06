@@ -116,7 +116,7 @@ class ColorsWidget extends AbstractWidget
             'global-muted-color' => '#9ca5b2',            // $color-a (Muted Grey)
             'global-link-color' => '#4b9ad9',             // $color-b (Link Blue)
             'global-link-hover-color' => '#3a82c4',       // Dunklerer Blue
-            'global-background' => '#f3f6fb',             // $color-a-lighter (Body Background)
+            'global-background' => '#ffffff',             // Seitenhintergrund weiß wie UIkit (vorher gleich Muted Background)
             'global-muted-background' => '#f3f6fb',       // $color-a-lighter
             'global-border' => '#dfe3e9'                  // $color-a-light (Borders)
         ];
