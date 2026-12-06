@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.12.1] – 2026-12-06
+
+Abwärtskompatibel: ja (Format von fonts.json unverändert).
+
+### Fixed
+
+- **Schriften nach einem Deploy:** `fonts.json` speichert absolute Pfade. Kam die Datei von einer anderen Installation
+  (z. B. lokal `/var/www/html/public/…` nach live), suchte das Backend die Schriften dort und schrieb bei aktivem
+  `open_basedir` bei jedem Aufruf Warnungen ins Log; die Backend-Schriften fehlten. Pfade werden beim Lesen jetzt auf die
+  aktuelle Installation umgerechnet (`GoogleFontsManager::readFonts()`, `localPath()`), ohne den fremden Pfad anzufassen.
+  Beim nächsten Speichern einer Schrift steht der richtige Pfad in der Datei.
+
 ## [2.12.0] – 2026-12-06
 
 Abwärtskompatibel: bestehende Themes, gespeicherte Werte und das kompilierte CSS bleiben unverändert

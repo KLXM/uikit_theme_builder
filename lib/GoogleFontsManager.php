@@ -416,8 +416,62 @@ class GoogleFontsManager
             return [];
         }
         
-        $content = file_get_contents($this->dataFile);
-        return json_decode($content, true) ?: [];
+        return self::readFonts($this->dataFile);
+    }
+
+    /**
+     * fonts.json lesen, Pfade auf diese Installation umgerechnet (siehe localPath()).
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function readFonts(?string $file = null): array
+    {
+        $file ??= \rex_path::addonData('uikit_theme_builder') . 'fonts.json';
+        if (!is_file($file)) {
+            return [];
+        }
+        $fonts = json_decode((string) file_get_contents($file), true);
+        if (!is_array($fonts)) {
+            return [];
+        }
+        foreach ($fonts as $family => $info) {
+            if (!is_array($info)) {
+                continue;
+            }
+            if (isset($info['css_file']) && is_string($info['css_file'])) {
+                $fonts[$family]['css_file'] = self::localPath($info['css_file']);
+            }
+            foreach ((array) ($info['files'] ?? []) as $key => $entry) {
+                foreach (['local_path', 'public_path'] as $field) {
+                    if (is_array($entry) && isset($entry[$field]) && is_string($entry[$field])) {
+                        $fonts[$family]['files'][$key][$field] = self::localPath($entry[$field]);
+                    }
+                }
+            }
+        }
+
+        return $fonts;
+    }
+
+    /**
+     * Absoluter Pfad aus fonts.json für diese Installation: fonts.json kann von einer anderen Installation stammen
+     * (Deploy von lokal nach live, z. B. /var/www/html/public/…). Solche Pfade werden über den Teil ab
+     * „data/addons/uikit_theme_builder/“ bzw. „assets/addons/uikit_theme_builder/“ neu gebildet – ohne den fremden Pfad
+     * anzufassen (is_file() darauf löst bei open_basedir eine Warnung aus).
+     */
+    public static function localPath(string $path): string
+    {
+        if ('' === $path || str_starts_with($path, \rex_path::base())) {
+            return $path;
+        }
+        foreach (['/data/addons/uikit_theme_builder/' => \rex_path::addonData('uikit_theme_builder'), '/assets/addons/uikit_theme_builder/' => \rex_path::addonAssets('uikit_theme_builder')] as $marker => $base) {
+            $pos = strrpos($path, $marker);
+            if (false !== $pos) {
+                return $base . substr($path, $pos + strlen($marker));
+            }
+        }
+
+        return $path;
     }
     
     /**
