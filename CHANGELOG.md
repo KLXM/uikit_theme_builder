@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.13.0] – 2026-12-31
+
+Abwärtskompatibel: ja (Format der Theme-Dateien unverändert, neu ist nur das Feld `modified_by`).
+
+### Added
+
+- **Versionen:** Beim Speichern mit Änderungen wird der vorherige Stand eines Themes aufbewahrt, höchstens die letzten 5
+  (`themes/history/<theme>/`). In der Theme-Übersicht unter **Aktionen → Versionen** stehen Zeitpunkt und Benutzer;
+  **Wiederherstellen** fragt nach, übernimmt den Stand und kompiliert das CSS neu. Der aktuelle Stand wird dabei selbst
+  als Version gesichert. Speichern ohne Änderung erzeugt keine Version; beim Löschen eines Themes werden seine Versionen
+  mit entfernt.
+- Theme-Dateien merken sich, wer zuletzt gespeichert hat (`modified_by`).
+- API: `UikitThemeBuilderManager::listThemeVersions()` und `restoreThemeVersion()`.
+
+### Changed
+
+- README: „Versionierung“ meinte das Cache-Busting der Assets (`?v=<Dateizeit>`) – jetzt so benannt, Versionen sind
+  beschrieben.
+
 ## [2.12.1] – 2026-12-06
 
 Abwärtskompatibel: ja (Format von fonts.json unverändert).
