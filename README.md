@@ -32,7 +32,8 @@ Ein professionelles REDAXO AddOn zur visuellen Erstellung und Verwaltung von UIk
 
 ### 🚀 Performance & Sicherheit
 - **Compile-Time Optimierung**: LESS wird zur Build-Zeit kompiliert
-- **Asset-Management**: Automatische CSS/JS-Generierung und Versionierung
+- **Asset-Management**: Automatische CSS/JS-Generierung, Cache-Busting über `?v=<Dateizeit>`
+- **Versionen**: Die letzten 5 gespeicherten Stände je Theme lassen sich im Backend wiederherstellen
 - **Cache-System**: Intelligentes Caching für optimale Performance
 - **Debug-Modus**: Umfassende Debug-Ausgaben für Entwicklung
 
@@ -146,6 +147,20 @@ public/assets/addons/uikit_theme_builder/
    - Typography konfigurieren
 4. **Live-Preview**: Änderungen werden sofort angezeigt
 5. **Theme speichern**: "Speichern" Button
+
+### Frühere Stände wiederherstellen
+
+Bei jedem Speichern mit Änderungen legt das AddOn den vorherigen Stand des Themes ab – höchstens die **letzten 5**
+(`var/data/addons/uikit_theme_builder/themes/history/<theme>/`). In der Theme-Übersicht führt **Aktionen → Versionen**
+zur Liste mit Zeitpunkt und Benutzer. **Wiederherstellen** fragt nach, übernimmt den Stand und kompiliert das CSS neu;
+der bis dahin aktuelle Stand landet dabei selbst in den Versionen, das Wiederherstellen lässt sich also rückgängig
+machen. Speichern ohne Änderung erzeugt keine Version. Wird ein Theme gelöscht, werden seine Versionen mit gelöscht.
+
+```php
+$manager = new UikitThemeBuilderManager();
+$manager->listThemeVersions('mytheme');          // [['id' => '20261231-165900-ab12cd34', 'modified' => …, 'modified_by' => …], …]
+$manager->restoreThemeVersion('mytheme', $id);   // Ergebnis von compileTheme()
+```
 
 ### Bestehendes UIkit-LESS-Theme übernehmen
 
@@ -695,7 +710,7 @@ Das AddOn implementiert intelligentes Font-Loading:
 
 - Theme-Kompilierung wird gecacht
 - Google Fonts Cache-System
-- Asset-Versionierung für Browser-Cache
+- Cache-Busting der Assets über `?v=<Dateizeit>` (keine Theme-Versionen, siehe „Frühere Stände wiederherstellen“)
 
 ## 🔒 Sicherheit & DSGVO
 

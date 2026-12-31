@@ -11,6 +11,9 @@ use Exception;
  */
 class UikitThemeBuilderManager
 {
+    /** Number of earlier saved states kept per theme */
+    public const HISTORY_LIMIT = 5;
+
     private string $dataPath;
     private string $assetsPath;
     private string $uikitPath;
@@ -549,14 +552,21 @@ class UikitThemeBuilderManager
         // Erstelldatum beibehalten (sonst zeigte jedes Speichern ein neues „Erstellt“)
         $created = null;
         if (is_file($filename)) {
-            $existing = json_decode((string) file_get_contents($filename), true);
+            $previous = (string) file_get_contents($filename);
+            $existing = json_decode($previous, true);
             $created = is_array($existing) && is_string($existing['created'] ?? null) ? $existing['created'] : null;
+            // keep the previous state as a version, unless nothing changed
+            if (is_array($existing) && ($existing['data'] ?? null) != $themeData) {
+                $this->storeHistory($themeName, $previous);
+            }
         }
 
+        $user = \rex::getUser();
         $themeInfo = [
             'name' => $themeName,
             'created' => $created ?? date('Y-m-d H:i:s'),
             'modified' => time(),
+            'modified_by' => null !== $user ? $user->getLogin() : '',
             'version' => '1.0.0',
             'data' => $themeData
         ];
@@ -574,6 +584,91 @@ class UikitThemeBuilderManager
         return $success;
     }
     
+    private function historyDir(string $themeName): string
+    {
+        return $this->dataPath . 'themes/history/' . $themeName . '/';
+    }
+
+    /** Stores an earlier state of a theme file and keeps only the newest HISTORY_LIMIT states. */
+    private function storeHistory(string $themeName, string $json): void
+    {
+        $dir = $this->historyDir($themeName);
+        if (!is_dir($dir) && !\rex_dir::create($dir)) {
+            return;
+        }
+        $id = date('Ymd-His') . '-' . substr(md5($json), 0, 8);
+        \rex_file::put($dir . $id . '.json', $json);
+
+        $files = glob($dir . '*.json') ?: [];
+        rsort($files);
+        foreach (array_slice($files, self::HISTORY_LIMIT) as $old) {
+            unlink($old);
+        }
+    }
+
+    private static function isValidVersionId(string $id): bool
+    {
+        return 1 === preg_match('/^\d{8}-\d{6}-[a-f0-9]{8}$/', $id);
+    }
+
+    /**
+     * Earlier saved states of a theme, newest first.
+     *
+     * @return list<array{id: string, modified: int, modified_by: string, title: string}>
+     */
+    public function listThemeVersions(string $themeName): array
+    {
+        if (!self::isValidThemeName($themeName)) {
+            return [];
+        }
+        $files = glob($this->historyDir($themeName) . '*.json') ?: [];
+        rsort($files);
+        $versions = [];
+        foreach ($files as $file) {
+            $id = basename($file, '.json');
+            if (!self::isValidVersionId($id)) {
+                continue;
+            }
+            $info = json_decode((string) file_get_contents($file), true);
+            if (!is_array($info) || !is_array($info['data'] ?? null)) {
+                continue;
+            }
+            $versions[] = [
+                'id' => $id,
+                'modified' => (int) ($info['modified'] ?? filemtime($file)),
+                'modified_by' => (string) ($info['modified_by'] ?? ''),
+                'title' => (string) ($info['data']['_meta']['title'] ?? ''),
+            ];
+        }
+
+        return $versions;
+    }
+
+    /**
+     * Restores an earlier state: saves it as the current theme (the current state becomes a version itself)
+     * and compiles it, so the website uses it right away.
+     *
+     * @return array<string, mixed> result of compileTheme()
+     */
+    public function restoreThemeVersion(string $themeName, string $versionId): array
+    {
+        self::assertThemeName($themeName);
+        if (!self::isValidVersionId($versionId)) {
+            throw new \InvalidArgumentException('Invalid version');
+        }
+        $file = $this->historyDir($themeName) . $versionId . '.json';
+        $info = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+        if (!is_array($info) || !is_array($info['data'] ?? null)) {
+            throw new \InvalidArgumentException('Version not found');
+        }
+        $data = $this->migrateThemeData($info['data']);
+        if (!$this->saveTheme($themeName, $data)) {
+            throw new \RuntimeException('Theme could not be saved');
+        }
+
+        return $this->compileTheme($themeName, $data);
+    }
+
     /**
      * Theme laden (mit automatischer Migration alter Variablennamen)
      */
@@ -696,6 +791,10 @@ class UikitThemeBuilderManager
             if (file_exists($file) && !unlink($file)) {
                 $success = false;
             }
+        }
+
+        if ($success) {
+            \rex_dir::delete($this->historyDir($themeName));
         }
         
         return $success;

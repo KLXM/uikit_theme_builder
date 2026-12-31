@@ -392,6 +392,29 @@ if ($func === 'compile' && !$themeActionToken->isValid()) {
     }
 }
 
+// Früheren Stand wiederherstellen (der aktuelle Stand wird dabei selbst zur Version)
+if ($func === 'restore' && !$themeActionToken->isValid()) {
+    echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_token_invalid'));
+} elseif ($func === 'restore') {
+    $themeName = rex_request('theme', 'string');
+    try {
+        $result = $themeManager->restoreThemeVersion($themeName, rex_request('version', 'string'));
+        if ($result['success'] ?? false) {
+            // redirect, so reloading the page does not restore again
+            rex_response::sendRedirect(rex_url::currentBackendPage(['func' => 'versions', 'theme' => $themeName, 'restored' => 1], false) . '#utb-versions');
+        } else {
+            echo rex_view::warning(rex_i18n::msg('uikit_theme_builder_themes_restored_compile_failed', $themeName, (string) ($result['message'] ?? '')));
+        }
+    } catch (\Throwable $e) {
+        echo rex_view::error(rex_i18n::msg('uikit_theme_builder_themes_restore_failed', $e->getMessage()));
+    }
+    $func = 'versions';
+}
+
+if ('versions' === $func && rex_request('restored', 'bool')) {
+    echo rex_view::success(rex_i18n::msg('uikit_theme_builder_themes_restored', rex_request('theme', 'string')));
+}
+
 // Themes laden
 $themes = $themeManager->listThemes();
 
@@ -476,6 +499,39 @@ $content .= '</div>';
 $content .= '</div>';
 $content .= '</div>';
 
+// Versionen eines Themes
+$versionsTheme = 'versions' === $func ? rex_request('theme', 'string') : '';
+if ('' !== $versionsTheme && isset($themes[$versionsTheme])) {
+    $versionsTitle = (string) ($themes[$versionsTheme]['data']['_meta']['title'] ?? '');
+    $versionsName = '' !== $versionsTitle ? $versionsTitle : $versionsTheme;
+    $versions = $themeManager->listThemeVersions($versionsTheme);
+
+    $content .= '<section class="utb-card uk-card uk-card-default uk-margin-bottom utb-versions" id="utb-versions" aria-labelledby="utb-versions-title">';
+    $content .= '<div class="uk-card-body">';
+    $content .= '<h2 class="uk-h3 uk-margin-small-bottom" id="utb-versions-title"><span uk-icon="icon: history" class="uk-margin-small-right" aria-hidden="true"></span>' . $t('versions_title', $versionsName) . '</h2>';
+    $content .= '<p class="uk-text-meta uk-margin-remove-top">' . $t('versions_lead', (string) UikitThemeBuilder\UikitThemeBuilderManager::HISTORY_LIMIT) . '</p>';
+    if ([] === $versions) {
+        $content .= '<p>' . $t('versions_empty') . '</p>';
+    } else {
+        $content .= '<div class="uk-overflow-auto"><table class="uk-table uk-table-divider uk-table-small uk-table-middle">';
+        $content .= '<thead><tr><th>' . $t('versions_saved') . '</th><th>' . $t('versions_by') . '</th><th>' . $t('versions_name') . '</th><th class="uk-text-right"><span class="uk-hidden">' . $t('versions_action') . '</span></th></tr></thead><tbody>';
+        foreach ($versions as $version) {
+            $restoreUrl = rex_url::currentBackendPage(['func' => 'restore', 'theme' => $versionsTheme, 'version' => $version['id']] + $themeActionToken->getUrlParams());
+            $savedAt = $formatThemeDate($version['modified']);
+            $content .= '<tr>';
+            $content .= '<td>' . rex_escape($savedAt) . '</td>';
+            $content .= '<td>' . ('' !== $version['modified_by'] ? rex_escape($version['modified_by']) : '–') . '</td>';
+            $content .= '<td>' . ('' !== $version['title'] ? rex_escape($version['title']) : '<code class="utb-code">' . rex_escape($versionsTheme) . '</code>') . '</td>';
+            $content .= '<td class="uk-text-right"><a class="uk-button uk-button-default uk-button-small" href="' . $restoreUrl . '" data-utb-confirm="' . rex_escape($raw('versions_restore_confirm', $versionsName, $savedAt)) . '"><span uk-icon="icon: reply; ratio: 0.8" aria-hidden="true"></span> ' . $t('versions_restore') . '</a></td>';
+            $content .= '</tr>';
+        }
+        $content .= '</tbody></table></div>';
+    }
+    $content .= '<a class="uk-button uk-button-text" href="' . rex_url::currentBackendPage() . '">' . $t('versions_close') . '</a>';
+    $content .= '</div>';
+    $content .= '</section>';
+}
+
 if (empty($themes)) {
     $content .= '<div class="utb-card uk-card uk-card-default uk-card-large uk-text-center">';
     $content .= '<div class="uk-card-body">';
@@ -559,6 +615,8 @@ if (empty($themes)) {
         $content .= '<li><a href="' . $compileUrl . '" data-utb-confirm="' . rex_escape($raw('compile_confirm', $displayName)) . '"><span uk-icon="icon: refresh" class="uk-margin-small-right" aria-hidden="true"></span>' . $t('compile') . '</a></li>';
         $content .= '<li><a href="#" data-utb-copy-theme="' . rex_escape($themeName) . '"><span uk-icon="icon: copy" class="uk-margin-small-right" aria-hidden="true"></span>' . $t('duplicate') . '</a></li>';
         $content .= '<li><a href="' . $exportUrl . '"><span uk-icon="icon: cloud-download" class="uk-margin-small-right" aria-hidden="true"></span>' . $t('export') . '</a></li>';
+        $versionCount = count($themeManager->listThemeVersions($themeName));
+        $content .= '<li><a href="' . rex_url::currentBackendPage(['func' => 'versions', 'theme' => $themeName]) . '#utb-versions"><span uk-icon="icon: history" class="uk-margin-small-right" aria-hidden="true"></span>' . $t('versions', (string) $versionCount) . '</a></li>';
         $content .= '<li class="uk-nav-divider"></li>';
         $content .= '<li><a href="' . $deleteUrl . '" class="utb-danger" data-utb-confirm="' . rex_escape($raw('delete_confirm', $displayName)) . '"><span uk-icon="icon: trash" class="uk-margin-small-right" aria-hidden="true"></span>' . $t('delete') . '</a></li>';
         $content .= '</ul>';
